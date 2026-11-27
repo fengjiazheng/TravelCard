@@ -1,0 +1,7 @@
+packages:
+  - h5-verify
+  - h5-union
+  - admin-web
+# esbuild 的安装脚本需要下载平台二进制（Vite 依赖），其余包一律不跑安装脚本
+allowBuilds:
+  esbuild: true

@@ -1,0 +1,135 @@
+/* 全局样式：主色与原型一致（蓝 #1565C0 / 深蓝 #0D47A1 / 红 #C62828 / 绿 #2E7D32 / 橙 #EF6C00） */
+page {
+  background: #f5f7fa;
+  color: #263238;
+  font-size: 14px;
+  line-height: 1.6;
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+.card {
+  background: #fff;
+  border: 1px solid #e4eaf0;
+  border-radius: 9px;
+  padding: 10px 12px;
+  margin-bottom: 9px;
+}
+
+.card-title {
+  font-weight: 800;
+  color: #0d47a1;
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5px 0;
+  border-bottom: 1px dashed #edf1f5;
+  font-size: 12px;
+  gap: 8px;
+}
+
+.row:last-child {
+  border-bottom: none;
+}
+
+.row-key {
+  color: #78909c;
+  flex-shrink: 0;
+}
+
+.price {
+  color: #c62828;
+  font-weight: 800;
+  font-size: 20px;
+}
+
+.price-symbol {
+  font-size: 12px;
+  margin-right: 1px;
+}
+
+.btn-primary {
+  width: 100%;
+  background: #1565c0;
+  color: #fff;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 800;
+  border: none;
+  margin-top: 8px;
+}
+
+.btn-primary::after {
+  border: none;
+}
+
+.btn-ghost {
+  width: 100%;
+  background: #fff;
+  color: #1565c0;
+  border: 1px solid #1565c0;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 800;
+  margin-top: 8px;
+}
+
+.btn-ghost::after {
+  border: none;
+}
+
+.tag {
+  display: inline-block;
+  background: #e8f2fd;
+  color: #1565c0;
+  border-radius: 4px;
+  padding: 1px 7px;
+  font-size: 10px;
+  margin-right: 4px;
+}
+
+.tag-green {
+  background: #e8f5e9;
+  color: #2e7d32;
+}
+
+.tag-orange {
+  background: #fff3e0;
+  color: #ef6c00;
+}
+
+.tag-red {
+  background: #ffebee;
+  color: #c62828;
+}
+
+.muted {
+  color: #78909c;
+  font-size: 11px;
+}
+
+.note {
+  background: #fff8e1;
+  border-left: 3px solid #ef6c00;
+  padding: 7px 10px;
+  font-size: 11px;
+  color: #6d4c41;
+  border-radius: 0 6px 6px 0;
+  margin: 8px 0;
+}
+
+.note-blue {
+  background: #e8f2fd;
+  border-left-color: #1565c0;
+  color: #37474f;
+}
+
+.note-red {
+  background: #ffebee;
+  border-left-color: #c62828;
+  color: #b71c1c;
+}

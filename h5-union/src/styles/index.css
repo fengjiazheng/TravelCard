@@ -1,0 +1,74 @@
+/* 工会 H5 全局样式：面向工会经办人的移动端页面，表单为主 */
+:root {
+  --yq-blue: #1565c0;
+  --yq-deep: #0d47a1;
+  --yq-green: #2e7d32;
+  --yq-red: #c62828;
+  --yq-amber: #ef6c00;
+  --yq-bg: #f5f7fa;
+  --yq-text: #263238;
+  --yq-muted: #78909c;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+  background: var(--yq-bg);
+  color: var(--yq-text);
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.page {
+  min-height: 100%;
+  padding: 12px 12px calc(24px + env(safe-area-inset-bottom));
+}
+
+.page-title {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--yq-deep, #0d47a1);
+  margin: 4px 0 12px;
+}
+
+.card {
+  background: #fff;
+  border: 1px solid #e4eaf0;
+  border-radius: 9px;
+  padding: 10px 12px;
+  margin-bottom: 9px;
+}
+
+.btn-primary {
+  width: 100%;
+  min-height: 48px;
+  font-size: 17px;
+  font-weight: 800;
+  border-radius: 8px;
+  border: none;
+  background: var(--yq-blue);
+  color: #fff;
+}
+
+.btn-primary:disabled {
+  opacity: 0.6;
+}
+
+.muted {
+  color: var(--yq-muted);
+  font-size: 12px;
+}
+
+.text-ok {
+  color: var(--yq-green);
+}
+.text-danger {
+  color: var(--yq-red);
+}

@@ -1,0 +1,2629 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>阳泉文旅卡小程序开发文档（V2.0 口径确认版 · 详版）</title>
+<style>
+@page { size: A4; margin: 18mm 15mm 16mm 15mm; }
+body { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif; font-size: 10.5pt; line-height: 1.72; color: #2B2F36; margin: 0; background: #F3F5F8; }
+.page { max-width: 940px; margin: 0 auto; background: #fff; padding: 48px 64px 72px; box-shadow: 0 2px 18px rgba(0,0,0,.08); }
+.cover { text-align: center; padding: 110px 0 80px; page-break-after: always; }
+.cover .tag { display: inline-block; border: 1px solid #1F4E79; color: #1F4E79; padding: 3px 18px; font-size: 10pt; letter-spacing: 4px; margin-bottom: 40px; }
+.cover h1 { font-size: 28pt; color: #1F4E79; margin: 0 0 14px 0; letter-spacing: 1px; }
+.cover .subtitle { font-size: 13pt; color: #4A5568; margin-bottom: 80px; }
+.cover .meta { font-size: 11pt; color: #4A5568; line-height: 2.2; }
+.cover .meta strong { color: #1F4E79; }
+h2 { font-size: 15pt; color: #FFFFFF; background: #1F4E79; padding: 6px 14px; margin: 28px 0 12px 0; page-break-after: avoid; border-radius: 2px; }
+h3 { font-size: 12pt; color: #1F4E79; margin: 22px 0 8px 0; page-break-after: avoid; }
+h4 { font-size: 10.6pt; color: #1F4E79; margin: 16px 0 6px 0; page-break-after: avoid; }
+h5 { font-size: 10pt; color: #2B4A66; margin: 10px 0 4px 0; page-break-after: avoid; }
+p { margin: 7px 0; text-align: justify; }
+table { width: 100%; border-collapse: collapse; margin: 10px 0 14px 0; font-size: 9pt; page-break-inside: auto; }
+tr { page-break-inside: avoid; }
+th { background: #1F4E79; color: #FFFFFF; padding: 6px 7px; text-align: left; font-weight: 600; }
+td { border-bottom: 1px solid #D9DEE5; padding: 5px 7px; vertical-align: top; }
+tr:nth-child(even) td { background: #F4F7FA; }
+td.c, th.c { text-align: center; }
+td.num, th.num { text-align: right; }
+tr.grand td { background: #E3EAF2; color: #1F4E79; font-weight: 700; }
+tr.sub td { background: #E8EEF5; font-weight: 600; }
+code { font-family: Consolas, "Courier New", monospace; font-size: 8.8pt; background: #EEF2F7; padding: 1px 4px; color: #1F4E79; border-radius: 2px; }
+pre { background: #F4F7FA; border-left: 3px solid #1F4E79; padding: 9px 12px; font-family: Consolas, "Courier New", monospace; font-size: 8.4pt; line-height: 1.55; margin: 9px 0; page-break-inside: avoid; color: #1F2937; white-space: pre-wrap; }
+pre.sql { font-size: 7.7pt; line-height: 1.45; page-break-inside: auto; }
+ul, ol { margin: 7px 0; padding-left: 22px; }
+li { margin: 3px 0; }
+.summary-card { border-left: 5px solid #1F4E79; background: #F0F4F9; padding: 10px 15px; margin: 12px 0; page-break-inside: avoid; }
+.warn { border-left: 5px solid #C05621; background: #FFF7ED; padding: 9px 15px; margin: 12px 0; page-break-inside: avoid; }
+.note { border-left: 5px solid #2F855A; background: #F0FFF4; padding: 9px 15px; margin: 12px 0; page-break-inside: avoid; }
+.warn p:first-child, .note p:first-child, .summary-card p:first-child { margin-top: 0; }
+.warn p:last-child, .note p:last-child, .summary-card p:last-child { margin-bottom: 0; }
+.toc { page-break-after: always; }
+.toc h2 { border: none; }
+.toc > ol { padding-left: 22px; }
+.toc > ol > li { margin: 6px 0; font-weight: 600; color: #1F4E79; }
+.toc ol ol { margin: 2px 0; font-size: 9.4pt; color: #4A5568; font-weight: 400; }
+.toc ol ol li { margin: 1px 0; }
+.new { color: #B45309; font-weight: 600; }
+.chg { color: #B91C1C; font-weight: 600; }
+.spec td:first-child { white-space: nowrap; }
+.tight td, .tight th { padding: 3px 6px; font-size: 8.6pt; }
+.api td, .api th { padding: 4px 6px; font-size: 8.4pt; vertical-align: top; }
+.api td.m { white-space: nowrap; font-family: Consolas, monospace; font-size: 8pt; }
+.y { color: #1F4E79; font-weight: 700; }
+@media print { body { background: #fff; } .page { box-shadow: none; padding: 0; max-width: none; } a { color: inherit; text-decoration: none; } }
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="cover">
+  <div class="tag">技 术 文 档</div>
+  <h1>阳泉文旅卡小程序<br>开发文档</h1>
+  <div class="subtitle">V2.0　口径确认版 · 详版（在 V1.0 基础上修订）</div>
+  <div class="meta">
+    文档版本：<strong>2.0（开发基线，替代 V1.0）</strong><br>
+    编制日期：<strong>2026 年 11 月 27 日</strong><br>
+    上一版本：<strong>V1.0（2026-11-16）</strong>，冲突处以本文档为准<br>
+    配套原型：<strong>《阳泉文旅卡系统原型 · 阶段一》V1.3.1（49 屏）</strong><br>
+    范围：<strong>45 个功能页 · 17 张表 · 100 个接口 · 10 个定时任务</strong><br>
+    开发预算：<strong>10 万元 / 约 75 人天</strong>（沿用 V1.0，新增页面工时待排期时核算）<br>
+    交付周期：<strong>28 天出内测版，60 天稳定上线</strong>
+  </div>
+</div>
+
+<div class="toc">
+  <h2>目 录</h2>
+  <ol>
+    <li>修订说明（V2.0 相对 V1.0 的变化）</li>
+    <li>文档说明与建设目标
+      <ol><li>配套文件与优先级</li><li>建设目标</li><li>设计原则</li><li>术语表</li><li>状态与枚举总表</li></ol></li>
+    <li>范围与复用
+      <ol><li>现有能力盘点</li><li>复用 / 改造 / 新建</li><li>三条「不许动」</li><li>功能范围与优先级</li><li>本期明确不做</li></ol></li>
+    <li>系统总体设计
+      <ol><li>架构</li><li>模块划分与事务边界</li><li>技术选型</li><li>环境、部署、发布与回滚</li><li>配置项与环境变量</li><li>角色与权限矩阵</li><li>权限点清单</li></ol></li>
+    <li>功能设计（按端拆解）
+      <ol><li>用户端小程序（16 页）</li><li>景区核销 H5（10 页）</li><li>工会团购 H5（7 页）</li><li>运营管理后台（12 个功能页）</li><li>跨端专项规则</li></ol></li>
+    <li>核心流程设计
+      <ol><li>购卡与开卡</li><li>兑换码激活</li><li>批量开卡与首批订单补录</li><li>实名与学生证审核</li><li>动态码核销</li><li>手输卡号、后台补录与撤销</li><li>续费</li><li>退款</li><li>结算与封顶</li><li>消息通知</li><li>定时任务</li><li>卡状态机</li><li>边界与并发场景</li></ol></li>
+    <li>数据模型设计
+      <ol><li>设计约定</li><li>表清单</li><li>建表语句</li><li>初始化数据</li><li>开发规范</li></ol></li>
+    <li>接口设计
+      <ol><li>接口规范</li><li>接口清单与字段（100 个）</li><li>关键接口示例</li></ol></li>
+    <li>非功能设计
+      <ol><li>性能</li><li>安全</li><li>合规</li><li>异常兜底</li><li>日志、监控与告警</li><li>数据备份与归档</li></ol></li>
+    <li>测试与验收
+      <ol><li>测试范围</li><li>测试数据准备</li><li>必测用例（40 条）</li><li>上线检查单</li><li>验收标准与流程</li></ol></li>
+    <li>交付物与运维交接</li>
+    <li>二期扩展预留</li>
+    <li>附录 A　错误码表</li>
+    <li>附录 B　页面清单汇总</li>
+    <li>附录 C　全局参数表</li>
+    <li>附录 D　文案、导入导出模板</li>
+    <li>附录 E　口径确认记录与遗留事项</li>
+  </ol>
+</div>
+
+<h2>〇、修订说明（V2.0 相对 V1.0 的变化）</h2>
+<p>V2.0 不改变 V1.0 的技术路线（现有微商城扩展、单体应用、单库单表、唯一索引防重复），只做三类修订：<strong>把 2026-11-26 / 11-27 逐条确认过的业务口径写死</strong>、<strong>把 V1.0 正文里有但页面清单里没有的页面补齐</strong>、<strong>修正 V1.0 的数字笔误与前后矛盾</strong>。本详版进一步把每个页面写到字段级、补齐状态机、建表语句、全部接口的参数与返回、运维与测试细节。开发以本文档为准，页面以配套原型为准。</p>
+<table class="tight">
+  <tr><th class="c" style="width:4%">#</th><th style="width:12%">条目</th><th style="width:29%">V1.0 写法</th><th>V2.0 口径</th><th class="c" style="width:9%">来源</th></tr>
+  <tr><td class="c">1</td><td>有效期起算</td><td>5.1 写「购买日 + 365 天」，6.3 写「激活日 + 365 天」，前后矛盾</td><td class="chg">统一为：自购卡按实名激活日、兑换码卡按领取日、批量开卡按开卡日，起算 365 天；购买日不起算</td><td class="c">11-26 确认</td></tr>
+  <tr><td class="c">2</td><td>核销与计费</td><td>核销事务内实时计费，单卡封顶按「整笔记 0」判断</td><td class="chg">核销只记次数，不算钱；月度结算按「有效次数 × 景区单价」出单；单卡 33.30 元封顶在结算时核减</td><td class="c">11-27 确认</td></tr>
+  <tr><td class="c">3</td><td>退款规则</td><td>未实名未核销 7 天全退、已实名未核销扣 10%、已核销不退</td><td class="chg">开卡后不支持退款，只保留三类例外（个人卡超 90 天未实名自动退、学生证审核不通过二选一、客服受理的例外）</td><td class="c">11-27 确认</td></tr>
+  <tr><td class="c">4</td><td>兑换码卡超期</td><td>「未实名超 90 天自动退款」，未区分卡的来源</td><td class="chg">自动退款只针对个人自购卡；兑换码卡超 90 天未实名，该码作废、卡失效，不退款</td><td class="c">11-27 确认</td></tr>
+  <tr><td class="c">5</td><td>学生证不通过</td><td>「自动转市民价补差，或原路退款」，没说由谁选</td><td class="chg">用户 7 天内二选一（补差价 / 全额退款），逾期自动全额退款</td><td class="c">11-27 确认</td></tr>
+  <tr><td class="c">6</td><td>结算异议</td><td>四态流转，「有异议」之后没有定义</td><td class="chg">景区提异议 → 运营逐笔复核 → 红字冲减重出单 → 景区再确认；10 日内未确认也未提异议视为确认</td><td class="c">11-27 确认</td></tr>
+  <tr><td class="c">7</td><td>过期后续费</td><td>只写「到期前 30 天、支付后延展有效期」</td><td class="chg">未过期续费自原到期日顺延 365 天；已过期续费自支付日重新起算 365 天</td><td class="c">11-27 确认</td></tr>
+  <tr><td class="c">8</td><td>核销员账号</td><td>3.4 写景区管理员可管理本景区核销员，4.3 写由运营后台创建</td><td class="chg">统一由运营在后台创建；景区管理员不管理账号，只做结算对账</td><td class="c">11-26 确认</td></tr>
+  <tr><td class="c">9</td><td>手输卡号</td><td>列为 P0 功能，但没有输入页</td><td class="chg">按普通功能实现，补 V2a 输入页，不附加额外校验</td><td class="c">11-26 确认</td></tr>
+  <tr><td class="c">10</td><td>工会 H5 登录</td><td>未定义</td><td class="chg">手机号验证码登录，运营在后台为单位建档后开通</td><td class="c">11-27 确认</td></tr>
+  <tr><td class="c">11</td><td>首批工会订单</td><td>要求赶在 Q4 工会经费集中使用前，未写交付路径</td><td class="chg">线下签约收款；上线后运营在后台代下单、登记收款，再批量开卡或生成兑换码</td><td class="c">11-27 确认</td></tr>
+  <tr><td class="c">12</td><td>转卖防护</td><td>多处把防转卖当作设计目标</td><td>本期不作为验收目标；动态码 30 秒刷新与姓名目视核对按原设计保留</td><td class="c">11-26 确认</td></tr>
+  <tr><td class="c">13</td><td>页面清单</td><td>附录 B 共 38 个</td><td class="new">45 个功能页 + 1 个路线说明页（见附录 B）</td><td class="c">补充</td></tr>
+  <tr><td class="c">14</td><td>数据表</td><td>标题写「14 张」，实列 15 张</td><td class="new">17 张：新增 <code>t_settle_item</code>（结算单明细，用于逐笔复核与红字冲减）、<code>t_sys_param</code>（全局参数）</td><td class="c">勘误 + 补充</td></tr>
+  <tr><td class="c">15</td><td>接口清单</td><td>28 个，标题写「P0 共 24 个」（实为 27 个）；后台增删改查等未列</td><td class="new">100 个，按端分组列全，每个接口给出请求参数、返回字段与错误码（见第七章）</td><td class="c">补充</td></tr>
+  <tr><td class="c">16</td><td>唯一索引</td><td>5.3.3 叫 <code>uk_card_scenic_date</code>，6.3.3 叫 <code>uk_card_merchant_date</code>；撤销时把 <code>verify_date</code> 置 NULL</td><td class="chg">统一为 <code>uk_card_merchant_active(card_id, merchant_id, active_date)</code>；撤销时置 <code>active_date</code> 为 NULL，<code>verify_date</code> 保留原值</td><td class="c">勘误</td></tr>
+  <tr><td class="c">17</td><td>预算测算表</td><td>5.6.5「平均单价 18 元」一列与总额对不上</td><td class="chg">拆成「名义金额」与「封顶后金额」两列（见 5.9.6），总额口径与 V1.0 一致</td><td class="c">勘误</td></tr>
+  <tr><td class="c">18</td><td>排期与工作量</td><td>75 人天，D28 内测，D60 上线</td><td>不变；新增页面的工时在排期时核算，本文档不展开</td><td class="c">11-26 确认</td></tr>
+  <tr><td class="c">19</td><td>结算出单时间</td><td>每月 1 日 02:00 冻结出单；月末最后一天的断网登记「次日补录」会落在冻结之后</td><td class="chg">改为每月 2 日 02:00 出单，给月末最后一天的补录留出 1 天</td><td class="c">补充</td></tr>
+  <tr><td class="c">20</td><td>核销记录的单价</td><td>核销时写入实时计费金额</td><td class="chg">核销时只写入当时的结算单价快照（一条赋值，不做任何计算），保证合同单价调整只对之后的核销生效</td><td class="c">补充</td></tr>
+</table>
+
+<h2>一、文档说明与建设目标</h2>
+<h3>1.1 目的、读者与配套文件</h3>
+<p>本文档是「阳泉文旅卡」小程序的技术开发基线，用于指导开发实施、控制范围、验收交付。读者包括开发负责人、前后端工程师、测试人员、项目管理者，以及后续接手的运维人员。</p>
+<table>
+  <tr><th style="width:34%">文件</th><th>作用与优先级</th></tr>
+  <tr><td>《阳泉文旅卡项目启动方案（V5 · 合并口径版）》</td><td>业务口径（定价、卡量、预算）。<strong>目前不在项目目录中，请归档一份</strong>，否则业务数字无法对照核验</td></tr>
+  <tr><td>本文档 V2.0（详版）</td><td>功能范围、流程规则、状态机、数据模型、接口字段、运维与测试；与 V1.0 冲突时以本文档为准</td></tr>
+  <tr><td>《阳泉文旅卡系统原型 · 阶段一》V1.3.1</td><td>页面布局、交互跳转、文案；页面编号与本文档第四章、附录 B 一一对应</td></tr>
+  <tr><td>《阳泉文旅卡小程序开发文档 V1.0》</td><td>历史版本，仅作参考</td></tr>
+</table>
+
+<h3>1.2 建设目标</h3>
+<table>
+  <tr><th style="width:14%">维度</th><th style="width:42%">指标</th><th>说明</th></tr>
+  <tr><td>业务规模</td><td>3 万张 / 年，首年 1.5~2 万张</td><td>工会 2 万 + 市民 7 千 + 学生 3 千</td></tr>
+  <tr><td>核心链路</td><td>购卡 → 实名 → 出示动态码 → 景区核销 → 月度结算</td><td>全链路零人工干预（结算单的封顶核减除外）</td></tr>
+  <tr><td>核销端</td><td>零硬件成本</td><td>景区检票员用手机浏览器 / H5，不装闸机、不买设备</td></tr>
+  <tr><td>开发预算</td><td>10 万元 / 约 75 人天</td><td>约为标准定制项目的 40%，功能必须严格分级</td></tr>
+  <tr><td>交付周期</td><td>第 28 天出内测版，第 35 天提审，第 60 天稳定</td><td>排期沿用 V1.0，本文档不展开</td></tr>
+</table>
+
+<h3>1.3 设计原则</h3>
+<div class="summary-card">
+  <p><strong>① 复用优先，不重写。</strong>现有微商城的商品、订单、支付、会员、消息通知、后台框架直接复用，新增开发集中在「卡实例 + 动态码 + 核销 + 结算」。</p>
+  <p><strong>② 只做 P0。</strong>不影响「卖卡—核销—结算」闭环的功能一律标 P1 / P2，不进本期。</p>
+  <p><strong>③ 从数据模型上不碰储值。</strong>卡表不设余额字段、不设充值流水表，对外统一表述为「文旅权益年卡」。</p>
+  <p><strong>④ 3 万张卡不需要高并发架构。</strong>单库单表 + 唯一索引足够，不引入 Redis 集群、消息队列、分库分表、微服务。</p>
+  <p><strong>⑤ 核销端必须极简。</strong>检票员只有「扫码 / 手输 → 确认」两步，任何需要培训超过 3 分钟的设计都是失败的。</p>
+  <p><strong>⑥ 先把功能跑通。</strong>转卖防护、风控策略本期不作为验收目标；动态码与姓名核对保留为基本设计，不额外加校验步骤。</p>
+  <p><strong>⑦ 能人工兜底的先人工。</strong>核销时不算钱，单卡封顶由财务在结算单上确认核减；上线前签约的首批工会订单由运营在后台补录。两处都在数据结构上留了自动化的口子，二期再启用。</p>
+</div>
+
+<h3>1.4 术语表</h3>
+<table>
+  <tr><th style="width:20%">术语</th><th>含义</th></tr>
+  <tr><td>卡产品（Product）</td><td>可售卖的年卡品类，如「阳泉文旅权益年卡 2027」，定义价格、有效期、权益范围</td></tr>
+  <tr><td>卡实例（Card）</td><td>一张具体的卡，有唯一卡号。来源分三种：个人自购、兑换码、批量开卡</td></tr>
+  <tr><td>实名（Holder）</td><td>卡与自然人的绑定关系，一证最多 2 张有效卡</td></tr>
+  <tr><td>有效期起算日</td><td>自购卡 = 实名激活日（学生卡 = 学生证审核通过日或补差价支付日）；兑换码卡 = 领取日；批量开卡 = 开卡日。统一按 365 个自然日、含起算当日，到期日 = 起算日 + 364 天</td></tr>
+  <tr><td>动态码（Dynamic Code）</td><td>30 秒刷新的一次性核销码</td></tr>
+  <tr><td>核销（Verify）</td><td>景区确认持卡人入园的动作。一条有效核销记录 = 一次结算依据</td></tr>
+  <tr><td>只记次数</td><td>本期核销只登记记录、不做金额计算；结算时按「有效次数 × 核销时单价快照」出金额</td></tr>
+  <tr><td>单价快照</td><td>核销记录写入时，把当时该景区该卡产品的结算单价原样抄到记录上；不做任何加减</td></tr>
+  <tr><td>单卡年度封顶</td><td>一张卡全年为全部景区累计产生的结算费用合计不超过 33.30 元（合同约定），超出部分在结算时核减</td></tr>
+  <tr><td>红字冲减</td><td>结算单复核后对某些核销记录标「不计费」，以负数明细行冲减，原记录不删除</td></tr>
+  <tr><td>兑换码（Redeem Code）</td><td>工会批量采购后发给职工的 12 位激活码</td></tr>
+  <tr><td>商户（Merchant）</td><td>提供权益的一方，本期只有景区</td></tr>
+</table>
+
+<h3>1.5 状态与枚举总表</h3>
+<p>全文所有状态值以下表为准。前后端枚举命名建议统一为「表名_字段名_含义」的大写常量，禁止在各处散落魔法数字。</p>
+<table class="tight">
+  <tr><th style="width:30%">枚举（字段）</th><th>取值</th></tr>
+  <tr><td>卡状态 <code>t_card.status</code></td><td>0 待实名 ｜ 1 有效 ｜ 2 已过期 ｜ 3 已冻结 ｜ 4 已退款 ｜ 5 审核中（学生卡；其中 verify_status=2 展示为「审核不通过」）｜ 6 已作废（兑换码卡超 90 天未实名 / 已补发新卡）</td></tr>
+  <tr><td>卡来源 <code>t_card.source_type</code></td><td>1 个人自购 ｜ 2 兑换码 ｜ 3 批量开卡</td></tr>
+  <tr><td>订单扩展业务类型 <code>t_order_ext.biz_type</code></td><td>1 购卡 ｜ 2 续费 ｜ 3 补差价</td></tr>
+  <tr><td>退款类型 <code>t_order_ext.refund_type</code></td><td>0 无 ｜ 1 系统自动·未实名超期 ｜ 2 系统自动·学生证驳回后 7 天未选 ｜ 3 用户选择·学生证驳回后选退款 ｜ 4 客服受理的例外</td></tr>
+  <tr><td>退款状态 <code>t_order_ext.refund_status</code></td><td>0 无 ｜ 1 客服受理中 ｜ 2 待财务审核 ｜ 3 待打款 ｜ 4 已退款 ｜ 5 已驳回</td></tr>
+  <tr><td>学生证核验 <code>t_card_holder.verify_status</code></td><td>0 待审 ｜ 1 通过 ｜ 2 驳回（非学生卡恒为 1）</td></tr>
+  <tr><td>删除申请 <code>t_card_holder.delete_status</code></td><td>0 正常 ｜ 1 删除申请中 ｜ 2 已删除</td></tr>
+  <tr><td>核销方式 <code>t_verify_record.verify_type</code></td><td>1 扫码 ｜ 2 手输卡号 ｜ 3 后台补录</td></tr>
+  <tr><td>核销记录状态 <code>t_verify_record.status</code></td><td>1 有效 ｜ 2 已撤销</td></tr>
+  <tr><td>逐笔复核 <code>t_verify_record.settle_exclude</code></td><td>0 计费 ｜ 1 不计费</td></tr>
+  <tr><td>记录结算状态 <code>t_verify_record.settle_status</code></td><td>0 未结算 ｜ 1 已结算</td></tr>
+  <tr><td>结算单状态 <code>t_settle_statement.status</code></td><td>0 草稿 ｜ 1 待确认 ｜ 2 已确认 ｜ 3 已付款 ｜ 4 有异议</td></tr>
+  <tr><td>结算单确认方式 <code>confirm_type</code></td><td>1 主动确认 ｜ 2 逾期默认确认</td></tr>
+  <tr><td>结算明细类型 <code>t_settle_item.item_type</code></td><td>1 核销明细 ｜ 2 红字冲减 ｜ 3 封顶核减</td></tr>
+  <tr><td>兑换码状态 <code>t_redeem_code.status</code></td><td>0 未使用 ｜ 1 已使用 ｜ 2 已作废</td></tr>
+  <tr><td>团购单状态 <code>t_channel_order.status</code></td><td>0 待提交 ｜ 1 待付款 ｜ 2 执行中 ｜ 3 已完成 ｜ 4 已取消</td></tr>
+  <tr><td>团购单付款状态 <code>pay_status</code></td><td>0 待付款 ｜ 1 已确认</td></tr>
+  <tr><td>发放模式 <code>deliver_mode</code></td><td>1 兑换码 ｜ 2 名单开卡</td></tr>
+  <tr><td>团购单来源 <code>source</code></td><td>1 工会 H5 自助下单 ｜ 2 运营后台代下单</td></tr>
+  <tr><td>销售渠道 <code>channel_type</code>（价格规则 / 订单扩展 / 卡）</td><td>1 工会 ｜ 2 市民 ｜ 3 学生</td></tr>
+  <tr><td>渠道单位类型 <code>t_channel.unit_type</code></td><td>1 工会 ｜ 2 企业 ｜ 3 学校 ｜ 4 社区</td></tr>
+  <tr><td>核销端角色 <code>t_verify_account.role</code></td><td>1 检票员 ｜ 2 景区管理员</td></tr>
+  <tr><td>商户类型 <code>merchant_type</code></td><td>1 景区 ｜ 2 餐饮 ｜ 3 住宿 ｜ 4 娱乐 ｜ 5 购物</td></tr>
+  <tr><td>权益类型 <code>benefit_type</code></td><td>1 免首道门票 ｜ 2 折扣 ｜ 3 免费体验</td></tr>
+  <tr><td>后台角色 <code>role_code</code></td><td>SUPER_ADMIN 超级管理员 ｜ OPERATOR 运营专员 ｜ FINANCE 财务</td></tr>
+  <tr><td>启停状态（各表 <code>status</code>）</td><td>1 启用 ｜ 0 停用</td></tr>
+</table>
+
+<h2>二、范围与复用</h2>
+<h3>2.1 现有能力盘点</h3>
+<p>以下能力假定现有微商城小程序已具备（实施前逐项确认，缺失项计入工作量变更）。</p>
+<table>
+  <tr><th style="width:26%">能力</th><th style="width:9%" class="c">现状</th><th>本期用法</th></tr>
+  <tr><td>微信登录 / 手机号授权</td><td class="c">已有</td><td>直接复用，作为用户唯一标识</td></tr>
+  <tr><td>商品与 SKU</td><td class="c">已有</td><td>卡产品作为特殊商品类型挂载</td></tr>
+  <tr><td>下单与微信支付</td><td class="c">已有</td><td>直接复用支付链路，不改动；监听「支付成功」事件</td></tr>
+  <tr><td>订单与退款</td><td class="c">已有</td><td>复用订单主表与微信退款接口；退款申请的受理、审核状态放扩展表</td></tr>
+  <tr><td>会员中心</td><td class="c">已有</td><td>在「我的」中新增卡业务入口</td></tr>
+  <tr><td>消息通知（订阅消息 / 短信）</td><td class="c">已有</td><td>复用发送通道与短信频控；结算单通知景区管理员用短信</td></tr>
+  <tr><td>后台管理框架</td><td class="c">已有</td><td>复用菜单、权限、列表组件，只开发业务页</td></tr>
+  <tr><td>文件上传、对象存储</td><td class="c">已有</td><td>学生证照片、合同扫描件、景区图片</td></tr>
+  <tr><td>卡实例、动态码、核销</td><td class="c">无</td><td><strong>全新开发（本期核心）</strong></td></tr>
+  <tr><td>实名与学生证审核</td><td class="c">无</td><td><strong>全新开发</strong></td></tr>
+  <tr><td>景区与权益配置</td><td class="c">无</td><td><strong>全新开发</strong></td></tr>
+  <tr><td>工会团购、兑换码</td><td class="c">无</td><td><strong>全新开发</strong></td></tr>
+  <tr><td>结算出账</td><td class="c">无</td><td><strong>全新开发</strong></td></tr>
+</table>
+
+<h3>2.2 复用 / 改造 / 新建</h3>
+<table>
+  <tr><th style="width:16%">类别</th><th>范围</th><th class="c" style="width:12%">工作量占比</th></tr>
+  <tr><td><strong>直接复用</strong></td><td>登录、支付、订单主流程、退款接口、订阅消息、短信、后台框架、文件上传</td><td class="c">0%</td></tr>
+  <tr><td><strong>改造扩展</strong></td><td>商品模型增加 <code>product_type=2</code>；订单扩展表挂卡业务字段；支付成功事件增加监听器；会员中心加入口</td><td class="c">约 15%</td></tr>
+  <tr><td><strong>全新开发</strong></td><td>卡实例、实名、学生证审核、卡包、动态码、核销端、手输与补录、景区权益、工会团购、兑换码、结算与异议、后台业务页</td><td class="c">约 85%</td></tr>
+</table>
+
+<h3>2.3 三条「不许动」的边界</h3>
+<div class="warn">
+  <p><strong>① 不许改支付链路。</strong>微信支付回调、订单状态机、退款流程一行不改。卡业务通过「支付成功事件」旁路挂接（见 3.2）。</p>
+  <p><strong>② 不许改现有订单表结构。</strong>用扩展表 <code>t_order_ext</code> 挂卡业务字段。</p>
+  <p><strong>③ 不许在现有商品表加复杂逻辑。</strong>卡产品只占商品表 4 个字段（类型、名称、价格、状态），其余配置放 <code>t_card_product</code>。</p>
+</div>
+
+<h3>2.4 功能范围与优先级</h3>
+<p>P0 = 本期必做；P1 = 二期第一批；P2 = 远期。P1 / P2 本期不开发、不设计、不排期，仅在数据结构上预留。</p>
+<table>
+  <tr><th style="width:10%">端</th><th style="width:17%">模块</th><th>功能点</th><th class="c" style="width:8%">优先级</th></tr>
+  <tr><td rowspan="7">用户端</td><td>购卡</td><td>产品列表、详情、权益说明、下单支付；不可退规则单独勾选确认</td><td class="c">P0</td></tr>
+  <tr><td>实名</td><td>姓名 + 身份证号 + 手机号，单独授权，一证限 2 张；学生证上传</td><td class="c">P0</td></tr>
+  <tr><td>卡包 / 动态码</td><td>卡列表、卡详情、30 秒动态码</td><td class="c">P0</td></tr>
+  <tr><td>景区</td><td>列表、详情、导航</td><td class="c">P0</td></tr>
+  <tr><td>订单与售后</td><td>我的订单、申请退款（转客服）、补差价、核销记录、续费</td><td class="c">P0</td></tr>
+  <tr><td>兑换码激活</td><td>输入 12 位码 → 领取 → 实名</td><td class="c">P0</td></tr>
+  <tr><td>客服与隐私</td><td>常见问题、客服电话；个人信息授权管理、撤回、删除申请</td><td class="c">P0</td></tr>
+  <tr><td rowspan="3">核销端</td><td>登录</td><td>账号密码，绑定唯一景区，首次登录强制改密</td><td class="c">P0</td></tr>
+  <tr><td>核销</td><td>扫码 / 手输卡号 → 核对持卡人 → 确认；成功与失败两种结果页</td><td class="c">P0</td></tr>
+  <tr><td>记录与对账</td><td>当日记录、撤销（限 10 分钟内）、统计；景区管理员查看并确认结算单、提异议</td><td class="c">P0</td></tr>
+  <tr><td rowspan="3">工会端</td><td>登录与订单</td><td>手机号验证码登录；本单位团购单列表；下单（阶梯价、对公转账）</td><td class="c">P0</td></tr>
+  <tr><td>合同发票</td><td>上传盖章合同、提交开票信息</td><td class="c">P0</td></tr>
+  <tr><td>发放</td><td>名单导入（模式 B）、兑换码导出（模式 A）、进度与对账</td><td class="c">P0</td></tr>
+  <tr><td rowspan="6">后台</td><td>产品与订单</td><td>卡产品、价格规则、订单查询、线下收款登记、手工开卡、退款受理与审核</td><td class="c">P0</td></tr>
+  <tr><td>卡与实名</td><td>查卡、冻结 / 解冻 / 延期 / 补发 / 换绑；学生证批量审核</td><td class="c">P0</td></tr>
+  <tr><td>商户与账号</td><td>景区与权益配置；核销员账号（检票员、景区管理员）</td><td class="c">P0</td></tr>
+  <tr><td>核销与结算</td><td>核销记录、逐笔复核、后台补录；结算出单、封顶核减、异议复核、重出单、付款登记</td><td class="c">P0</td></tr>
+  <tr><td>工会与系统</td><td>单位建档、代下单、批量开卡 / 兑换码；全局参数、审计日志、后台账号与角色</td><td class="c">P0</td></tr>
+  <tr><td>数据看板</td><td>完整看板（售卡趋势、核销率、渠道占比、景区排行）；本期只出工作台简版</td><td class="c">P1</td></tr>
+  <tr><td>全部端</td><td>扩展</td><td>风控（黑名单、异常核销预警）、人脸核身、实体卡、闸机对接、分销裂变、封顶自动核减、手输二次校验</td><td class="c">P1 / P2</td></tr>
+</table>
+
+<h3>2.5 本期明确不做</h3>
+<ul>
+  <li><strong>储值类</strong>：余额、充值、提现、转账、资金池；</li>
+  <li><strong>实时计费</strong>：核销时算钱、自动判封顶（<code>settled_amount</code>、<code>cap_flag</code> 字段保留，本期不写）；</li>
+  <li><strong>实名强校验</strong>：公安实名接口、人脸核身、学信网在线核验；</li>
+  <li><strong>转卖防护增强</strong>：手输卡号的证件二次校验、设备指纹 SDK、黑名单；</li>
+  <li><strong>闸机与硬件</strong>：闸机对接、实体卡、扫码枪适配；</li>
+  <li><strong>营销</strong>：优惠券叠加、分销裂变、积分、拼团；</li>
+  <li><strong>多品类商户</strong>：餐饮、住宿、娱乐、购物；多卡产品并存的分产品结算；</li>
+  <li><strong>完整数据看板、城市大脑对接、多方分账</strong>。</li>
+</ul>
+<h2>三、系统总体设计</h2>
+<h3>3.1 系统架构</h3>
+<pre>接 入 层   用户端小程序          景区核销 H5            工会团购 H5            运营后台（现有框架）
+           （微信原生 / Taro）     （Vue 3 + Vant）       （Vue 3 + Vant）
+                │  登录 / 支付 / 订阅消息 │ getUserMedia 扫码 │ 短信验证码            │
+                └──────────────┬────────┴───────────────────┴──────────────────────┘
+                               ↓  HTTPS / JSON
+网 关 层   Nginx：TLS、限流、访问日志、静态资源；H5 站点 card.xxx.com/verify（核销）、/gh（工会）；后台限内网或 IP 白名单
+                               ↓
+应用层     现有后端单体服务，新增 8 个业务模块（见 3.2）
+           卡产品 · 订单扩展 · 卡与实名 · 动态码与核销 · 渠道与兑换码 · 结算 · 后台与审计 · 通知
+           旁路事件：order.paid ──▶ 卡业务监听器（开卡 / 续费 / 补差价），不改支付链路
+                               ↓
+数据层     MySQL 8.0 主从 ｜ 对象存储（学生证 / 合同 / 发票 / 景区图片）｜ 定时任务（10 个，见 5.11）
+外部依赖   微信支付、微信订阅消息、短信服务、对象存储</pre>
+<p>架构刻意保持简单：以 3 万张卡、年核销约 6 万次的量级，这套架构余量在 20 倍以上。任何更复杂的方案都是浪费预算。</p>
+
+<h3>3.2 模块划分与事务边界</h3>
+<table>
+  <tr><th style="width:22%">模块（建议包名）</th><th style="width:38%">职责</th><th>主要表</th><th style="width:14%">依赖</th></tr>
+  <tr><td>卡产品 <code>product</code></td><td>产品、价格规则、库存扣减与回补、上下架</td><td><code>t_card_product</code> <code>t_price_rule</code>、现有商品表</td><td>—</td></tr>
+  <tr><td>订单扩展 <code>orderext</code></td><td>下单落扩展字段、监听支付成功事件、开卡 / 续费 / 补差价、退款受理与审核状态</td><td><code>t_order_ext</code></td><td>product、card、现有订单与支付</td></tr>
+  <tr><td>卡与实名 <code>card</code> <code>holder</code></td><td>实名提交、一证两卡校验、学生证审核、卡状态变更、隐私授权与删除</td><td><code>t_card</code> <code>t_card_holder</code></td><td>—</td></tr>
+  <tr><td>动态码与核销 <code>verify</code></td><td>动态码、扫码 / 手输查卡、核销、撤销、补录、统计、核销端账号</td><td><code>t_verify_record</code> <code>t_verify_account</code> <code>t_benefit</code></td><td>card、merchant</td></tr>
+  <tr><td>渠道与兑换码 <code>channel</code></td><td>工会建档与登录、团购单、名单导入、兑换码生成与导出、进度对账</td><td><code>t_channel</code> <code>t_channel_order</code> <code>t_redeem_code</code></td><td>card、holder</td></tr>
+  <tr><td>结算 <code>settle</code></td><td>出单、超封顶清单与建议核减额、封顶核减、确认 / 异议、重出单、付款登记</td><td><code>t_settle_statement</code> <code>t_settle_item</code></td><td>verify、merchant</td></tr>
+  <tr><td>后台与审计 <code>admin</code></td><td>全局参数、审计日志、后台账号与角色</td><td><code>t_sys_param</code> <code>t_audit_log</code></td><td>现有后台框架</td></tr>
+  <tr><td>通知 <code>notify</code></td><td>订阅消息、短信的模板管理与发送</td><td>—</td><td>微信接口、短信通道</td></tr>
+</table>
+
+<h4>3.2.1 支付成功事件</h4>
+<pre>事件名   order.paid
+发布者   现有支付回调处理（不改其逻辑，只在「订单置为已支付」之后发布）
+载荷     { "orderNo": "DD2026112600031", "payTime": "2026-11-26 09:42:10",
+           "payAmount": "98.00", "requestId": "微信回调 id" }
+订阅者   card-open-handler（卡业务监听器）
+处理     查 t_order_ext：无记录 → 非卡业务，直接返回
+         有记录 → 按 biz_type 分流：1 购卡开卡 / 2 续费续期 / 3 补差价激活（见 5.1、5.7、5.4）
+要求     以 orderNo 幂等（同一订单只处理一次）；处理失败不能影响支付回调返回；
+         每 5 分钟的定时任务扫描「已支付未处理」订单补做（见 5.11）</pre>
+
+<h4>3.2.2 事务边界</h4>
+<ol>
+  <li><strong>下单</strong>：现有订单事务内同时写 <code>t_order_ext</code> 并扣库存（<code>sold_count</code> 原子自增，带限量条件）。</li>
+  <li><strong>开卡</strong>：同一订单的全部卡在一个事务内创建；<code>t_card</code> 上以 <code>uk_order_seq(order_id, seq_no)</code> 保证重复事件不会重复开卡。</li>
+  <li><strong>实名</strong>：先按 <code>id_card_hash</code> 锁实名行（不存在则先插入，靠唯一索引防并发重复），再统计该证件占用名额的卡数，最后更新卡；三步在同一事务。</li>
+  <li><strong>核销</strong>（扫码 / 手输 / 补录共用同一个服务方法）：一个事务内插入核销记录（含单价快照、<code>active_date</code>）并 <code>verify_count + 1</code>；捕获唯一键冲突返回 3007。</li>
+  <li><strong>撤销</strong>：一个事务内置记录为已撤销、<code>active_date</code> 置空、<code>verify_count − 1</code>（不低于 0）。</li>
+  <li><strong>兑换</strong>：一个事务内 <code>UPDATE t_redeem_code … WHERE code=? AND status=0</code>（影响行数为 0 即失败）并插入待实名卡。</li>
+  <li><strong>续费</strong>：支付事件事务内按 5.7 的公式更新 <code>expire_date</code>。</li>
+  <li><strong>退款</strong>：事务内只落「待打款」状态并写审计；<strong>调用微信退款接口放在事务之外</strong>，成功置「已退款」，失败保持「待打款」并告警，由定时任务重试（<code>out_refund_no</code> 幂等）。</li>
+  <li><strong>结算出单</strong>：按商户逐个事务——汇总次数、写结算单（草稿）与核销明细行。</li>
+  <li><strong>封顶核减确认 / 重出单</strong>：事务内追加明细行并更新结算单金额与状态；明细行只追加、不删除。</li>
+</ol>
+
+<h3>3.3 技术选型</h3>
+<table>
+  <tr><th style="width:16%">层次</th><th style="width:40%">选型</th><th>理由</th></tr>
+  <tr><td>用户端</td><td>微信小程序原生（或沿用现有框架）</td><td>与现有小程序一致，复用组件库</td></tr>
+  <tr><td>核销端 / 工会端</td><td>H5（Vue 3 + Vant），扫码用 <code>getUserMedia</code> + 解码库（zxing-wasm 或 jsQR）</td><td>免安装、免审核，一个链接即用</td></tr>
+  <tr><td>运营后台</td><td>沿用现有后台框架</td><td>权限、菜单、表格组件直接复用</td></tr>
+  <tr><td>后端</td><td>现有后端语言与框架（Java / Spring Boot 或 PHP / ThinkPHP）</td><td>不引入新技术栈</td></tr>
+  <tr><td>数据库</td><td>MySQL 8.0，主从，utf8mb4</td><td>事务与唯一索引是防重复核销的关键</td></tr>
+  <tr><td>缓存 / 队列</td><td>本期不引入</td><td>峰值 QPS 约 3；幂等与频控用数据库实现</td></tr>
+  <tr><td>文件存储</td><td>对象存储（腾讯云 COS / 阿里云 OSS）</td><td>学生证、合同、发票、景区图片</td></tr>
+  <tr><td>定时任务</td><td>系统 cron 或现有调度组件</td><td>见 5.11</td></tr>
+  <tr><td>Excel 读写</td><td>沿用现有后端已有组件（如 EasyExcel / PhpSpreadsheet）</td><td>名单导入、兑换码与对账单导出</td></tr>
+</table>
+
+<h3>3.4 环境、部署、发布与回滚</h3>
+<table>
+  <tr><th style="width:20%">环境</th><th style="width:26%">用途</th><th>配置</th></tr>
+  <tr><td>开发环境 dev</td><td>日常开发自测</td><td>1 台 2C4G，单库</td></tr>
+  <tr><td>测试环境 test</td><td>联调、用例回归、演示</td><td>1 台 2C4G，独立数据库（可用测试支付）</td></tr>
+  <tr><td>生产环境 prod</td><td>正式对外</td><td>2 台 4C8G + MySQL 主从 + 负载均衡</td></tr>
+</table>
+<pre>微信小程序 ──HTTPS──▶ Nginx（card.xxx.com）──▶ 应用节点 ×2（4C8G，负载均衡）
+景区核销 H5 ──┘                                  │
+工会团购 H5 ──┘                                  ├──▶ MySQL 8.0 主从
+运营后台（内网 / VPN 或 IP 白名单）──────────────┤──▶ 对象存储（COS / OSS）
+                                                 └──▶ 微信支付 / 订阅消息 / 短信
+定时任务：跟随现有调度组件；双节点部署时只在一个节点启用，避免重复执行</pre>
+<h5>域名与前置条件</h5>
+<ul>
+  <li>1 个已备案域名（<code>card.xxx.com</code>）配 HTTPS；小程序后台配置 request 合法域名；工会 H5 如需在小程序内以 web-view 打开，还要配置业务域名；</li>
+  <li>小程序类目建议「旅游服务 / 景点门票」或「生活服务 / 票务」。审核通常要求提供与景区的合作协议或授权书，须在提审前备齐 3~6 家景区盖章的合作意向书，提审预留 5 个工作日；</li>
+  <li>复用现有微信支付商户号；工会对公转账走线下确认 + 后台登记；</li>
+  <li>核销端用 <code>getUserMedia</code> 调摄像头，iOS 要求 HTTPS + 用户手势触发；</li>
+  <li>所有服务器、数据库时区统一 <code>Asia/Shanghai</code>，核销日期、结算月份按此时区计算。</li>
+</ul>
+<h5>发布步骤</h5>
+<ol>
+  <li>数据库变更先行：建表、加字段都保证对旧版本兼容；</li>
+  <li>发布后端：双节点滚动发布，健康检查通过后再切流量；</li>
+  <li>发布 H5：静态资源带 hash，Nginx 对 <code>index.html</code> 不缓存；</li>
+  <li>小程序提审与发布：审核通过后按 20% → 50% → 100% 分阶段放量；</li>
+  <li>发布后验证：用测试卡走通「购卡 → 实名 → 核销」，手动触发一次每个定时任务做冒烟。</li>
+</ol>
+<h5>回滚</h5>
+<ul>
+  <li>后端回滚到上一镜像；数据库变更只做向前兼容，不回滚结构；</li>
+  <li>H5 回滚为切换到上一版本静态目录；小程序回滚用微信后台「版本回退」；</li>
+  <li>核销出现故障时启用「纸质登记 + 次日补录」预案（见 4.5.2），不影响景区放行。</li>
+</ul>
+
+<h3>3.5 配置项与环境变量</h3>
+<p>业务阈值一律放全局参数表（附录 C），运行时可改、有审计；环境相关的密钥与地址放环境变量。</p>
+<table class="tight">
+  <tr><th style="width:30%">配置项</th><th>说明</th><th style="width:20%">默认 / 示例</th></tr>
+  <tr><td><code>CARD_SECRET_KEYS</code></td><td>动态码 HMAC 密钥，逗号分隔可同时配两把（轮换期新旧并行）</td><td>必填</td></tr>
+  <tr><td><code>CARD_SECRET_ACTIVE_AT</code></td><td>新密钥生效时间；之前的码仍可用旧密钥校验 24 小时</td><td>—</td></tr>
+  <tr><td><code>JWT_VERIFY_TTL_HOURS</code></td><td>核销端 token 有效期</td><td>12</td></tr>
+  <tr><td><code>JWT_CHANNEL_TTL_HOURS</code></td><td>工会端 token 有效期</td><td>168</td></tr>
+  <tr><td><code>RATE_CODE_PER_MIN</code> / <code>RATE_VERIFY_PER_MIN</code></td><td>动态码接口、核销接口限流（按用户 / 账号）</td><td>60 / 120</td></tr>
+  <tr><td><code>SMS_RATE_PER_MINUTE</code> / <code>SMS_RATE_PER_DAY</code></td><td>验证码频控（按手机号）</td><td>1 / 10</td></tr>
+  <tr><td><code>UPLOAD_MAX_STUDENT_MB</code> / <code>UPLOAD_MAX_CONTRACT_MB</code></td><td>学生证、合同上传大小上限</td><td>5 / 20</td></tr>
+  <tr><td><code>OSS_BUCKET_CARD</code></td><td>卡业务文件桶（学生证桶建议私有读）</td><td>card-prod</td></tr>
+  <tr><td><code>ORDER_EVENT_LOCK_SECONDS</code></td><td>开卡事件幂等锁超时</td><td>30</td></tr>
+  <tr><td><code>TZ</code></td><td>时区</td><td>Asia/Shanghai</td></tr>
+</table>
+
+<h3>3.6 角色与权限矩阵</h3>
+<table>
+  <tr><th style="width:14%">角色</th><th style="width:13%">使用端</th><th>核心权限</th><th style="width:15%">数据范围</th><th style="width:12%">登录方式</th></tr>
+  <tr><td>持卡人</td><td>小程序</td><td>购卡、实名、上传学生证、出示码、查记录、续费、申请退款（转客服）、个人信息授权管理</td><td>仅本人卡</td><td>微信登录</td></tr>
+  <tr><td>检票员</td><td>核销 H5</td><td>扫码 / 手输核销、撤销本人 10 分钟内的记录、查当日记录与统计</td><td>仅所属景区</td><td>账号密码（运营创建）</td></tr>
+  <tr><td>景区管理员</td><td>核销 H5</td><td>查看本景区统计、查看并确认结算单、提异议、下载对账明细；可兼做核销。<strong>不管理账号</strong></td><td>仅所属景区</td><td>账号密码（运营创建）</td></tr>
+  <tr><td>工会经办人</td><td>工会 H5</td><td>团购下单、合同发票、导入名单、导出兑换码、查进度与对账</td><td>仅本单位团购单</td><td>手机号验证码（后台建档）</td></tr>
+  <tr><td>运营专员</td><td>后台</td><td>卡产品、订单、卡管理、学生证审核、商户与权益、<strong>核销员账号（统一创建）</strong>、工会管理、补录核销、退款受理（客服）、结算异议复核</td><td>全量（除财务）</td><td>后台账号（现有框架）</td></tr>
+  <tr><td>财务</td><td>后台</td><td>结算单、封顶核减、发票、退款审核与打款、导出</td><td>全量财务数据</td><td>后台账号（现有框架）</td></tr>
+  <tr><td>超级管理员</td><td>后台</td><td>全部 + 参数配置 + 后台账号与角色</td><td>全量</td><td>后台账号（现有框架）</td></tr>
+</table>
+
+<h3>3.7 权限点清单</h3>
+<p>「✓」为允许，空白为不允许。后台的角色—权限点绑定复用现有后台框架；核销端与工会端在 JWT claims 中携带角色与商户 / 单位，服务端据此校验。</p>
+<table class="tight">
+  <tr><th style="width:40%">功能点</th><th class="c">持卡人</th><th class="c">检票员</th><th class="c">景区管理员</th><th class="c">工会经办人</th><th class="c">运营专员</th><th class="c">财务</th><th class="c">超级管理员</th></tr>
+  <tr><td>购卡 / 支付 / 续费 / 补差价</td><td class="c">✓</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+  <tr><td>实名 / 学生证上传</td><td class="c">✓</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+  <tr><td>出示动态码 / 查看核销记录</td><td class="c">✓</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+  <tr><td>申请退款（转客服）/ 个人信息授权管理</td><td class="c">✓</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+  <tr><td>核销（扫码 / 手输）</td><td></td><td class="c">✓</td><td class="c">✓</td><td></td><td></td><td></td><td></td></tr>
+  <tr><td>撤销本人 10 分钟内的记录</td><td></td><td class="c">✓</td><td class="c">✓</td><td></td><td></td><td></td><td></td></tr>
+  <tr><td>查看本景区当日记录 / 统计</td><td></td><td class="c">✓</td><td class="c">✓</td><td></td><td></td><td></td><td></td></tr>
+  <tr><td>查看结算单 / 下载对账明细 / 确认 / 提异议</td><td></td><td></td><td class="c">✓</td><td></td><td></td><td></td><td></td></tr>
+  <tr><td>团购下单 / 合同发票 / 名单导入 / 兑换码导出</td><td></td><td></td><td></td><td class="c">✓</td><td></td><td></td><td></td></tr>
+  <tr><td>查看本单位进度与对账</td><td></td><td></td><td></td><td class="c">✓</td><td></td><td></td><td></td></tr>
+  <tr><td>卡产品 / 价格规则</td><td></td><td></td><td></td><td></td><td class="c">✓</td><td></td><td class="c">✓</td></tr>
+  <tr><td>订单查询 / 线下收款登记 / 手工开卡</td><td></td><td></td><td></td><td></td><td class="c">✓</td><td></td><td class="c">✓</td></tr>
+  <tr><td>退款受理（客服）</td><td></td><td></td><td></td><td></td><td class="c">✓</td><td></td><td class="c">✓</td></tr>
+  <tr><td>退款审核与打款</td><td></td><td></td><td></td><td></td><td></td><td class="c">✓</td><td class="c">✓</td></tr>
+  <tr><td>学生证审核</td><td></td><td></td><td></td><td></td><td class="c">✓</td><td></td><td class="c">✓</td></tr>
+  <tr><td>卡查询 / 冻结 / 延期 / 补发 / 换绑</td><td></td><td></td><td></td><td></td><td class="c">✓</td><td></td><td class="c">✓</td></tr>
+  <tr><td>商户与权益配置</td><td></td><td></td><td></td><td></td><td class="c">✓</td><td></td><td class="c">✓</td></tr>
+  <tr><td>核销员账号管理</td><td></td><td></td><td></td><td></td><td class="c">✓</td><td></td><td class="c">✓</td></tr>
+  <tr><td>核销记录查询 / 后台补录</td><td></td><td></td><td></td><td></td><td class="c">✓</td><td></td><td class="c">✓</td></tr>
+  <tr><td>结算出单</td><td></td><td></td><td></td><td></td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td></tr>
+  <tr><td>逐笔复核 / 红字冲减重出单</td><td></td><td></td><td></td><td></td><td class="c">✓</td><td></td><td class="c">✓</td></tr>
+  <tr><td>封顶核减确认</td><td></td><td></td><td></td><td></td><td></td><td class="c">✓</td><td class="c">✓</td></tr>
+  <tr><td>付款登记</td><td></td><td></td><td></td><td></td><td></td><td class="c">✓</td><td class="c">✓</td></tr>
+  <tr><td>工会建档 / 代下单 / 批量开卡 / 生成兑换码</td><td></td><td></td><td></td><td></td><td class="c">✓</td><td></td><td class="c">✓</td></tr>
+  <tr><td>查看审计日志</td><td></td><td></td><td></td><td></td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td></tr>
+  <tr><td>修改全局参数</td><td></td><td></td><td></td><td></td><td></td><td></td><td class="c">✓</td></tr>
+  <tr><td>后台账号与角色</td><td></td><td></td><td></td><td></td><td></td><td></td><td class="c">✓</td></tr>
+</table>
+<h2>四、功能设计（按端拆解）</h2>
+<p>页面编号与配套原型一致。<span class="new">橙色「新增」</span>为 V2.0 补充的页面，<span class="chg">红色「修订」</span>为规则有变化的页面。每个页面给出三部分：页面区块与字段（含数据来源接口）、交互、规则与异常处理。</p>
+
+<h3>4.0 四端通用约定</h3>
+<ul>
+  <li><strong>接口返回</strong>：<code>code=0</code> 为成功。<code>2001</code> 统一跳登录；<code>9001</code> 显示「系统繁忙，请稍后重试」并保留当前页；其余非 0 直接展示 <code>msg</code>（toast 或页内条幅）。</li>
+  <li><strong>列表与分页</strong>：默认每页 20 条，触底加载下一页；空态统一文案「暂无数据」+ 引导操作（如「去购卡」）。</li>
+  <li><strong>加载态</strong>：首屏用骨架屏，后续加载用底部 loading；提交类按钮点击后立即禁用，防止重复提交。</li>
+  <li><strong>金额</strong>：展示两位小数并加千分位；接口传输用字符串（如 <code>"98.00"</code>）。</li>
+  <li><strong>时间</strong>：展示 <code>YYYY-MM-DD HH:mm</code>；接口传输 <code>YYYY-MM-DD HH:mm:ss</code>，时区 Asia/Shanghai。</li>
+  <li><strong>脱敏</strong>（4.5.6 有完整规范）：姓名保留姓氏，其余以 * 代替；身份证展示「前 4 位 + 10 个 * + 后 4 位」；手机号「前 3 位 **** 后 4 位」；卡号在列表与对账中只展示后 4 位。</li>
+  <li><strong>埋点</strong>（P1 看板用，本期只采集不展示）：页面浏览、购卡点击、兑换码激活、工会团购入口点击、核销成功 / 失败及原因码。</li>
+</ul>
+
+<h3>4.1 用户端小程序（16 页）</h3>
+
+<h4>U1　首页</h4>
+<table class="tight spec">
+  <tr><th style="width:20%">区块 / 字段</th><th>说明</th><th style="width:24%">数据来源</th></tr>
+  <tr><td>Banner</td><td>1~3 张轮播，图片 + 跳转链接（可配 U2 或外部图文）</td><td>现有内容位配置</td></tr>
+  <tr><td>金刚区</td><td>5 个入口：购卡、兑换码、景区、卡包、记录</td><td>本地跳转 U2 / U10 / U7 / U5 / U9</td></tr>
+  <tr><td>工会团购入口条</td><td>标题「工会团购 · 企业采购」；副标题由价格规则计算，如「万张起 ¥88 · 对公转账 · 专票」</td><td><code>GET /products</code> 中的工会阶梯最低价</td></tr>
+  <tr><td>推荐卡产品</td><td>产品图、名称、市民价、工会价起、学生价、「立即购买」</td><td><code>GET /products</code>（上架、排序第一）</td></tr>
+  <tr><td>权益景区</td><td>前 2 家：名称、档位、权益标签、「全部 N 家 ›」</td><td><code>GET /merchants?top=2</code></td></tr>
+</table>
+<ul>
+  <li><strong>交互</strong>：「立即购买」「购卡」进 U2；「兑换码」进 U10；「工会团购」打开工会 H5（G0）；点景区进 U8。</li>
+  <li><strong>规则</strong>：未登录可浏览；点购卡 / 卡包 / 记录时先触发微信登录（现有流程）。工会 H5 默认用 web-view 打开（需配置业务域名）；条件不满足时降级为「工会团购说明页」展示二维码，提示长按识别或复制链接到浏览器打开。</li>
+  <li><strong>空态 / 异常</strong>：无上架卡产品时隐藏推荐位并显示「暂未开放售卖」；接口失败时保留已缓存内容并提示下拉刷新。</li>
+</ul>
+
+<h4>U2　卡产品详情 <span class="chg">修订</span></h4>
+<table class="tight spec">
+  <tr><th style="width:20%">区块 / 字段</th><th>说明</th><th style="width:24%">数据来源</th></tr>
+  <tr><td>产品头图与名称</td><td>产品图、名称（如「阳泉文旅权益年卡 2027」）、标签（实名激活起 365 天 / 一证最多 2 张）</td><td><code>GET /products/{id}</code></td></tr>
+  <tr><td>价格</td><td>市民价、工会渠道价（含「工会团购」按钮）、学生价（含限量与审核说明）；已售罄显示「已售罄」且不可选</td><td>同上 <code>prices[]</code></td></tr>
+  <tr><td>已有兑换码</td><td>一行入口「去激活 ›」</td><td>跳 U10</td></tr>
+  <tr><td>权益景区</td><td>表格：景区、档位、本卡权益</td><td>同上 <code>merchants[]</code></td></tr>
+  <tr><td>使用规则</td><td>一证 2 张、每景区每日 1 次、年次数不限、节假日约定、入园方式</td><td><code>usage_rules</code>（后台配置）</td></tr>
+  <tr><td>退改规则</td><td class="chg">开卡后不支持退款及三类例外（见 5.8）</td><td><code>refund_rule_text</code>（后台配置）</td></tr>
+  <tr><td>底部操作栏</td><td class="chg">「工会团购」（次要按钮，跳 G0）｜「立即购买 ¥98」（主按钮，跳 U3）</td><td>—</td></tr>
+</table>
+<ul>
+  <li><strong>交互</strong>：点击学生价 → 弹确认「学生卡需上传学生证，审核通过后生效」→ 确认后进 U3（渠道 = 学生）；点击「立即购买」默认按市民价进 U3。</li>
+  <li><strong>规则</strong>：买学生卡前先调用 <code>GET /holder/privacy</code> 判断该用户已实名的证件是否已有学生卡——<span class="new">默认同一证件限 1 张学生卡</span>（见附录 E 待确认项）。退改规则与使用规则文案由后台配置，必须与 5.8、用户协议一致。</li>
+  <li><strong>空态 / 异常</strong>：产品已下架 → 提示「该产品已下架」并返回 U1。</li>
+</ul>
+
+<h4>U3　确认订单 <span class="chg">修订</span></h4>
+<table class="tight spec">
+  <tr><th style="width:20%">区块 / 字段</th><th>说明</th><th style="width:24%">数据来源</th></tr>
+  <tr><td>商品</td><td>产品图、名称、「实名激活起 365 天 · 一证最多 2 张」</td><td>U2 透传</td></tr>
+  <tr><td>数量</td><td>默认 1，可调 1~2；上限受一证 2 张约束（见下）</td><td>本地</td></tr>
+  <tr><td>订单信息</td><td>购买渠道（市民 / 学生）、单价、优惠（本期无）、实付 = 单价 × 数量</td><td>本地计算，服务端复核</td></tr>
+  <tr><td>发票信息</td><td>抬头类型（个人 / 单位）、抬头、税号（单位必填）</td><td>本地输入</td></tr>
+  <tr><td>退改规则</td><td class="chg">红色提示条 + <strong>必选勾选</strong>「我已阅读并知悉：卡开出后不支持退款」</td><td><code>refund_rule_text</code></td></tr>
+  <tr><td>底部操作栏</td><td>实付金额 +「微信支付」</td><td>—</td></tr>
+</table>
+<ul>
+  <li><strong>交互</strong>：点「微信支付」→ <code>POST /orders</code>（<code>noRefundConfirmed=true</code>）→ <code>POST /orders/{no}/pay</code> 取支付参数 → <code>wx.requestPayment</code> → 支付成功后每秒轮询 <code>GET /orders/{no}</code>（最多 8 次）等开卡完成 → 进 U4。</li>
+  <li><strong>规则 / 校验</strong>：未勾选不可支付；数量 + 该证件已占名额的卡数不得超过 2（以当前登录用户已实名的证件判断；未实名用户在下单时无法预检，由实名环节兜底拦截）；库存不足返回 5002；订单 30 分钟未支付自动关闭并回补库存。</li>
+  <li><strong>空态 / 异常</strong>：轮询 8 次仍未开卡 → 提示「支付成功，开卡处理中」并进 U14（定时任务会补开）；支付失败或取消 → 停留本页，可重新发起。</li>
+</ul>
+
+<h4>U4　实名认证 <span class="chg">修订</span></h4>
+<table class="tight spec">
+  <tr><th style="width:20%">字段 / 区块</th><th>说明与校验</th><th style="width:24%">数据来源</th></tr>
+  <tr><td>待实名卡提示</td><td>卡号、支付时间、「请在 90 天内完成实名，逾期自动全额退款」</td><td><code>GET /cards/{id}</code></td></tr>
+  <tr><td>姓名</td><td>必填，2~20 个字符；允许汉字、字母、空格与「·」</td><td>用户输入</td></tr>
+  <tr><td>身份证号</td><td>必填，18 位（末位可为 X），做格式与校验位校验（ISO 7064 MOD 11-2）</td><td>用户输入</td></tr>
+  <tr><td>手机号</td><td>必填，11 位；优先用微信手机号快速验证组件，失败时走短信验证码</td><td>微信组件 / 短信</td></tr>
+  <tr><td>协议勾选</td><td>两项独立勾选：《个人信息处理授权》（<strong>单独</strong>弹窗）与《用户协议》《退卡规则》</td><td>—</td></tr>
+  <tr><td>学生卡入口</td><td class="new">一行入口「学生卡：实名后需上传学生证 ›」（跳 U4a）</td><td>跳 U4a</td></tr>
+  <tr><td>提交</td><td>「提交实名并激活」</td><td><code>POST /cards/{id}/realname</code></td></tr>
+</table>
+<ul>
+  <li><strong>交互</strong>：提交成功 → 订阅消息「激活成功」→ 进 U5；学生卡提交成功后自动进入 U4a。</li>
+  <li><strong>规则 / 校验</strong>：一证最多 2 张，占用名额的状态为「有效、已冻结、审核中」；<code>4001</code> 超限时提示「同一证件最多 2 张卡，特殊情况请联系客服」；<code>4002</code> 格式错误时高亮对应输入框。</li>
+  <li><strong>空态 / 异常</strong>：卡已退款 / 已作废 → 提示原因并返回 U14；重复提交由幂等键保证只生效一次。</li>
+</ul>
+
+<h4>U4a　学生证上传 <span class="new">新增</span></h4>
+<table class="tight spec">
+  <tr><th style="width:20%">字段 / 区块</th><th>说明与校验</th><th style="width:24%">数据来源</th></tr>
+  <tr><td>订单信息</td><td>订单号、持卡人脱敏、实付 ¥49.00</td><td><code>GET /orders/{no}</code></td></tr>
+  <tr><td>步骤条</td><td>实名信息 ✓ → 上传学生证（当前）→ 人工审核 → 激活</td><td>本地</td></tr>
+  <tr><td>学生证照片</td><td>1~2 张；须含姓名、学校、有效期；jpg / png（heic 自动转 jpg）；单张 ≤ 5MB；上传前压缩到长边 1600px</td><td><code>POST /upload</code> → <code>POST /cards/{id}/student-verify</code></td></tr>
+  <tr><td>审核说明</td><td>1~2 个工作日；审核期间为「审核中」不能核销；不通过可补差价或全额退款</td><td>静态文案</td></tr>
+</table>
+<ul>
+  <li><strong>交互</strong>：「重新拍摄」「从相册选择」；「提交审核」→ 卡状态置 5（审核中）→ 进 U14 查看进度。</li>
+  <li><strong>规则</strong>：学生证照片存私有桶，URL 带时效签名，仅后台 B5 可读；审核结果以订阅消息 + 短信通知。</li>
+</ul>
+
+<h4>U5　我的卡包 <span class="chg">修订</span></h4>
+<table class="tight spec">
+  <tr><th style="width:20%">区块 / 字段</th><th>说明</th><th style="width:24%">数据来源</th></tr>
+  <tr><td>卡面</td><td>产品名、卡号、持卡人脱敏、有效期、状态标签（有效 / 待实名 / 审核中 / 已过期 / 已冻结 / 已退款 / 已作废）</td><td><code>GET /cards</code></td></tr>
+  <tr><td>多卡切换</td><td>「‹ 1/N ›」，默认展示状态有效且到期最近的卡</td><td>本地</td></tr>
+  <tr><td>明细</td><td class="chg">卡状态、累计核销次数、剩余权益（可游景区数 · 每景区每日 1 次 · 本年剩余）、余额说明「无」。<strong>不展示任何结算金额</strong></td><td><code>GET /cards/{id}</code></td></tr>
+  <tr><td>操作</td><td>出示动态码（仅有效卡）、兑换码激活、续费（有效或已过期且已实名）</td><td>跳 U6 / U10 / U11</td></tr>
+</table>
+<ul>
+  <li><strong>规则</strong>：待实名卡显示「去实名」；审核中显示「审核进度」进 U14；审核中且学生证已驳回（展示为「审核不通过」）显示「补差价 / 全额退款」入口；已冻结显示「请联系客服」。</li>
+  <li><strong>空态</strong>：无卡时显示「去购卡」「兑换码激活」两个按钮。</li>
+</ul>
+
+<h4>U6　动态码</h4>
+<table class="tight spec">
+  <tr><th style="width:20%">元素</th><th>说明</th><th style="width:24%">数据来源</th></tr>
+  <tr><td>状态行</td><td>状态标签 + 产品名</td><td>本地</td></tr>
+  <tr><td>二维码</td><td>内容为 <code>cardNo|dynamicCode</code>；码区占屏宽 80% 以上；每 30 秒随码一起变化</td><td><code>GET /cards/{id}/code</code></td></tr>
+  <tr><td>12 位码文本</td><td>4-4-4 分组，供检票员人工核对</td><td>同上</td></tr>
+  <tr><td>倒计时环</td><td>剩余秒数；最后 5 秒变红；到点自动刷新</td><td>同上 <code>expireAt</code></td></tr>
+  <tr><td>持卡人信息</td><td>脱敏姓名 + 卡号后 4 位 + 有效期</td><td>同上</td></tr>
+</table>
+<ul>
+  <li><strong>行为</strong>：进入即请求；在 <code>expireAt</code> 前 2 秒自动请求下一条；请求失败保留旧码并在角落提示「网络异常」；亮度最高、屏幕常亮，离开页面恢复亮度；禁止分享与长按保存（4.5.1）。</li>
+  <li><strong>规则</strong>：卡非有效（未实名、审核中、过期、冻结、作废、退款）时接口返回对应错误码，页面只显示原因，不出示码。</li>
+</ul>
+
+<h4>U7　景区列表</h4>
+<table class="tight spec">
+  <tr><th style="width:20%">区块 / 字段</th><th>说明</th><th style="width:24%">数据来源</th></tr>
+  <tr><td>搜索框</td><td>按景区名称模糊匹配</td><td><code>GET /merchants?keyword=</code></td></tr>
+  <tr><td>区域筛选</td><td>「全部 N」+ 各区域 chip（带数量），数据来自景区表 <code>region_name</code> 去重</td><td><code>GET /merchants?region=</code></td></tr>
+  <tr><td>景区列表</td><td>按区域分组；每项：名称、档位、权益标签（免票 / 折扣）、权益说明</td><td><code>GET /merchants</code></td></tr>
+</table>
+<ul>
+  <li><strong>规则</strong>：只展示启用状态的景区；景区对外状态统一表述为「拟对接」，以合同为准。</li>
+  <li><strong>空态</strong>：搜索无结果 →「暂无匹配景区」。</li>
+</ul>
+
+<h4>U8　景区详情</h4>
+<table class="tight spec">
+  <tr><th style="width:20%">区块 / 字段</th><th>说明</th><th style="width:24%">数据来源</th></tr>
+  <tr><td>头图与标题</td><td>图片轮播、名称、区域、档位、「首批拟对接」标签、简介</td><td><code>GET /merchants/{id}</code></td></tr>
+  <tr><td>本卡权益</td><td>权益类型、每日限次、年度限次、不可用日期（来自 <code>exclude_dates</code>，如「国庆 10-01~10-07」）</td><td>同上 <code>benefit</code></td></tr>
+  <tr><td>到访信息</td><td>开放时间、地址、停车说明、电话</td><td>同上</td></tr>
+  <tr><td>操作</td><td>电话（<code>wx.makePhoneCall</code>）、「去这里」（<code>wx.openLocation</code>）</td><td>—</td></tr>
+</table>
+<ul>
+  <li><strong>规则</strong>：不展示结算单价等商务条款；未持卡用户进入时在权益区下方显示「持卡可享 · 去购卡」。</li>
+  <li><strong>空态 / 异常</strong>：景区已停用 → 提示「该景区暂未开放权益」并返回 U7。</li>
+</ul>
+
+<h4>U9　核销记录 <span class="chg">修订</span></h4>
+<table class="tight spec">
+  <tr><th style="width:20%">区块 / 字段</th><th>说明</th><th style="width:24%">数据来源</th></tr>
+  <tr><td>统计条</td><td>累计核销、已游景区数、本年剩余次数（不限次显示「不限」）</td><td><code>GET /cards/{id}</code></td></tr>
+  <tr><td>记录列表</td><td class="chg">景区、时间、方式（扫码 / 手输 / 后台补录）、状态（有效 / 已撤销）；<strong>不展示金额</strong></td><td><code>GET /cards/{id}/records</code></td></tr>
+</table>
+<ul>
+  <li><strong>规则</strong>：按时间倒序，分页 20 条；已撤销记录灰显并标注「已撤销」。</li>
+  <li><strong>空态</strong>：「还没有核销记录」。</li>
+</ul>
+
+<h4>U10　兑换码激活 <span class="chg">修订</span></h4>
+<table class="tight spec">
+  <tr><th style="width:20%">字段 / 区块</th><th>说明与校验</th><th style="width:24%">数据来源</th></tr>
+  <tr><td>步骤条</td><td>输入兑换码 → 领取卡片 → 实名激活</td><td>本地</td></tr>
+  <tr><td>兑换码输入</td><td>3 组 × 4 位，共 12 位；自动转大写；粘贴整串自动分组；字符集不含 O / 0 / I / 1 / L</td><td>用户输入</td></tr>
+  <tr><td>兑换截止</td><td>显示该码的兑换截止日（默认次年 3 月 31 日）与「每码仅可用 1 次」</td><td>兑换成功后返回</td></tr>
+  <tr><td>激活后说明</td><td class="chg">卡产品、有效期「自领取日起 365 天」、实名要求「一证最多 2 张」、实名期限「兑换后 90 天内，逾期该码作废、不退款」</td><td>静态文案</td></tr>
+  <tr><td>提交</td><td>「立即兑换」</td><td><code>POST /redeem</code></td></tr>
+</table>
+<ul>
+  <li><strong>交互</strong>：兑换成功 → 生成待实名卡 → 进 U4。</li>
+  <li><strong>规则 / 校验</strong>：前端只校验长度 12；服务端按「码不存在 → 已使用 → 已作废 → 已过兑换截止」顺序校验，分别返回 6001 / 6002 / 6004 / 6003。若该码已被当前用户兑换，提示并直接跳到对应卡。兑换前提示「同一身份证最多 2 张卡，超限将无法激活」。</li>
+</ul>
+
+<h4>U11　续费 <span class="chg">修订</span></h4>
+<table class="tight spec">
+  <tr><th style="width:20%">区块 / 字段</th><th>说明</th><th style="width:24%">数据来源</th></tr>
+  <tr><td>当前卡</td><td>产品名、卡号、当前有效期</td><td><code>GET /cards/{id}</code></td></tr>
+  <tr><td>续费规则</td><td class="chg">开放时间（到期前 30 天；过期后入口保留）；未过期续费：在原到期日上顺延 365 天；已过期续费：自支付日重新起算 365 天；续费价（市民价）</td><td>静态文案 + <code>GET /products/{id}</code></td></tr>
+  <tr><td>续费后有效期</td><td>由服务端按 5.7 计算并返回预览（按当天估算）</td><td><code>POST /cards/{id}/renew</code> 的预览字段</td></tr>
+  <tr><td>提交</td><td>「一键续费」→ 续费订单 → 微信支付</td><td><code>POST /cards/{id}/renew</code>、<code>POST /orders/{no}/pay</code></td></tr>
+</table>
+<ul>
+  <li><strong>规则</strong>：仅「有效 / 已过期」且已实名的卡可续费；已作废、已退款的卡不可续费，按新购处理。</li>
+  <li><strong>异常</strong>：支付成功但续期失败 → 与开卡同样的补偿机制（支付事件 + 定时任务）。</li>
+</ul>
+
+<h4>U12　客服与常见问题 <span class="chg">修订</span></h4>
+<ul>
+  <li><strong>联系客服</strong>：客服电话（<code>wx.makePhoneCall</code>，工作日 9:00—18:00）、在线客服（现有 <code>button open-type="contact"</code>）。</li>
+  <li><strong>常见问题</strong>：折叠列表，首批 8~10 条，必须包含「卡能退吗」（按 5.8 文案：开卡后不支持退款；两类系统自动退；其他情况客服受理、财务审核；兑换码卡不退款、90 天未实名作废）。</li>
+  <li>FAQ 内容写在前端配置文件中，发版可改；上线时同步导出一页 A4 版。</li>
+</ul>
+
+<h4>U13　我的</h4>
+<table class="tight spec">
+  <tr><th style="width:20%">区块</th><th>说明</th><th style="width:24%">数据来源</th></tr>
+  <tr><td>用户信息</td><td>微信头像昵称、脱敏手机号、实名状态、有效卡数</td><td>现有会员接口 + <code>GET /cards</code></td></tr>
+  <tr><td>卡与服务</td><td>我的订单、兑换码激活、核销记录、续费、<span class="chg">工会团购 / 企业采购</span>、客服与常见问题、<span class="new">个人信息与隐私</span></td><td>跳 U14 / U10 / U9 / U11 / G0 / U12 / U15</td></tr>
+</table>
+
+<h4>U14　我的订单 <span class="new">新增</span></h4>
+<table class="tight spec">
+  <tr><th style="width:20%">区块 / 字段</th><th>说明</th><th style="width:24%">数据来源</th></tr>
+  <tr><td>筛选</td><td>全部 / 待实名 / 待处理 / 已退款</td><td><code>GET /orders?status=</code></td></tr>
+  <tr><td>订单卡片</td><td>订单号、下单时间、商品与数量、实付、卡业务状态标签、操作按钮区</td><td><code>GET /orders</code></td></tr>
+</table>
+<p>卡业务状态与可用操作一一对应，前端不做判断、按接口返回的 <code>actions[]</code> 渲染：</p>
+<table class="tight">
+  <tr><th style="width:20%">卡业务状态</th><th>操作</th><th style="width:34%">调用</th></tr>
+  <tr><td>待实名</td><td>去实名｜联系客服退款</td><td><code>POST /cards/{id}/realname</code> 页面 U4；<code>POST /orders/{no}/refund-apply</code>（type 4）</td></tr>
+  <tr><td>审核中（学生卡）</td><td>查看进度</td><td>页内展示提交时间与预计 1~2 个工作日</td></tr>
+  <tr><td class="chg">审核不通过</td><td>补差价 ¥49.00｜全额退款；显示「7 天内（截止日）二选一，逾期自动全额退」</td><td><code>POST /orders/{no}/diff-pay</code>；<code>POST /orders/{no}/refund-apply</code>（type 3）</td></tr>
+  <tr><td>有效</td><td>查看卡｜续费</td><td>跳 U5 / U11</td></tr>
+  <tr><td>退款处理中</td><td>退款进度（受理中 / 待财务审核 / 待打款）</td><td><code>GET /orders/{no}</code></td></tr>
+  <tr><td>已退款 / 已驳回</td><td>退款详情（时间、金额、原因）</td><td>页内展示</td></tr>
+</table>
+
+<h4>U15　个人信息与隐私 <span class="new">新增</span></h4>
+<table class="tight spec">
+  <tr><th style="width:20%">区块 / 字段</th><th>说明</th><th style="width:24%">数据来源</th></tr>
+  <tr><td>实名信息</td><td>姓名、身份证（脱敏）、手机号（脱敏）、保存期限「卡到期后 2 年」</td><td><code>GET /holder/privacy</code></td></tr>
+  <tr><td>授权管理</td><td>《个人信息处理授权》同意时间、《用户协议》《退卡规则》同意时间、隐私政策全文链接</td><td>同上</td></tr>
+  <tr><td>撤回与删除</td><td>「撤回个人信息授权」「申请删除个人信息」两个按钮，均二次确认；删除需短信验证码</td><td><code>POST /holder/privacy/revoke</code>、<code>POST /holder/privacy/delete-apply</code></td></tr>
+</table>
+<ul>
+  <li><strong>规则</strong>：撤回或删除后名下卡状态不变但不可核销（核销时校验 <code>delete_status</code> / 授权状态，返回 3002 类提示「该卡已暂停使用，请联系客服」）；删除申请 1~3 个工作日内处理，处理后不可恢复；已产生的核销与结算记录依法保留。</li>
+</ul>
+<h3>4.2 景区核销 H5（10 页）</h3>
+<p>核销端只服务两类人：检票员（只有扫码 / 手输 → 确认）和景区管理员（多一个结算对账）。页面不做任何配置类功能，账号一律由运营在后台 B7 创建。</p>
+
+<h4>V1　登录 <span class="chg">修订</span></h4>
+<table class="tight spec">
+  <tr><th style="width:20%">字段 / 区块</th><th>说明与校验</th><th style="width:24%">数据来源</th></tr>
+  <tr><td>账号</td><td>4~20 位字母数字，由运营创建</td><td>用户输入</td></tr>
+  <tr><td>密码</td><td>8~20 位；连续错 5 次锁定 15 分钟</td><td>用户输入</td></tr>
+  <tr><td>提交</td><td>「登录核销端」</td><td><code>POST /verify/login</code></td></tr>
+</table>
+<ul>
+  <li><strong>返回</strong>：<code>token</code>（12 小时）、<code>expiresIn</code>、<code>merchantName</code>、<code>role</code>、<code>realName</code>、<code>mustChangePwd</code>。</li>
+  <li><strong>规则</strong>：账号或密码错误统一提示「账号或密码错误」（不区分）；账号停用返回 2002「账号已停用，请联系运营」；<code>mustChangePwd=true</code> 时强制进入 V1a，服务端对未改密账号的 token 只放行改密与登出接口，其余返回 2004「请先修改初始密码」。</li>
+  <li><strong>会话</strong>：token 过期（2001）回 V1 重新登录；记录 <code>last_login_time</code>、<code>last_login_ip</code>。</li>
+</ul>
+
+<h4>V1a　首次登录改密 <span class="new">新增</span></h4>
+<ul>
+  <li><strong>字段</strong>：新密码、确认新密码。规则：8~20 位且同时含字母和数字；不得与初始密码相同；两次输入一致。</li>
+  <li><strong>提交</strong>：<code>POST /verify/password</code> → 置 <code>pwd_changed=1</code>，<strong>旧 token 立即失效</strong> → 提示「密码已修改，请重新登录」→ V1。</li>
+  <li><strong>找回</strong>：H5 不提供自助找回，由运营在 B7 重置（生成新的初始密码，<code>pwd_changed</code> 置 0）。</li>
+</ul>
+
+<h4>V2　核销首页 <span class="chg">修订</span></h4>
+<table class="tight spec">
+  <tr><th style="width:20%">区块 / 字段</th><th>说明</th><th style="width:24%">数据来源</th></tr>
+  <tr><td>景区信息</td><td>景区名称、当前登录人姓名、当前时间</td><td>登录返回 + 本地</td></tr>
+  <tr><td>扫码核销</td><td>大按钮，进入即申请摄像头权限并开始解码</td><td><code>getUserMedia</code> + 解码库</td></tr>
+  <tr><td>手输卡号</td><td class="chg">普通入口，「游客手机无信号时使用」</td><td>跳 V2a</td></tr>
+  <tr><td>快捷入口</td><td>当日记录（V5）、统计（V6）、结算对账（V7，仅景区管理员可见）</td><td>—</td></tr>
+  <tr><td>今日概览</td><td class="chg">已核销、已撤销、本月累计（次数，不含金额）</td><td><code>GET /verify/stats</code></td></tr>
+</table>
+<ul>
+  <li><strong>扫码实现</strong>：二维码内容为 <code>cardNo|dynamicCode</code>；识别成功后停止取景，调 <code>GET /verify/card</code>，成功进 V3；识别 10 秒无结果提示「对准游客屏幕上的二维码」并可切换手输。摄像头权限被拒 → 引导到浏览器设置开启，并提示可改用手输。</li>
+  <li><strong>断网兜底</strong>：所有请求 3 秒超时；超时弹窗「网络异常，请记录卡号后 4 位与时间，稍后由运营补录」，<strong>不提供离线放行</strong>。</li>
+</ul>
+
+<h4>V2a　手输卡号 <span class="new">新增</span></h4>
+<ul>
+  <li><strong>字段</strong>：卡号 12 位（<code>YQ</code> + 10 位数字），自动转大写，唤起数字键盘并允许字母。</li>
+  <li><strong>提交</strong>：<code>GET /verify/card/by-no?cardNo=</code> → 成功进 V3（页面标注「手输查卡」）。</li>
+  <li><strong>规则</strong>：手输不校验动态码，查卡后与扫码走完全相同的「核对持卡人 → 确认核销」流程；卡状态、有效期、当日限次、节假日排除照常校验；记录 <code>verify_type=2</code>。卡不存在返回 3001，其余状态类错误直接进 V4b。</li>
+</ul>
+
+<h4>V3　核对持卡人</h4>
+<table class="tight spec">
+  <tr><th style="width:20%">字段</th><th>说明</th><th style="width:24%">数据来源</th></tr>
+  <tr><td>持卡人</td><td>姓氏头像 + 脱敏姓名 + 卡号后 4 位 + 校验方式（动态码校验通过 / 手输查卡）</td><td><code>GET /verify/card</code></td></tr>
+  <tr><td>卡信息</td><td>状态标签、有效期至、本景区权益、今日本景区是否已核销、年度剩余次数（不限则显示「不限（累计 N 次）」）</td><td>同上</td></tr>
+  <tr><td>操作</td><td>「确认核销」；<span class="new">原型另有「演示：重复核销（失败态）」仅用于演示</span></td><td><code>POST /verify</code></td></tr>
+</table>
+<ul>
+  <li><strong>规则</strong>：V3 的数据来自查卡接口，只用于人工核对；最终结果以 <code>POST /verify</code> 为准。按钮点击后立即禁用直到返回，防连点。</li>
+  <li><strong>请求超时</strong>：按「网络异常」处理并提示登记，<strong>不得</strong>显示为「核销失败」，避免检票员误判。</li>
+</ul>
+
+<h4>V4　核销成功 <span class="chg">修订</span></h4>
+<ul>
+  <li><strong>展示</strong>：绿色大勾 +「核销成功」+ 语音；核销时间、持卡人、核销景区、本次权益；「已计入本月景区对账单」。<strong>不展示任何金额。</strong></li>
+  <li><strong>行为</strong>：2 秒后自动回 V2；「继续扫码」立即返回；「查看当日记录」进 V5。</li>
+  <li><strong>语音</strong>：用预录音频（推荐，兼容性好），在「确认核销」点击事件内解锁播放，避开浏览器自动播放限制；音量取设备媒体音量。</li>
+</ul>
+
+<h4>V4b　核销失败 <span class="new">新增</span></h4>
+<ul>
+  <li><strong>展示</strong>：红色 ✕ +「核销失败」+ 接口返回的原因文案 + 错误码标签 + 语音「核销失败」；下方是「给检票员的下一步」与其他常见原因对照。</li>
+  <li><strong>操作</strong>：「重新扫码」（V2）、「查看当日记录」（V5）。失败页<strong>不自动返回</strong>，由检票员处理后手动返回。</li>
+  <li><strong>错误码与指引</strong>见 4.5.7。</li>
+</ul>
+
+<h4>V5　当日记录与撤销</h4>
+<table class="tight spec">
+  <tr><th style="width:20%">字段 / 区块</th><th>说明</th><th style="width:24%">数据来源</th></tr>
+  <tr><td>记录列表</td><td>时间、持卡人、卡号后 4 位、方式（扫码 / 手输 / 后台补录）、状态、核销员</td><td><code>GET /verify/records</code></td></tr>
+  <tr><td>撤销按钮</td><td>仅当记录有效且距核销时间 ≤ 10 分钟且为本人操作时显示</td><td><code>POST /verify/{id}/cancel</code></td></tr>
+  <tr><td>撤销弹窗</td><td>原因单选（误扫 / 游客未入园 / 设备故障）+ 备注（选填）</td><td>—</td></tr>
+</table>
+<ul>
+  <li><strong>规则</strong>：检票员只看本人记录；景区管理员可看本景区全部记录，但同样只能撤销本人的。超时提示「已超过 10 分钟，请联系运营处理」。</li>
+</ul>
+
+<h4>V6　统计</h4>
+<ul>
+  <li>今日核销次数、本月核销次数（<code>GET /verify/stats</code>）；失败提示对照表为静态文案（同 4.5.7），供培训与现场查询。</li>
+</ul>
+
+<h4>V7　结算对账（景区管理员）<span class="new">新增</span> <span class="chg">修订</span></h4>
+<table class="tight spec">
+  <tr><th style="width:20%">区块 / 字段</th><th>说明</th><th style="width:24%">数据来源</th></tr>
+  <tr><td>结算单列表</td><td>月份、有效核销次数、应结金额、状态、确认截止日</td><td><code>GET /settle/statements</code></td></tr>
+  <tr><td>结算单构成</td><td class="chg">结算单价、按次金额（次数 × 单价）、红字冲减、封顶核减、应结金额；已撤销笔数单列</td><td><code>GET /settle/statements/{id}</code></td></tr>
+  <tr><td>明细</td><td>分页 20 条：时间、卡号后 4 位、持卡人脱敏、核销员、计入结算（是 / 否）</td><td><code>GET /settle/statements/{id}/items</code></td></tr>
+  <tr><td>操作</td><td class="chg">「确认结算单」「提异议」（明细多选 + 原因）「下载对账明细」</td><td><code>confirm</code> / <code>objection</code> / <code>export</code></td></tr>
+</table>
+<ul>
+  <li><strong>规则</strong>：只有「待确认」可确认或提异议；过了确认截止日接口返回 7001，页面提示「已逾期，系统已视为确认」。确认时二次确认「确认后不可再提异议」。</li>
+  <li><strong>提异议</strong>：进入多选模式勾选记录 → 原因必填（5~200 字）→ 提交后状态变「有异议」，提示「运营将在 3 个工作日内复核，重出单后请在 5 日内再确认」。</li>
+  <li><strong>通知</strong>：结算单发出、重出单时短信通知景区管理员，链接直达本页（免登录 token 或手机号验证后进入）。</li>
+</ul>
+
+<h3>4.3 工会团购 H5（7 页）</h3>
+<p>入口链接形如 <code>https://card.xxx.com/gh/{inviteCode}</code>，由运营在 B10 建档后生成并发给工会经办人。所有页面只显示本单位数据。</p>
+
+<h4>G0　入口 / 登录 <span class="new">新增</span></h4>
+<table class="tight spec">
+  <tr><th style="width:20%">字段 / 区块</th><th>说明与校验</th><th style="width:24%">数据来源</th></tr>
+  <tr><td>单位信息</td><td>根据链接里的邀请码显示单位名称；邀请码无效提示「链接无效，请联系运营」</td><td><code>inviteCode</code> 解析</td></tr>
+  <tr><td>手机号</td><td>11 位；须为运营建档时登记的经办人手机号</td><td>用户输入</td></tr>
+  <tr><td>验证码</td><td>6 位，5 分钟内有效；「获取验证码」60 秒倒计时</td><td><code>POST /channel/sms</code></td></tr>
+  <tr><td>提交</td><td>「登录并查看团购单」</td><td><code>POST /channel/login</code></td></tr>
+</table>
+<ul>
+  <li><strong>规则</strong>：手机号未建档 → 「该手机号未开通，请联系运营」；验证码错误或过期返回 2003；频控 1 次 / 分钟、10 次 / 天（按手机号）。登录成功签发 7 天 token，claims 含 <code>channel_id</code>。</li>
+</ul>
+
+<h4>G0a　团购单列表 <span class="new">新增</span></h4>
+<table class="tight spec">
+  <tr><th style="width:20%">字段 / 区块</th><th>说明</th><th style="width:24%">数据来源</th></tr>
+  <tr><td>单位卡片</td><td>单位名称、经办人、已建档</td><td><code>GET /channel/orders</code></td></tr>
+  <tr><td>团购单卡片</td><td>单号、时间、卡量、金额、状态标签、操作</td><td>同上</td></tr>
+</table>
+<p>状态与操作：</p>
+<table class="tight">
+  <tr><th style="width:16%">团购单状态</th><th>可用操作</th></tr>
+  <tr><td>待提交</td><td>继续填写（G1 / G2）</td></tr>
+  <tr><td>待付款</td><td>查看收款信息（G2）；上传 / 替换合同</td></tr>
+  <tr><td>执行中</td><td>名单导入（G3）、兑换码（G4）、进度与对账（G5）</td></tr>
+  <tr><td>已完成</td><td>下载对账单</td></tr>
+  <tr><td>已取消</td><td>只读</td></tr>
+</table>
+
+<h4>G1　团购下单</h4>
+<table class="tight spec">
+  <tr><th style="width:20%">字段</th><th>说明与校验</th><th style="width:24%">数据来源</th></tr>
+  <tr><td>采购单位</td><td>只读，取登录单位</td><td>登录信息</td></tr>
+  <tr><td>卡产品</td><td>只读（本期只有一个上架产品）</td><td><code>GET /products</code></td></tr>
+  <tr><td>卡量</td><td>整数，1~200,000；快捷加减（步长 1,000）</td><td>用户输入</td></tr>
+  <tr><td>阶梯价</td><td>系统按卡量自动匹配并高亮：≥1 万张 ¥88.00，不足 ¥93.00</td><td>价格规则</td></tr>
+  <tr><td>发放模式</td><td>单选：兑换码（主推）/ 名单批量开卡</td><td>用户选择</td></tr>
+  <tr><td>订单金额</td><td>只读 = 卡量 × 单价，服务端复核</td><td>本地计算</td></tr>
+  <tr><td>收款方式</td><td>只读：对公转账 · 后台确认</td><td>—</td></tr>
+</table>
+<ul>
+  <li><strong>交互</strong>：「提交团购单」先保存为草稿（<code>POST /channel/orders</code>）并进入 G2；在 G2 点「提交」才正式提交（<code>POST /channel/orders/{id}/submit</code>），状态变为待付款。</li>
+</ul>
+
+<h4>G2　合同与发票</h4>
+<table class="tight spec">
+  <tr><th style="width:20%">字段 / 区块</th><th>说明与校验</th><th style="width:24%">数据来源</th></tr>
+  <tr><td>盖章合同</td><td>PDF / 图片，≤ 20MB；付款确认前可替换</td><td><code>POST /channel/orders/{id}/contract</code></td></tr>
+  <tr><td>开票信息</td><td>抬头（默认单位名称）、税号（15 / 18 / 20 位）、票种（增值税专用发票 / 普通发票）、收票方式</td><td><code>POST /channel/orders/{id}/invoice</code></td></tr>
+  <tr><td>收款信息</td><td>对公收款账户（户名 / 开户行 / 账号）、订单金额、「转账请备注团购单号」</td><td>系统参数</td></tr>
+  <tr><td>提交</td><td>「提交开票信息」「下一步」</td><td>—</td></tr>
+</table>
+<ul>
+  <li><strong>规则</strong>：款项由工会线下转账，运营在 B10 确认收款后团购单进入「执行中」，之后才能导入名单或生成兑换码。财务在后台开票并回传状态，经办端只读。</li>
+</ul>
+
+<h4>G3　名单导入（模式 B）</h4>
+<table class="tight spec">
+  <tr><th style="width:20%">字段 / 区块</th><th>说明与校验</th><th style="width:24%">数据来源</th></tr>
+  <tr><td>模板下载</td><td>xlsx，三列：姓名、手机号、身份证号（首行为表头）</td><td>静态文件</td></tr>
+  <tr><td>上传</td><td>xlsx，≤ 5MB，单次 ≤ 5,000 行（超出分批）</td><td><code>POST /channel/import</code></td></tr>
+  <tr><td>导入结果</td><td>总行数、成功开卡数、错误行数、错误示例（行号 + 原因）</td><td>导入返回</td></tr>
+  <tr><td>错误行下载</td><td>含「失败原因」列，修正后可只重传错误行</td><td><code>GET /channel/import/{batch}/errors</code></td></tr>
+</table>
+<ul>
+  <li><strong>规则</strong>：逐行独立事务，部分成功、不整批回滚（校验规则见 5.3.2）；同一行重传时按「姓名 + 证件号 + 团购单」去重，已成功的行跳过。</li>
+</ul>
+
+<h4>G4　兑换码（模式 A）<span class="chg">修订</span></h4>
+<table class="tight spec">
+  <tr><th style="width:20%">字段 / 区块</th><th>说明</th><th style="width:24%">数据来源</th></tr>
+  <tr><td>兑换码信息</td><td>生成数量、码长 12 位、兑换截止（默认次年 3 月 31 日）、已使用 / 未使用 / 已作废数量</td><td><code>GET /channel/orders/{id}/progress</code></td></tr>
+  <tr><td>导出</td><td>Excel 列见附录 D.3；二次确认并记导出日志</td><td><code>GET /channel/orders/{id}/codes/export</code></td></tr>
+</table>
+<ul>
+  <li><strong>规则</strong>：付款确认后才能生成；码在页面列表中只显示掩码（前 2 位 + **** + 后 2 位），完整码仅通过导出获得；同一团购单可重复导出。页面明示「兑换后 90 天内未实名，该码作废、不退款」。</li>
+</ul>
+
+<h4>G5　进度与对账</h4>
+<ul>
+  <li><strong>指标</strong>：采购卡量、已激活、未激活、已核销（人次）、激活率进度条（<code>GET /channel/orders/{id}/progress</code>）。</li>
+  <li><strong>对账单下载</strong>：<code>GET /channel/orders/{id}/statement/export</code>，列见附录 D.4；只含卡号后 4 位与脱敏姓名，不含完整身份证号与手机号，文件带「内部」水印。</li>
+</ul>
+
+<h3>4.4 运营管理后台（12 个功能页）</h3>
+<p>后台页面复用现有框架的列表、筛选、表单组件；所有写操作走乐观锁并写审计日志；身份证、手机号在列表与导出一律脱敏，查看完整信息需二次验证并留痕。</p>
+
+<h4>B1　工作台（简版看板）</h4>
+<ul>
+  <li><strong>指标卡</strong>：累计售卡、核销率（有核销记录的卡 ÷ 累计售卡）、本月核销次数、待出结算单（家）。</li>
+  <li><strong>渠道进度</strong>：目标值取全局参数（工会 2 万 / 市民 7 千 / 学生 3 千），实际值按 <code>t_card.channel_type</code> 统计。</li>
+  <li><strong>待办</strong>：待审学生证、异常实名待处理、已支付未开卡、待财务确认核减的结算单、有异议待复核；点击直达对应页面并带上筛选条件。</li>
+  <li><strong>景区核销排行</strong>：本月各景区有效核销次数、单价、按次金额、封顶核减、应结金额。</li>
+  <li><strong>数据范围</strong>：运营专员、财务、超管可见；完整看板为 P1。</li>
+</ul>
+
+<h4>B2　卡产品与价格规则</h4>
+<table class="tight spec">
+  <tr><th style="width:20%">功能</th><th>字段与校验</th><th style="width:24%">接口</th></tr>
+  <tr><td>产品列表 / 编辑</td><td>名称、有效期天数（默认 365）、待实名期限（默认 90）、权益说明、使用规则、退改规则文案、排序、上下架</td><td><code>GET/POST/PUT /admin/products</code></td></tr>
+  <tr><td>新增产品</td><td>同时在现有商品表创建 <code>product_type=2</code> 的商品，<code>goods_id</code> 回填</td><td><code>POST /admin/products</code></td></tr>
+  <tr><td>价格规则</td><td>产品、销售渠道（工会 / 市民 / 学生）、单价（0.01~9999.00）、阶梯区间（min &lt; max）、限量（0 为不限）、生效区间、状态</td><td><code>GET/POST /admin/price-rules</code></td></tr>
+  <tr><td>学生卡加量</td><td class="chg">修改学生卡限量须超管二次确认并写审计日志；售罄自动下架该价格规则</td><td><code>POST /admin/price-rules</code></td></tr>
+</table>
+
+<h4>B3　订单管理 <span class="chg">修订</span></h4>
+<ul>
+  <li><strong>筛选与列表</strong>：订单号、手机号后 4 位、销售渠道、卡业务状态、支付方式、时间范围；列为订单号、渠道、卡量、金额、支付方式、卡业务状态、操作。</li>
+  <li><strong>订单详情抽屉</strong>：订单信息、卡列表（卡号后 4 位 / 状态 / 有效期）、退款信息、发票信息、操作日志。</li>
+  <li><strong>线下收款登记</strong>：工会对公订单用；填写收款日期、金额、流水号（可上传回单）→ <code>POST /admin/orders/{no}/offline-pay</code>。</li>
+  <li><strong>手工开卡</strong>：对「已支付未开卡」或后台代下单的订单手动触发开卡，调用同一开卡服务（幂等，不会重复开卡）。</li>
+  <li><strong>退款审核</strong>：列表（订单、持卡人、退款类型、应退金额、受理时间、状态、操作）。客服对「客服受理中」点「受理通过」（进待财务审核）或「驳回」（填原因）；财务对「待财务审核」点「审核并发起退款」或「驳回」。<strong>只有系统自动退款与客服受理的例外会进入本队列，开卡后的订单不支持用户自助退款。</strong></li>
+</ul>
+
+<h4>B4　卡管理</h4>
+<ul>
+  <li><strong>筛选与列表</strong>：卡号、手机号、证件后 4 位、销售渠道、状态、激活日期；指标卡为有效 / 待实名 / 已冻结 / 已退款数量。列表中卡号默认只显示后 4 位，点「查看完整卡号」需二次验证并写审计。</li>
+  <li><strong>卡操作</strong>（全部乐观锁 + 审计 + 订阅消息通知持卡人）：</li>
+</ul>
+<table class="tight">
+  <tr><th style="width:14%">操作</th><th>表单与校验</th><th style="width:30%">效果</th></tr>
+  <tr><td>冻结 / 解冻</td><td>原因必填（风险 / 投诉 / 退款处理中 / 其他）</td><td>状态 1 ↔ 3；冻结期间不可核销、不暂停有效期</td></tr>
+  <tr><td>延期</td><td>天数 1~365，原因必填</td><td><code>expire_date</code> 顺延对应天数，写审计</td></tr>
+  <tr><td>补发</td><td>原因（手机丢失 / 卡异常 / 其他）</td><td>生成新卡（同持卡人、同到期日、核销次数清零），旧卡置为已作废</td></tr>
+  <tr><td>换绑</td><td>新持卡人姓名 / 身份证 / 手机号，需通过一证 2 张校验</td><td>更新 <code>holder_id</code>，有效期不变，通知双方</td></tr>
+</table>
+
+<h4>B5　实名审核</h4>
+<ul>
+  <li><strong>指标</strong>：待审学生证数、学生卡余量（限量 − 已售）、异常实名待处理。</li>
+  <li><strong>列表</strong>：申请人脱敏、证件后 4 位、学生证照片缩略图（点击放大即写审计）、提交时间、状态、操作。</li>
+  <li><strong>通过</strong>：卡由「审核中」变「有效」，<code>start_date</code> = 审核通过日，发订阅消息与短信。</li>
+  <li><strong>驳回</strong>：原因必选（模糊不清 / 信息不全 / 非本人 / 已过期 / 其他 + 备注）；写入 <code>student_deadline</code> = 驳回时间 + 7 天；通知用户二选一。</li>
+  <li><strong>批量通过</strong>：仅对当前页勾选项，二次确认；批量操作同样逐条写审计。</li>
+</ul>
+
+<h4>B6　商户与权益 <span class="chg">修订</span></h4>
+<ul>
+  <li><strong>商户</strong>：名称、类型（本期只有景区）、档位（A / B / C / D）、区域、地址与坐标、开放时间、电话、图片、简介、状态。</li>
+  <li><strong>权益</strong>：卡产品、商户、权益类型（免首道门票 / 折扣 / 免费体验）、折扣率、每日限次、年度限次、不可用日期（日期段多选）、<strong>结算单价</strong>、权益有效期、状态、持卡人端权益说明。</li>
+  <li><strong>结算单价变更</strong>：修改时必须填「变更单号」与「生效日期」；因为核销记录写入的是当时的单价快照，变更只对生效日之后的核销生效，历史记录不受影响。</li>
+  <li><strong>提示文案</strong>：页面固定展示「合同约定 · 单卡年度封顶 ¥33.30：核销只记次数，封顶在结算时由财务核减；核销永远照常放行」。</li>
+</ul>
+
+<h4>B7　核销员管理 <span class="new">新增</span></h4>
+<table class="tight spec">
+  <tr><th style="width:20%">功能</th><th>字段与校验</th><th style="width:24%">接口</th></tr>
+  <tr><td>列表</td><td>账号、姓名、所属景区、角色（检票员 / 景区管理员）、状态、是否已改初始密码、最近登录、操作</td><td><code>GET /admin/verify-accounts</code></td></tr>
+  <tr><td>新增</td><td>账号（4~20 位字母数字，唯一）、姓名、所属景区（单选）、角色；初始密码随机 8 位，<strong>只显示一次</strong></td><td><code>POST /admin/verify-accounts</code></td></tr>
+  <tr><td>操作</td><td>重置密码（生成新的初始密码，需再次改密）、启用 / 停用（停用即时生效）</td><td><code>POST /admin/verify-accounts/{id}/action</code></td></tr>
+</table>
+<ul>
+  <li><strong>规则</strong>：核销端账号统一由运营创建，景区管理员无账号管理权限；一个景区可有多个账号，景区管理员建议 1~2 个；每个账号只能绑定一个景区。</li>
+</ul>
+
+<h4>B8　核销记录 <span class="new">修订</span></h4>
+<ul>
+  <li><strong>筛选</strong>：时间范围（默认昨天至今天）、景区、卡号后 4 位、核销方式、状态、计入结算（计费 / 不计费）、核销员。</li>
+  <li><strong>列表</strong>：时间、卡号后 4 位、持卡人、商户、方式、单价快照、计入结算（是 / 否）、状态、操作（详情、标记不计费、恢复计费）。</li>
+  <li><strong>逐笔复核</strong>：标记「不计费」须填原因并可关联结算单；记录不删除。若该记录所属结算单尚未付款，重出单时以红字冲减；已付款的结算单不回改（见 5.6）。</li>
+  <li><strong>后台补录</strong>：表单为景区、卡号、实际核销时间（不得晚于昨天、不得早于 30 天前）、原因（必填，如「断网 · 纸质登记表 #037」）；提交前二次确认；走与扫码相同的校验（卡状态、有效期、限次、同卡同景区同日唯一）。<strong>归属月份</strong>：实际核销日所在月份尚未出单则归该月；已出单则归入补录当月并备注「跨月补录」，封顶累计仍按实际核销日计算。</li>
+</ul>
+
+<h4>B9　结算管理 <span class="chg">修订</span></h4>
+<ul>
+  <li><strong>月份选择与列表</strong>：景区、有效核销次数、单价、按次金额、红字冲减、封顶核减、应结金额、状态、确认截止日、操作。</li>
+  <li><strong>超封顶清单</strong>（页签）：卡号后 4 位、持卡人、累计核销、累计金额、超出封顶、建议核减额、分景区明细；可对单卡手工调整，须填原因。</li>
+</ul>
+<table class="tight">
+  <tr><th style="width:14%">结算单状态</th><th>可用操作</th><th style="width:16%">角色</th></tr>
+  <tr><td>草稿</td><td>查看明细、确认封顶核减（可调整）并发出 → 进入「待确认」</td><td>财务</td></tr>
+  <tr><td>待确认</td><td>只读，等待景区确认或提异议</td><td>—</td></tr>
+  <tr><td>有异议</td><td>查看异议记录 → 到 B8 逐笔复核 → 红字冲减重出单（version + 1）→ 回到「待确认」</td><td>运营专员</td></tr>
+  <tr><td>已确认</td><td>登记付款（付款日期、流水号、回单）→ 已付款</td><td>财务</td></tr>
+  <tr><td>已付款</td><td>只读，可导出</td><td>—</td></tr>
+</table>
+<ul>
+  <li><strong>明细</strong>：按类型（核销明细 / 红字冲减 / 封顶核减）列出时间、卡号后 4 位、持卡人、金额、备注；明细只追加不删除。</li>
+  <li><strong>硬控制</strong>：封顶核减未经财务确认，结算单不能进入「待确认」，也不会通知景区。</li>
+</ul>
+
+<h4>B10　工会管理 <span class="chg">修订</span></h4>
+<ul>
+  <li><strong>单位列表</strong>：名称、类型、经办人、手机号（脱敏）、入口链接 / 二维码、状态、团购单数。</li>
+  <li><strong>新增单位（建档）</strong>：名称、类型（工会）、经办人姓名、手机号（唯一）、备注；保存后生成邀请码，页面展示入口链接与二维码，可复制 / 下载。</li>
+  <li><strong>团购单列表</strong>：单号、来源（自助下单 / 后台代下单）、卡量、单价、金额、付款状态、发放模式、状态、操作（详情、收款确认、生成兑换码、名单导入、查看进度）。</li>
+  <li><strong>代下单</strong>：单位、产品、卡量（自动匹配阶梯价）、收款方式、上传合同、备注；<span class="chg">上线前已线下签约收款的首批订单走这里</span>：代下单 → 登记收款 → 批量开卡或生成兑换码。</li>
+</ul>
+
+<h4>B11　全局参数与审计日志 <span class="new">新增</span></h4>
+<ul>
+  <li><strong>参数</strong>：按附录 C 列出 key、名称、当前值、说明、最近修改人与时间；仅超管可改，保存需超管密码二次确认并写审计。个别参数（如待实名期限）修改后不追溯已有卡。</li>
+  <li><strong>审计日志</strong>：按时间、操作人、动作、对象筛选；列为时间、操作人、动作、对象、IP、摘要；详情展示变更前后 JSON（敏感字段脱敏）。日志不可编辑、不可删除。</li>
+</ul>
+
+<h4>B12　账号与权限 <span class="new">新增</span></h4>
+<ul>
+  <li><strong>角色权限矩阵</strong>：只读展示 3.7 的矩阵；角色与权限点的绑定改动视为需求变更。</li>
+  <li><strong>后台账号</strong>：姓名、账号、角色、状态、最近登录；新增 / 编辑 / 重置密码 / 停用，复用现有后台框架的账号体系。</li>
+</ul>
+
+<h3>4.5 跨端专项规则</h3>
+<h4>4.5.1 动态码页的六个细节</h4>
+<ol>
+  <li><strong>全屏、黑底白码</strong>，码区占屏幕宽度 80% 以上，扫码枪和手机摄像头都能在 30cm 内识别；</li>
+  <li><strong>亮度自动调到最高</strong>，退出页面恢复原亮度（<code>wx.setScreenBrightness</code>）；</li>
+  <li><strong>屏幕常亮</strong>（<code>wx.setKeepScreenOn</code>）；</li>
+  <li><strong>倒计时环</strong>显示剩余秒数，最后 5 秒变红，到点自动刷新，无需手动点；</li>
+  <li><strong>码下方显示脱敏姓名 + 卡号后 4 位</strong>，供核销员目视核对；</li>
+  <li><strong>不允许长按保存、不允许分享</strong>，页面禁用右上角菜单转发（<code>wx.hideShareMenu</code>，图片不落在可保存的临时路径）。</li>
+</ol>
+
+<h4>4.5.2 手输卡号与后台补录</h4>
+<ul>
+  <li>手输卡号是普通功能，入口在核销首页（V2），输入 12 位卡号后查卡，进入与扫码相同的「核对持卡人 → 确认」流程；记录 <code>verify_type=2</code>。卡状态、有效期、当日限次、节假日排除照常校验。</li>
+  <li>景区断网时，核销端 3 秒超时提示「请记录卡号后 4 位与时间」。系统不提供离线核销（检票员不能离线标记成功）；景区按纸质登记表登记（表头：日期、卡号后 4 位、时间、检票员、备注）并自行决定是否放行，运营次日在后台 B8 补录（<code>verify_type=3</code>）。补录须填实际核销时间与原因，二次确认后写入，并记审计日志；补录记录同样计入结算次数。</li>
+  <li>月末最后一天的断网登记须在次月 1 日内补录完，结算出单在每月 2 日 02:00（见 5.9）。</li>
+</ul>
+
+<h4>4.5.3 学生卡</h4>
+<ul>
+  <li>学生卡 ¥49（限 3,000 张，<code>stock_limit=3000</code>，售罄自动下架；后台加量须超管二次确认并留日志）；</li>
+  <li>实名后须上传学生证照片（含姓名、学校、有效期），运营人工批量审核；学信网在线核验为 P1；</li>
+  <li>审核期间卡状态为「审核中」，不能核销；审核通过后激活，有效期自审核通过日起算；</li>
+  <li>审核不通过：通知用户 7 天内二选一——补差价 ¥49.00 转市民价（支付成功后激活，有效期自支付成功日起算），或全额退款（转财务审核，原路退回）；逾期未处理，系统自动全额退款。</li>
+</ul>
+
+<h4>4.5.4 个人信息与隐私</h4>
+<ul>
+  <li>实名信息属敏感个人信息：<strong>单独弹窗取得同意</strong>（不与用户协议混在一起），告知保存期限（卡到期后 2 年）；</li>
+  <li>U15 提供授权查看、撤回授权、申请删除三个入口；撤回或删除后名下卡暂停核销，未核销部分按退款规则处理，已产生的核销与结算记录依法保留；</li>
+  <li>不向景区提供身份证号；结算单与对账明细只给卡号后 4 位与脱敏姓名。</li>
+</ul>
+
+<h4>4.5.5 购买页的不可退提示</h4>
+<ul>
+  <li>卡产品详情（U2）与确认订单（U3）都必须展示退改规则；U3 须<strong>单独勾选</strong>「我已阅读并知悉《用户协议》《退卡规则》：卡开出后不支持退款」后才能发起支付；</li>
+  <li>用户协议、退卡规则、FAQ（U12）三处文案必须一致，且与 5.8 的规则完全对应。</li>
+</ul>
+
+<h4>4.5.6 文案与脱敏规范</h4>
+<table class="tight">
+  <tr><th style="width:22%">对象</th><th>规则</th><th style="width:26%">示例</th></tr>
+  <tr><td>姓名</td><td>保留姓氏（复姓保留两字），其余以 * 代替</td><td>张 *、欧阳 *</td></tr>
+  <tr><td>身份证号</td><td>前 4 位 + 10 个 * + 后 4 位；完整号码不出现在任何页面、日志、导出</td><td>1403 ********** 1234</td></tr>
+  <tr><td>手机号</td><td>前 3 位 + 「****」+ 后 4 位</td><td>138 **** 5678</td></tr>
+  <tr><td>卡号</td><td>持卡人本人可见完整卡号；他人视角（核销端、对账单、后台列表）只显示后 4 位</td><td>…1234</td></tr>
+  <tr><td>金额</td><td>千分位 + 两位小数，负数用 −</td><td>¥1,760,000.00、−¥3,860.00</td></tr>
+  <tr><td>状态文案</td><td>统一用 1.5 的枚举名称；对外（持卡人、景区、工会）文案不出现内部字段名</td><td>「审核中」「有异议」</td></tr>
+  <tr><td>禁用词</td><td>页面与物料中禁止出现「充值 / 储值 / 余额 / 预付」及广告法禁用词</td><td>—</td></tr>
+</table>
+
+<h4>4.5.7 核销端错误码与指引对照</h4>
+<table class="tight">
+  <tr><th style="width:9%" class="c">错误码</th><th style="width:20%">提示语（给检票员看）</th><th>下一步指引（V4b 页面文案）</th></tr>
+  <tr><td class="c">3006</td><td>码已过期，请让游客刷新后重试</td><td>请游客退出动态码页后重新进入，再扫一次；反复失败可改用手输卡号</td></tr>
+  <tr><td class="c">3005</td><td>码无效，请刷新后重试</td><td>确认扫的是游客本人手机上的动态码；仍失败改用手输卡号</td></tr>
+  <tr><td class="c">3001</td><td>卡号有误，请核对</td><td>请游客打开「卡包」核对卡号</td></tr>
+  <tr><td class="c">3003</td><td>该卡已过有效期（2027-11-09）</td><td>可提示游客在小程序内续费，续费后即可入园</td></tr>
+  <tr><td class="c">3007</td><td>今日已在本景区核销过（09:12）</td><td>同卡同景区每天只可核销 1 次，请勿重复放行；有异议到「当日记录」核对</td></tr>
+  <tr><td class="c">3008</td><td>该卡本年次数已用完</td><td>按权益约定处理，必要时联系运营</td></tr>
+  <tr><td class="c">3009</td><td>该卡不含本景区权益</td><td>请游客在「景区」页确认权益范围</td></tr>
+  <tr><td class="c">3010</td><td>该卡在法定节假日不可用</td><td>按景区合同约定执行</td></tr>
+  <tr><td class="c">3002</td><td>该卡已冻结，请联系客服</td><td>客服电话 0353-XXXXXXX</td></tr>
+  <tr><td class="c">3004 / 3011 / 4003</td><td>请先完成实名认证 / 学生证审核中 / 学生证审核未通过</td><td>请游客完成对应步骤后再来；审核未通过的到订单页选补差价或退款</td></tr>
+  <tr><td class="c">3012 / 3013 / 3014</td><td>该卡已失效 / 已退款 / 已暂停使用</td><td>兑换码卡超期请联系工会经办人；其余联系客服</td></tr>
+  <tr><td class="c">2002 / 2004</td><td>账号已停用，请联系运营 / 请先修改初始密码</td><td>退出后重新登录；停用找运营</td></tr>
+  <tr><td class="c">网络超时</td><td>网络异常，请记录卡号后 4 位与时间</td><td>按纸质登记表登记后放行，<strong>不要在系统里重复操作</strong>，次日由运营补录</td></tr>
+</table>
+<h2>五、核心流程设计</h2>
+
+<h3>5.1 购卡与开卡</h3>
+<h4>5.1.1 流程</h4>
+<pre>① U2 卡产品详情 → 选择身份（市民 / 学生，系统按登录态与资格匹配价格）→ U3 确认订单
+② 单独勾选「卡开出后不支持退款」→ 微信支付 → 支付回调旁路发布 order.paid 事件（不改支付链路）
+③ 卡业务监听器开卡：生成 card_qty 张卡实例（status=0 待实名）
+   realname_deadline = 开卡日 + 90 天；此时 start_date / expire_date 为空，待实名时写入
+④ 跳转 U4 实名 → 校验一证不超 2 张 → status=1 有效
+⑤ 有效期：start_date = 实名激活日，expire_date = start_date + 364 天（共 365 天）
+⑥ 订阅消息「激活成功」→ 卡包可见
+⑦ 未实名：第 30 天提醒；满 90 天 → 个人自购卡自动原路全额退款，卡置为已退款</pre>
+<p><strong>关键设计</strong>：先支付后实名。支付链路已存在、改动最小；实名是新增流程，放在支付之后可以独立失败重试，不影响订单状态机。</p>
+
+<h4>5.1.2 卡号规则</h4>
+<pre>规则    card_no = 'YQ' + 开卡年份后两位 + 8 位序列
+序列    取卡表自增 id 左补零到 8 位（3 万张 / 年，5 年 15 万，远小于 99,999,999，不会用尽）
+写法    同一事务内先 INSERT（card_no 写临时值 'T' + 会话序列），取得 id 后 UPDATE 为正式卡号
+示例    2026 年开卡，id = 1234 → YQ2600001234
+唯一    uk_card_no(card_no)；补发的新卡使用新 id，自然得到新卡号</pre>
+
+<h4>5.1.3 库存扣减与回补</h4>
+<pre>UPDATE t_price_rule                       -- 下单时扣减；影响行数为 0 即库存不足，返回 5002
+   SET sold_count = sold_count + :qty
+ WHERE id = :rule_id AND status = 1
+   AND (stock_limit = 0 OR sold_count + :qty &lt;= stock_limit);
+
+UPDATE t_price_rule                       -- 订单 30 分钟未支付自动关闭，或该订单全额退款后回补
+   SET sold_count = GREATEST(sold_count - :qty, 0)
+ WHERE id = :rule_id;</pre>
+
+<h4>5.1.4 支付成功事件的处理步骤</h4>
+<ol>
+  <li>以 <code>orderNo</code> 取幂等锁（30 秒超时）；查 <code>t_order_ext</code>，无记录直接返回；</li>
+  <li><strong>购卡（biz_type=1）</strong>：循环 <code>card_qty</code> 次插入 <code>t_card</code>（<code>seq_no</code> 1..N，<code>uk_order_seq(order_id, seq_no)</code> 防重复），回填卡号；发「购卡成功，请实名」订阅消息；</li>
+  <li><strong>续费（biz_type=2）</strong>：按 5.7 的公式更新 <code>expire_date</code>，发「续费成功」；</li>
+  <li><strong>补差价（biz_type=3）</strong>：把原卡由「审核中」置为有效，<code>channel_type</code> 改为市民，<code>start_date</code> = 支付日；</li>
+  <li>任一步失败：记录失败日志并告警，<strong>不影响支付回调返回</strong>；定时任务每 5 分钟扫描「已支付未处理」补做。</li>
+</ol>
+
+<h4>5.1.5 有效期与未实名处理（按卡来源）</h4>
+<table>
+  <tr><th style="width:16%">卡来源</th><th style="width:16%">开卡触发</th><th style="width:16%">待实名期限</th><th style="width:22%">有效期起算日</th><th>未实名处理</th></tr>
+  <tr><td>个人自购（1）</td><td>支付成功事件</td><td>支付日 + 90 天</td><td>实名激活日（学生卡 = 审核通过日或补差价支付日）</td><td>满 90 天自动原路全额退款</td></tr>
+  <tr><td>兑换码（2）</td><td>兑换成功</td><td>领取日 + 90 天</td><td>领取日（兑换当天，到期日此时即确定）</td><td class="chg">满 90 天该码作废、卡失效，不退款</td></tr>
+  <tr><td>批量开卡（3）</td><td>名单导入成功</td><td>开卡即实名</td><td>开卡日</td><td>—</td></tr>
+</table>
+<div class="note"><strong>有效期只认三个起算日：</strong>自购卡 = 实名激活日，兑换码卡 = 领取日，批量开卡 = 开卡日。支付日、合同日、发货日一律不起算。</div>
+
+<h3>5.2 兑换码激活（模式 A，本期主推）</h3>
+<h4>5.2.1 生成算法</h4>
+<pre>字符集   31 个字符：A B C D E F G H J K M N P Q R S T U V W X Y Z 2 3 4 5 6 7 8 9（去掉 O I L 与 0 1）
+长度     12 位，约 7.9 × 10^17 种组合，不需要分段或校验位
+随机源   操作系统安全随机数（SecureRandom / random_bytes）；禁止用时间戳、自增或可预测种子
+去重     依靠 t_redeem_code.code 唯一索引；1,000 条一批插入，冲突的单独重生成后重试（最多 3 次）
+截止     expire_time = 参数 redeem.expire_default（默认次年 03-31 23:59:59），可由运营在生成时指定
+存储     码明文存储（需要导出给工会分发）；导出文件放私有桶，签名链接 15 分钟有效</pre>
+<h4>5.2.2 兑换校验顺序（U10 → POST /redeem）</h4>
+<ol>
+  <li>格式：长度 12、字符都在字符集内 → 不满足返回 6001；</li>
+  <li>码存在 → 不存在返回 6001；</li>
+  <li>状态为「未使用」→ 已使用返回 6002，已作废返回 6004；</li>
+  <li>当前时间 ≤ 兑换截止时间 → 否则返回 6003（并置为已作废）；</li>
+  <li>通过 → 进入 5.2.3 事务。</li>
+</ol>
+<h4>5.2.3 兑换事务</h4>
+<pre>BEGIN
+  UPDATE t_redeem_code SET status=1, card_id=:new_card_id, used_time=NOW()
+   WHERE code=:code AND status=0;               -- 影响行数 0 → 回滚，按当前状态返回 6002 / 6004
+  INSERT t_card (status=0, source_type=2, channel_type=1, channel_order_id=该码所属团购单,
+                 realname_deadline=今天+90 天, start_date=今天, expire_date=今天+364 天)
+  UPDATE t_card SET card_no=… WHERE id=:new_card_id;   -- 回填卡号（5.1.2）
+COMMIT   → 返回卡信息，前端跳 U4 实名</pre>
+<h4>5.2.4 超期处理</h4>
+<ul>
+  <li>兑换截止日过后仍未使用的码：定时任务置为「已作废」，不生成卡；</li>
+  <li>兑换后 90 天内未实名：定时任务把卡置为「已作废」（status=6）、码置为「已作废」，<strong>不退款</strong>；发短信通知职工与工会经办人；</li>
+  <li>作废的码是否补发，由商务按合同协商；系统支持运营对该团购单追加生成兑换码。</li>
+</ul>
+
+<h3>5.3 批量开卡（模式 B）与首批订单补录</h3>
+<h4>5.3.1 导入模板</h4>
+<table>
+  <tr><th class="c" style="width:6%">列</th><th style="width:18%">表头</th><th class="c" style="width:8%">必填</th><th style="width:20%">格式</th><th>说明</th></tr>
+  <tr><td class="c">A</td><td>姓名</td><td class="c">是</td><td>2~20 个字符</td><td>须与身份证一致</td></tr>
+  <tr><td class="c">B</td><td>手机号</td><td class="c">是</td><td>11 位，1 开头</td><td>职工用该手机号登录后可见卡</td></tr>
+  <tr><td class="c">C</td><td>身份证号</td><td class="c">是</td><td>18 位，校验位正确</td><td>用于实名与一证 2 张校验</td></tr>
+</table>
+<p>首行为表头；一行一人；不支持合并单元格；单次 ≤ 5,000 行。</p>
+<h4>5.3.2 逐行校验规则（按顺序，命中即停）</h4>
+<table class="tight">
+  <tr><th class="c" style="width:5%">#</th><th style="width:44%">规则</th><th>失败原因文案（写入错误文件）</th></tr>
+  <tr><td class="c">1</td><td>姓名非空且 2~20 个字符</td><td>姓名为空或长度不符</td></tr>
+  <tr><td class="c">2</td><td>手机号 11 位、1 开头</td><td>手机号格式错误</td></tr>
+  <tr><td class="c">3</td><td>身份证 18 位、校验位正确</td><td>身份证号格式或校验位错误</td></tr>
+  <tr><td class="c">4</td><td>同一文件内身份证号不重复</td><td>文件内重复</td></tr>
+  <tr><td class="c">5</td><td>该证件占用名额的卡 &lt; 2（有效 / 已冻结 / 审核中）</td><td>该身份证已持有 2 张卡</td></tr>
+  <tr><td class="c">6</td><td>本团购单内该证件尚未成功开卡</td><td>本单已为该证件开卡</td></tr>
+</table>
+<h4>5.3.3 处理策略</h4>
+<ul>
+  <li><strong>逐行独立事务</strong>：能开的先开，失败行不影响其他行（部分成功，不整批回滚）；</li>
+  <li>每成功一行：插入实名行（或复用已有实名行）、插入卡（<code>status=1</code>、<code>source_type=3</code>、<code>start_date</code> = 开卡日、<code>expire_date</code> = 开卡日 + 364 天）、把手机号绑定到实名行；</li>
+  <li>同步处理（≤ 5,000 行可在数秒内完成），响应直接返回统计与 <code>errorFileUrl</code>（带「失败原因」列的错误文件，签名链接 7 天有效）；</li>
+  <li>重传时按「姓名 + 证件号 + 团购单」去重，已成功的行跳过并计入「已存在」。</li>
+</ul>
+<h4>5.3.4 首批（上线前签约）订单补录步骤</h4>
+<ol>
+  <li>运营在 B10「代下单」：选单位、产品、卡量（自动匹配阶梯价），上传线下合同，备注合同号；</li>
+  <li>在 B3 / B10 登记线下收款（日期、金额、流水号、回单）→ 团购单进入「执行中」；</li>
+  <li>选择发放：名单规范则导入名单（模式 B）；否则生成兑换码并导出（模式 A）；</li>
+  <li>后续与线上订单一致。补录的卡 <code>start_date</code> 按实际开卡日 / 领取日计算，不回溯到合同签订日。</li>
+</ol>
+
+<h3>5.4 实名与学生证审核</h3>
+<h4>5.4.1 字段校验</h4>
+<table class="tight">
+  <tr><th style="width:14%">字段</th><th style="width:40%">规则</th><th>错误码与提示</th></tr>
+  <tr><td>姓名</td><td>2~20 个字符；允许汉字、字母、空格与「·」</td><td>4002「姓名格式有误」</td></tr>
+  <tr><td>身份证号</td><td>18 位（末位可为 X）；ISO 7064 MOD 11-2 校验位</td><td>4002「身份证号格式或校验位错误」</td></tr>
+  <tr><td>手机号</td><td>11 位；微信手机号快速验证组件优先，其次短信验证码</td><td>1001「手机号格式有误」</td></tr>
+  <tr><td>授权</td><td>《个人信息处理授权》与《用户协议》《退卡规则》两项均已勾选</td><td>1001「请先阅读并同意相关协议」</td></tr>
+  <tr><td>一证两卡</td><td>同一证件「有效 + 已冻结 + 审核中」的卡数 &lt; 2</td><td>4001「同一证件最多 2 张卡」</td></tr>
+</table>
+<h4>5.4.2 一证两卡的并发控制</h4>
+<pre>BEGIN
+  holder = SELECT … FROM t_card_holder WHERE id_card_hash=:h FOR UPDATE
+  if holder 不存在:
+      INSERT t_card_holder (…)                  -- uk_id_card_hash 冲突 → 另一会话刚插入 → 回滚后重试一次
+      holder = SELECT … FOR UPDATE
+  used = COUNT(*) FROM t_card
+          WHERE holder_id=holder.id AND status IN (1, 3, 5)      -- 有效、已冻结、审核中占名额
+  if used &gt;= 2 → ROLLBACK，返回 4001
+  UPDATE t_card SET holder_id=holder.id, status=1, activate_time=NOW(),
+                    start_date=今天, expire_date=今天 + 364 天, version=version+1
+   WHERE id=:card_id AND status=0 AND version=:v                 -- 影响行数 0 → 卡状态已变，返回 3013 / 3012
+  UPDATE t_card_holder SET real_name=…, mobile=…, auth_time=NOW() WHERE id=holder.id
+COMMIT</pre>
+<p>用 hash 而非密文做索引，是因为 AES 密文每次加密结果不同（含随机 IV），无法直接比对。已过期、已退款、已作废的卡不占名额。</p>
+<h4>5.4.3 学生证审核与驳回处理</h4>
+<table class="tight">
+  <tr><th style="width:20%">步骤</th><th>处理</th></tr>
+  <tr><td>上传</td><td>实名成功后进入 U4a；上传照片 → <code>verify_status=0</code>、卡 <code>status=5</code>（审核中）</td></tr>
+  <tr><td>通过（B5）</td><td>卡 <code>status=1</code>，<code>start_date</code> = 审核通过日，<code>expire_date</code> = 通过日 + 364 天；订阅消息 + 短信</td></tr>
+  <tr><td>驳回（B5）</td><td class="chg"><code>verify_status=2</code>，<code>verify_reject_reason</code> 必填，<code>student_deadline</code> = 驳回时间 + 7 天；通知用户二选一</td></tr>
+  <tr><td>用户选补差价（U14）</td><td class="chg">生成补差价订单（<code>biz_type=3</code>，金额 = 市民价 − 学生价 = ¥49.00）；支付成功 → 卡有效、渠道改市民、<code>start_date</code> = 支付日</td></tr>
+  <tr><td>用户选退款（U14）</td><td class="chg"><code>refund_type=3</code>、<code>refund_status=1</code> → 客服受理 → 财务审核打款 → 卡置已退款；学生卡库存回补</td></tr>
+  <tr><td>7 天未选择</td><td class="chg">定时任务自动全额退款（<code>refund_type=2</code>），卡置已退款</td></tr>
+</table>
+
+<h3>5.5 动态码核销</h3>
+<h4>5.5.1 动态码生成算法</h4>
+<pre>时间片  slice = floor(unix_timestamp / 30)      // 每 30 秒一片
+原文    msg   = card_no + "|" + slice
+摘要    mac   = HMAC-SHA256(SECRET, msg)
+编码    code  = Base32(mac)[0:12]              // 取前 12 位，4-4-4 分组展示
+二维码内容 = cardNo + "|" + dynamicCode</pre>
+<p>校验时服务端用相同算法重算，同时接受当前片、前一片、后一片（容忍 30 秒时钟偏差与网络延迟），三个片都不匹配则判定无效；比较用恒定时间函数。轮换时新旧密钥并行 24 小时。前端在 <code>expireAt</code> 前 2 秒自动请求下一条码，做到无感刷新；请求失败则继续用旧码并提示「网络异常」。</p>
+<h4>5.5.2 核销时序（扫码与手输共用）</h4>
+<table>
+  <tr><th class="c" style="width:6%">步</th><th style="width:16%">环节</th><th>动作</th></tr>
+  <tr><td class="c">1</td><td>核销端</td><td>扫持卡人屏幕解析 <code>cardNo</code> 与 <code>dynamicCode</code>；或在 V2a 手输 <code>cardNo</code></td></tr>
+  <tr><td class="c">2</td><td>核销端 → 服务端</td><td><code>GET /verify/card</code>（扫码）或 <code>GET /verify/card/by-no</code>（手输）</td></tr>
+  <tr><td class="c">3</td><td>服务端</td><td>校验核销员身份，强制确认其绑定商户 = 当前景区（以 JWT 为准，不信任前端传参）</td></tr>
+  <tr><td class="c">4</td><td>服务端</td><td>查卡：状态有效、未过有效期、未冻结</td></tr>
+  <tr><td class="c">5</td><td>服务端</td><td>重算动态码（当前时间片 ±1），与入参比对；手输跳过此步</td></tr>
+  <tr><td class="c">6</td><td>服务端</td><td>校验权益：是否含本景区权益、当日与当年次数、节假日排除</td></tr>
+  <tr><td class="c">7</td><td>核销端</td><td>进入 V3，展示脱敏姓名、卡号后 4 位、有效期、本景区权益，检票员目视核对后点「确认核销」</td></tr>
+  <tr><td class="c">8</td><td>服务端 → DB</td><td><code>POST /verify</code>：插入核销记录（含单价快照、<code>active_date</code> = 今天），<code>t_card.verify_count + 1</code>；唯一索引冲突即「今日已核销」</td></tr>
+  <tr><td class="c">9</td><td>服务端 → 核销端</td><td>返回成功（含脱敏姓名、卡号后 4 位、累计次数）或失败原因码；<strong>不返回任何金额</strong></td></tr>
+  <tr><td class="c">10</td><td>核销端</td><td>V4 绿色大勾 + 语音「核销成功」，2 秒后自动回扫码页；失败进 V4b</td></tr>
+</table>
+<h4>5.5.3 核销服务（伪代码）</h4>
+<pre>verify(cardNo, dynamicCode, account, requestId, verifyType):
+  M = account.merchant_id                                  // 来自 JWT
+  1. account.status=1 且 pwd_changed=1，否则 2002 / 2004
+  2. card = 查 t_card WHERE card_no=cardNo；不存在 → 3001
+  3. 状态拦截：0 未实名 3004 ｜ 5 审核中（学生证待审 3011 / 已驳回 4003）｜ 3 已冻结 3002 ｜ 4 已退款 3013 ｜ 6 已作废 3012
+     持卡人授权已撤回 / 删除申请中 → 3014
+     card.expire_date &lt; 今天 → 置为已过期并返回 3003
+  4. 扫码时：对 slice-1、slice、slice+1 计算 HMAC(card_no|slice) 并恒定时间比较
+     均不匹配：能用 slice-2 及更早的片匹配 → 3006（过期）；否则 → 3005（无效）
+  5. benefit = 查 t_benefit(merchant_id=M, product_id=card.product_id, status=1)；不存在 → 3009
+     今天在 benefit.exclude_dates 内 → 3010
+  6. BEGIN
+       已存在 request_id 的记录 → 直接返回上次结果（幂等）
+       INSERT t_verify_record(card_id, card_no, merchant_id=M, merchant_name, account_id,
+                              verify_time=NOW(), verify_date=今天, active_date=今天,
+                              verify_type, code_slice, request_id,
+                              settle_price=benefit.settle_price)        -- 单价快照
+       -- 唯一键 (card_id, merchant_id, active_date) 冲突 → ROLLBACK → 3007
+       当日有效记录数 &gt; benefit.limit_per_day → ROLLBACK → 3007
+       benefit.limit_per_year &gt; 0 且当年有效记录数 &gt; limit_per_year → ROLLBACK → 3008
+       UPDATE t_card SET verify_count=verify_count+1, last_verify_time=NOW()
+        WHERE id=card.id AND status=1
+     COMMIT
+  7. 异步发「核销通知」订阅消息；返回 recordId、脱敏姓名、卡号后 4 位、verify_count</pre>
+<h4>5.5.4 只记次数与单价快照</h4>
+<div class="summary-card">
+  <p><strong>本期口径：</strong>核销事务只做三件事——校验、插记录、给卡累计次数加 1。<strong>不在核销时计算金额，不判断单卡是否封顶。</strong>记录上只多写一个字段：<code>settle_price</code>，即核销当时该景区该卡产品的结算单价<strong>原样抄录</strong>（不做任何加减）。金额在月度结算时按「有效次数 × 单价快照」统一计算（见 5.9）。</p>
+  <p><strong>为什么抄单价：</strong>合同单价「签合同时锁定、年内不调整；确需调整只对之后的核销生效」。记录上有快照，调整单价就自然只影响之后的核销，历史记录与已出结算单不受影响。</p>
+  <p><strong>好处：</strong>① 核销事务更短更稳，不存在「计费失败影响入园」的风险；② 没有封顶尾差问题——不再需要在「整笔记 0」和「部分计费」之间取舍；③ 景区拿到的是清晰的「次数 × 单价」，再单独看封顶核减。</p>
+  <p><strong>代价：</strong>预算上限（3 万张 × 33.30 ≈ 100 万）不再由系统在核销时自动兜住，<strong>必须靠结算环节的「封顶核减」兜住</strong>——这是财务每月必须完成的动作，结算单没有确认封顶核减不能发给景区。</p>
+</div>
+<h4>5.5.5 防重复核销的三重保障</h4>
+<table>
+  <tr><th class="c" style="width:6%">#</th><th style="width:42%">手段</th><th>作用</th></tr>
+  <tr><td class="c">1</td><td>唯一索引 <code>uk_card_merchant_active(card_id, merchant_id, active_date)</code></td><td>同卡同景区同一天只能有一条有效记录，数据库层面兜死并发。先查后插在并发下必然穿透，唯一索引是唯一可靠的方案</td></tr>
+  <tr><td class="c">2</td><td>请求幂等键 <code>request_id</code> 唯一索引</td><td>网络重试不会产生两条记录</td></tr>
+  <tr><td class="c">3</td><td>权益表 <code>limit_per_day</code> / <code>limit_per_year</code> 计数校验</td><td>控制日累计与年累计次数</td></tr>
+</table>
+<h4>5.5.6 核销失败的 15 种情形与提示语</h4>
+<table class="tight">
+  <tr><th style="width:18%">情形</th><th class="c" style="width:8%">错误码</th><th style="width:34%">提示语（给核销员看）</th><th>处理</th></tr>
+  <tr><td>动态码过期</td><td class="c">3006</td><td>「码已过期，请让游客刷新后重试」</td><td>最常见，通常是游客截图或手机时间不准</td></tr>
+  <tr><td>动态码无效</td><td class="c">3005</td><td>「码无效，请刷新后重试」</td><td>确认扫的是本人手机上的码；可改用手输</td></tr>
+  <tr><td>卡不存在</td><td class="c">3001</td><td>「卡号有误，请核对」</td><td>手输输错；请游客打开卡包核对</td></tr>
+  <tr><td>卡已过期</td><td class="c">3003</td><td>「该卡已过有效期（2027-11-09）」</td><td>可现场续费（过期后可续费，见 5.7）</td></tr>
+  <tr><td>今日已核销</td><td class="c">3007</td><td>「今日已在本景区核销过（09:12）」</td><td>不允许重复入园；有异议到「当日记录」核对</td></tr>
+  <tr><td>年次数用尽</td><td class="c">3008</td><td>「该卡本年次数已用完（12/12）」</td><td>按权益约定处理</td></tr>
+  <tr><td>卡被冻结</td><td class="c">3002</td><td>「该卡已冻结，请联系客服」</td><td>风控或退款处理中</td></tr>
+  <tr><td>非本景区权益</td><td class="c">3009</td><td>「该卡不含本景区权益」</td><td>配置错误或游客走错</td></tr>
+  <tr><td>节假日不可用</td><td class="c">3010</td><td>「该卡在法定节假日不可用」</td><td>按权益配置排除</td></tr>
+  <tr><td>核销员无权限</td><td class="c">2002</td><td>「账号已停用，请联系运营」</td><td>由运营在 B7 处理</td></tr>
+  <tr><td>未改初始密码</td><td class="c">2004</td><td>「请先修改初始密码」</td><td>跳 V1a</td></tr>
+  <tr><td>卡未实名</td><td class="c">3004</td><td>「请先完成实名认证」</td><td>请游客到小程序实名</td></tr>
+  <tr><td>学生证审核中</td><td class="c">3011</td><td>「学生证审核中，请稍候」</td><td>审核通过后方可核销</td></tr>
+  <tr><td>学生证审核未通过</td><td class="c">4003</td><td>「学生证审核未通过，请到订单页选择补差价或退款」</td><td>卡仍为审核中，等待用户二选一或 7 天后自动退款</td></tr>
+  <tr><td>已作废 / 已退款 / 已暂停使用</td><td class="c">3012 / 3013 / 3014</td><td>「该卡已失效」「该卡已退款」「该卡已暂停使用」</td><td>兑换码卡超期联系工会经办人；其余联系客服</td></tr>
+</table>
+<p>另有网络超时：按「网络异常，请记录卡号后 4 位与时间」处理，<strong>不显示为「核销失败」</strong>。失败提示必须<strong>说清原因 + 给出下一步</strong>（对照表见 4.5.7）。</p>
+
+<h3>5.6 手输卡号、后台补录与撤销</h3>
+<ul>
+  <li><strong>手输卡号</strong>：普通功能，不校验动态码，其余校验与扫码一致；<code>verify_type=2</code>。</li>
+  <li><strong>断网时的处理口径</strong>：系统不提供离线核销（检票员不能在系统里离线标记成功）；景区按纸质登记表登记并<strong>自行决定是否放行</strong>，次日由运营在 B8 补录（<code>verify_type=3</code>）。补录须填实际核销时间与原因，二次确认后写入，走与扫码相同的校验，并记审计日志；补录记录同样计入结算次数。月末最后一天的登记须在次月 1 日内补录完。</li>
+  <li><strong>撤销</strong>：仅允许核销后 <strong>10 分钟内</strong>撤销，且只能撤销本人操作的记录；撤销不删除记录——置 <code>status=2</code>、<code>active_date=NULL</code>（释放唯一索引占位，MySQL 唯一索引允许多个 NULL），<code>verify_date</code> 保留原值，<code>t_card.verify_count − 1</code>；必须填写原因（误扫 / 游客未入园 / 设备故障）并写审计日志；</li>
+  <li>已撤销记录不计入结算次数，但结算单明细中单独列示「已撤销 N 笔」供景区核对；超过 10 分钟的纠错由运营在 B8「逐笔复核」中处理（见 5.9.5）。</li>
+</ul>
+
+<h3>5.7 续费</h3>
+<table>
+  <tr><th style="width:22%">场景</th><th>规则</th></tr>
+  <tr><td>入口开放时间</td><td>到期前 30 天开放；过期后入口保留，仍可续费</td></tr>
+  <tr><td class="chg">未过期续费</td><td>支付成功后，有效期在原到期日上顺延 365 天</td></tr>
+  <tr><td class="chg">已过期续费</td><td>支付成功后，有效期自支付日重新起算 365 天</td></tr>
+  <tr><td>价格</td><td>按续费时的市民价；卡号、实名信息沿用，不需重新实名</td></tr>
+  <tr><td>前提</td><td>卡已实名且状态为「有效」或「已过期」；已作废、已退款的卡不可续费，按新购处理</td></tr>
+</table>
+<pre>UPDATE t_card                                  -- 在续费订单的支付事件事务内执行
+   SET expire_date = CASE WHEN expire_date &gt;= CURDATE() THEN expire_date + INTERVAL 365 DAY
+                          ELSE :pay_date + INTERVAL 364 DAY END,
+       status = 1, version = version + 1
+ WHERE id = :card_id AND status IN (1, 2);
+
+示例 1（未过期）2027-11-09 到期，2027-10-20 续费 → 新到期日 2028-11-08
+示例 2（已过期）2027-11-09 到期，2028-01-15 续费 → 新到期日 2029-01-13</pre>
+
+<h3>5.8 退款</h3>
+<h4>5.8.1 规则</h4>
+<div class="warn">
+  <p><strong>默认：卡一经开出，不支持退款。</strong>「开出」指支付成功即生成卡实例（待实名也算开出），与是否实名、是否核销无关。工会团购的卡同理，按合同约定处理。</p>
+</div>
+<table>
+  <tr><th class="c" style="width:5%">#</th><th style="width:24%">例外</th><th style="width:11%" class="c">触发方式</th><th>处理</th></tr>
+  <tr><td class="c">1</td><td class="chg">个人自购卡超 90 天未实名</td><td class="c">系统自动</td><td>定时任务原路全额退款，卡置为已退款，通知用户；库存回补</td></tr>
+  <tr><td class="c">2</td><td class="chg">学生证审核不通过</td><td class="c">用户选择 → 系统</td><td>7 天内二选一：补差价转市民价 / 全额退款（转财务审核）；逾期未选，系统自动全额退款</td></tr>
+  <tr><td class="c">3</td><td class="chg">其他特殊情况（重复支付、开卡失败等）</td><td class="c">客服受理</td><td>用户在 U14 点「联系客服退款」→ 客服受理并填原因 → 财务审核 → 原路退款。全流程写审计日志</td></tr>
+  <tr><td class="c">4</td><td class="chg">兑换码卡超 90 天未实名</td><td class="c">系统自动</td><td><strong>不退款</strong>：该码作废、卡失效，通知职工与工会经办人</td></tr>
+</table>
+<p>退款金额：例外 1、2 为实付全额（0 手续费）；例外 3 由客服填写退款金额（不超过实付），财务审核。已产生的核销记录不追回；退款后卡不可核销、不可续费。</p>
+<h4>5.8.2 流程与状态机</h4>
+<pre>用户 U14「联系客服退款」→ refund_type=4、refund_status=1（客服受理中）
+→ 客服受理通过（B3）→ 2（待财务审核）        ｜ 驳回 → 5（已驳回），填原因，通知用户
+→ 财务审核通过（B3）→ 3（待打款）→ 调用微信退款接口 → 4（已退款），卡置为已退款，库存回补
+                                              ｜ 驳回 → 5（已驳回）
+系统自动退款（例外 1，例外 2 的「7 天逾期未选」）：直接生成 3 → 4
+用户主动选择的全额退款（例外 2）：refund_type=3，走 1 → 2 → 3 → 4 的审核流程</pre>
+<table class="tight">
+  <tr><th style="width:12%" class="c">状态</th><th style="width:18%">名称</th><th style="width:30%">可执行动作</th><th>说明</th></tr>
+  <tr><td class="c">1</td><td>客服受理中</td><td>受理通过 → 2；驳回 → 5</td><td>运营专员（客服）；须填受理意见</td></tr>
+  <tr><td class="c">2</td><td>待财务审核</td><td>审核并发起退款 → 3；驳回 → 5</td><td>财务；驳回须填原因</td></tr>
+  <tr><td class="c">3</td><td>待打款</td><td>微信退款成功 → 4</td><td>退款接口调用在事务之外；失败保持 3 并告警，定时任务重试</td></tr>
+  <tr><td class="c">4</td><td>已退款</td><td>—</td><td>终态；卡置为已退款</td></tr>
+  <tr><td class="c">5</td><td>已驳回</td><td>—</td><td>终态；用户可见驳回原因</td></tr>
+</table>
+<p>微信退款以 <code>out_refund_no = 'RF' + 订单号 + 序号</code> 作为幂等键，重试不会重复退款；退款状态、原因、各环节时间与操作人都记在 <code>t_order_ext</code>。</p>
+
+<h3>5.9 结算与封顶</h3>
+<h4>5.9.1 三条硬规则</h4>
+<div class="summary-card">
+  <p><strong>① 按次计费</strong>——景区每成功接待一位持卡人（一条有效核销记录）计一次，单价取核销记录上的单价快照。<strong>本期核销只记次数，金额在结算时算。</strong></p>
+  <p><strong>② 按月结算</strong>——每月 2 日出上月结算单，财务确认封顶核减后发景区，景区 10 日内确认或提异议，确认后 15 个工作日内付款。</p>
+  <p><strong>③ 单卡年度封顶 33.30 元</strong>——一张卡全年为全部景区累计产生的结算费用合计不超过 33.30 元；超出部分在结算时核减。</p>
+</div>
+<h4>5.9.2 结算单的构成</h4>
+<pre>按次金额   = Σ 当月有效核销记录的单价快照        （有效 = 未撤销、未被判「不计费」）
+红字冲减   = 异议复核后标为「不计费」的记录金额之和（负数行）
+封顶核减   = 超封顶清单中落在该景区的金额（负数行，财务确认后写入）
+应结金额   = 按次金额 − 红字冲减 − 封顶核减</pre>
+<table>
+  <tr><th style="width:16%">景区</th><th class="num">有效核销</th><th class="num">单价</th><th class="num">按次金额</th><th class="num">红字冲减</th><th class="num">封顶核减</th><th class="num">应结金额</th></tr>
+  <tr><td>娘子关（A 档）</td><td class="num">812</td><td class="num">25.00</td><td class="num">20,300.00</td><td class="num">0.00</td><td class="num">−3,860.00</td><td class="num">16,440.00</td></tr>
+  <tr><td>藏山（A 档）</td><td class="num">604</td><td class="num">25.00</td><td class="num">15,100.00</td><td class="num">0.00</td><td class="num">−1,760.00</td><td class="num">13,340.00</td></tr>
+  <tr><td>固关长城（B 档）</td><td class="num">361</td><td class="num">18.00</td><td class="num">6,498.00</td><td class="num">−180.00</td><td class="num">0.00</td><td class="num">6,318.00</td></tr>
+  <tr class="grand"><td>（其余景区略）合计 6 家</td><td class="num"></td><td class="num"></td><td class="num">58,080.00</td><td class="num">−180.00</td><td class="num">−5,940.00</td><td class="num">51,960.00</td></tr>
+</table>
+<p style="font-size:9pt;color:#6B7280">样例与原型 B9 / V7 一致，仅为演示。</p>
+<h4>5.9.3 出单步骤（每月 2 日 02:00，对上月执行）</h4>
+<pre>对每个有核销的商户，各自一个事务：
+1. 取该商户上月有效、计费、未结算的核销记录
+     SELECT r.* FROM t_verify_record r
+      WHERE r.merchant_id=:m AND r.status=1 AND r.settle_exclude=0
+        AND r.statement_id IS NULL AND r.verify_date BETWEEN :first AND :last
+2. verify_count = 记录数；count_amount = SUM(r.settle_price)；unit_price = 该商户当前合同单价快照
+   （本期只有一个卡产品，结算单按商户汇总；多产品时按「商户 × 产品」拆行，二期处理）
+3. 计算「超封顶清单」与「建议核减额」（5.9.4），汇总到本商户 cap_deduction
+4. INSERT t_settle_statement (status=0 草稿, settle_month, verify_count, unit_price,
+                             count_amount, adjust_amount=0, cap_deduction, payable_amount,
+                             confirm_deadline=本月 10 日)
+5. 逐条 INSERT t_settle_item (item_type=1 核销明细, verify_record_id, 卡号后 4 位, 脱敏姓名,
+                             verify_time, qty=1, unit_price=r.settle_price, amount=r.settle_price)
+6. UPDATE 这些核销记录的 statement_id = 本结算单（settle_status 仍为 0，付款后置 1）
+幂等：uk_merchant_month(merchant_id, settle_month) 保证同月只出一次；任务重跑先判断是否已存在
+跨月补录：实际核销日所在月份已出单的补录记录，归入补录当月结算单并备注「跨月补录」</pre>
+<h4>5.9.4 超封顶清单与建议核减额</h4>
+<p>出单时系统对每张「上月有有效核销」的卡，按时间顺序回看它自有效期起算以来的全部有效核销，计算累计金额与应核减额。财务在 B9 核对后确认写入（可对单卡手工调整，须填原因）。</p>
+<pre>对每张上月有有效核销的卡 c：
+  rows = c 自有效期起算以来全部有效、计费的核销记录，按 verify_time 升序
+  cum = 0; deduct_total = 0
+  for r in rows:
+      price  = r.settle_price
+      billed = min(price, max(0, 33.30 - cum))       // 这一笔能计费的部分
+      deduct = price - billed                        // 这一笔应核减的部分
+      cum    = cum + billed
+      if r 在上月 and deduct &gt; 0:
+          建议[c][r.merchant_id] += deduct            // 核减行只落在本次出单月份的记录上
+          deduct_total = deduct_total + deduct
+  建议[c].total = deduct_total
+某商户的封顶核减 = Σ 建议[c][该商户]（c 取全部超封顶卡）
+说明：33.30 元之前的记录已在以往结算单结算，不再改动；若某卡在上月之前已超封顶，上月它的核销 deduct 为全额</pre>
+<p><strong>走查示例</strong>（卡 1234，A 档 25 元）：</p>
+<table class="tight">
+  <tr><th style="width:16%">核销日期</th><th style="width:16%">景区</th><th class="num">单价</th><th class="num">本笔计费</th><th class="num">本笔核减</th><th class="num">累计计费</th></tr>
+  <tr><td>11-14</td><td>娘子关</td><td class="num">25.00</td><td class="num">25.00</td><td class="num">0.00</td><td class="num">25.00</td></tr>
+  <tr><td>11-21</td><td>藏山</td><td class="num">25.00</td><td class="num">8.30</td><td class="num">16.70</td><td class="num">33.30</td></tr>
+  <tr><td>11-26</td><td>娘子关</td><td class="num">25.00</td><td class="num">0.00</td><td class="num">25.00</td><td class="num">33.30</td></tr>
+  <tr class="grand"><td colspan="4">建议核减合计</td><td class="num">41.70</td><td></td></tr>
+</table>
+<p>该卡在清单中显示为：累计核销 3 次、累计金额 75.00、超出封顶 41.70、建议核减 41.70（娘子关 25.00、藏山 16.70）。</p>
+<ul>
+  <li>「封顶核减」未经财务确认前，结算单保持「草稿」，不能发给景区；这是预算上限 100 万的唯一控制点；</li>
+  <li>封顶只决定「给景区结多少钱」，<strong>绝不决定游客能不能进</strong>；核销端不展示任何金额。</li>
+</ul>
+<h4>5.9.5 景区确认与异议处理</h4>
+<pre>每月 2 日 02:00    系统出单：按景区汇总上月有效次数 × 单价快照，附超封顶清单与建议核减额 → 状态「草稿」
+每月 3 日前        财务在 B9 确认 / 调整封顶核减 → 状态「待确认」，短信通知景区管理员（确认截止日 = 当月 10 日）
+每月 8 日 10:00    仍未确认 → 再次提醒
+10 日 24:00 前     景区管理员在 V7 查看明细 →「确认结算单」→ 状态「已确认」
+                   或「提异议」（选择记录 + 填写原因）→ 状态「有异议」，通知运营
+有异议             运营在 B8 逐笔复核：记录不删除，判定异常的标「不计费」并填原因
+                   → 系统追加红字冲减行重出结算单（version + 1）→ 状态回到「待确认」，确认截止日 = 重出日 + 5 天
+                   → 景区再确认；同一结算单最多复核 2 轮，仍有异议转线下协商，结算单挂起并留痕
+每日 02:00         「待确认」且已过确认截止日、无异议 → 自动置为「已确认」（confirm_type = 2 逾期默认），写审计日志
+确认后 15 个工作日  财务付款 → B9 登记付款 → 状态「已付款」，核销记录 settle_status = 1</pre>
+<table class="tight">
+  <tr><th style="width:14%" class="c">当前状态</th><th style="width:26%">事件</th><th style="width:14%">角色</th><th style="width:14%" class="c">新状态</th><th>说明</th></tr>
+  <tr><td class="c">草稿</td><td>确认封顶核减</td><td>财务</td><td class="c">待确认</td><td>追加 item_type=3 明细行；通知景区</td></tr>
+  <tr><td class="c">待确认</td><td>景区确认</td><td>景区管理员</td><td class="c">已确认</td><td>confirm_type = 1</td></tr>
+  <tr><td class="c">待确认</td><td>景区提异议</td><td>景区管理员</td><td class="c">有异议</td><td>记录异议原因与核销记录 ID 列表</td></tr>
+  <tr><td class="c">待确认</td><td>过截止日且无异议</td><td>系统</td><td class="c">已确认</td><td>confirm_type = 2，写审计</td></tr>
+  <tr><td class="c">有异议</td><td>红字冲减重出单</td><td>运营专员</td><td class="c">待确认</td><td>version + 1；确认截止日 = 重出日 + 5 天；复核轮次 +1</td></tr>
+  <tr><td class="c">有异议</td><td>第 2 轮后仍有异议</td><td>运营专员</td><td class="c">有异议（挂起）</td><td>备注「转线下协商」，不自动确认</td></tr>
+  <tr><td class="c">已确认</td><td>登记付款</td><td>财务</td><td class="c">已付款</td><td>核销记录 settle_status = 1</td></tr>
+  <tr><td class="c">已付款</td><td>—</td><td>—</td><td class="c">已付款</td><td>终态，不回改；后续纠错在下月结算单以红字行处理</td></tr>
+</table>
+<div class="warn"><p>「10 日内未提异议视为确认」「单卡年度封顶 33.30 元」「兑换码领取后 90 天未实名作废」「卡开出后不退款」四条必须写进景区合同或用户协议，系统按此执行。</p></div>
+<h4>5.9.6 100 万预算能撑多少次核销</h4>
+<p>封顶后，一张卡全年最多产生 33.30 元结算费用，所以年度支出的上限是「有核销的卡数 × 33.30」与「实际核销金额」二者取小。</p>
+<table>
+  <tr><th>情景</th><th class="num">有核销的卡</th><th class="num">人均次数</th><th class="num">总核销</th><th class="num">名义金额（按 18 元/次）</th><th class="num">封顶后年度支出</th></tr>
+  <tr><td>保守（核销率 40%）</td><td class="num">12,000</td><td class="num">1.5</td><td class="num">18,000</td><td class="num">32.4 万</td><td class="num">32.4 万（未触顶）</td></tr>
+  <tr><td>中性（核销率 60%）</td><td class="num">18,000</td><td class="num">2.0</td><td class="num">36,000</td><td class="num">64.8 万</td><td class="num">≤ 59.9 万</td></tr>
+  <tr><td>乐观（核销率 80%）</td><td class="num">24,000</td><td class="num">2.2</td><td class="num">52,800</td><td class="num">95.0 万</td><td class="num">≤ 79.9 万</td></tr>
+  <tr class="grand"><td>极限（全员核销 2 次）</td><td class="num">30,000</td><td class="num">2.0</td><td class="num">60,000</td><td class="num">108.0 万</td><td class="num">99.9 万</td></tr>
+</table>
+<p style="font-size:9pt;color:#6B7280">封顶后金额 = 有核销的卡 × min(人均次数 × 18, 33.30)。V1.0 表中的 59.4 万 / 79.2 万即按「活跃卡数 × 约 33 元」得出，总额口径一致；V1.0 的「平均单价 18 元」一列是封顶前单价。</p>
+<div class="warn">
+  <p><strong>必须正视的矛盾：</strong>100 万只有在「3 万张卡全部核销满 2 次」时才花得完，实际大概率落在 50~80 万。因此不能对景区承诺「今年给你 100 万」。正确的谈法是用单价谈：「每位持卡游客来一次，我们付你 18 元；全年累计每卡不超过 33.3 元。」若景区坚持总额保障，另签保底条款；保底属商务条款，<strong>不进系统</strong>，年末由财务人工补差并留档。</p>
+</div>
+<h4>5.9.7 单次单价的定价方法</h4>
+<table>
+  <tr><th>景区档位</th><th>代表景区</th><th class="num">单次单价</th><th>定价依据</th></tr>
+  <tr><td>A 档 · 核心 4A</td><td>娘子关、藏山</td><td class="num">25 元</td><td>门票 60~80 元，让利约 35%，带客能力最强</td></tr>
+  <tr><td>B 档 · 一般景区</td><td>冠山、固关长城、翠枫山</td><td class="num">18 元</td><td>门票 30~50 元，边际接待成本低</td></tr>
+  <tr><td>C 档 · 小众 / 新景区</td><td>红岩岭玉皇洞、桃林沟</td><td class="num">12 元</td><td>以引流为主要诉求</td></tr>
+  <tr><td>D 档 · 温泉 / 高价项目</td><td>大汖温泉</td><td class="num">协议价按次</td><td>不做免票，持卡享协议价 8 折；结算按合同约定的固定金额 / 次，结算单单独列示</td></tr>
+</table>
+<p>单价在后台按景区配置（<code>t_benefit.settle_price</code>），<strong>签合同时锁定、年内不调整</strong>；确需调整走变更单，只对调整之后发生的核销生效——这一点由核销记录上的单价快照保证。</p>
+
+<h3>5.10 消息通知</h3>
+<table>
+  <tr><th style="width:24%">场景</th><th style="width:11%" class="c">渠道</th><th style="width:13%">接收人</th><th>触发时机与内容要点</th></tr>
+  <tr><td>购卡成功</td><td class="c">订阅消息</td><td>持卡人</td><td>开卡成功后；提示去实名，告知 90 天期限</td></tr>
+  <tr><td>激活成功</td><td class="c">订阅消息</td><td>持卡人</td><td>实名或审核通过后；告知到期日</td></tr>
+  <tr><td>未实名提醒</td><td class="c">订阅消息 + 短信</td><td>持卡人</td><td>开卡或领取后第 30 天、第 80 天；告知 90 天后的处理（个人卡退款 / 兑换码卡作废）</td></tr>
+  <tr><td>学生证审核结果</td><td class="c">订阅消息 + 短信</td><td>持卡人</td><td>通过即激活；不通过告知 7 天内二选一及截止日</td></tr>
+  <tr><td>核销通知</td><td class="c">订阅消息</td><td>持卡人</td><td>核销成功后异步发送；景区、时间、累计次数</td></tr>
+  <tr><td>到期提醒</td><td class="c">订阅消息</td><td>持卡人</td><td>到期前 30 / 7 / 1 天，附续费入口</td></tr>
+  <tr><td>续费成功</td><td class="c">订阅消息</td><td>持卡人</td><td>告知新的到期日</td></tr>
+  <tr><td>退款结果</td><td class="c">订阅消息 + 短信</td><td>持卡人</td><td>已受理、审核通过、已退款、已驳回（含原因）</td></tr>
+  <tr><td>卡状态变更</td><td class="c">订阅消息 + 短信</td><td>持卡人</td><td>冻结、延期、补发、换绑后告知</td></tr>
+  <tr><td>结算单待确认 / 重出</td><td class="c">短信</td><td>景区管理员</td><td>出单当日与第 8 日各一次；重出单时再一次；附 H5 链接</td></tr>
+  <tr><td>兑换码已导出 / 月度激活进度</td><td class="c">短信</td><td>工会经办人</td><td>导出完成通知；每月一次激活进度</td></tr>
+  <tr><td>运营告警</td><td class="c">短信 / 企业微信</td><td>技术与运营值班</td><td>开卡失败、定时任务失败、退款调用失败、同账号 1 分钟内核销超 20 笔</td></tr>
+</table>
+<div class="note"><strong>订阅消息的限制：</strong>微信订阅消息是一次性授权，用户每授权一次只能发一条。因此购卡、实名、兑换、续费等节点都要引导用户勾选「总是保持以上选择」；关键节点（学生证驳回、90 天前提醒、退款结果）同时发短信兜底。模板字段见附录 D.2。</div>
+
+<h3>5.11 定时任务</h3>
+<table>
+  <tr><th style="width:16%">时间</th><th style="width:18%">任务</th><th style="width:40%">处理</th><th>幂等与失败处理</th></tr>
+  <tr><td>每 5 分钟</td><td>已支付未开卡补开</td><td>订单已支付、支付事件未处理完成 → 调用同一开卡服务</td><td>以订单号幂等；连续 3 次失败告警</td></tr>
+  <tr><td>每日 00:10</td><td>卡到期处理</td><td><code>status=1</code> 且 <code>expire_date &lt; 今日</code> → <code>status=2</code>；并发送到期提醒（前 30 / 7 / 1 天）</td><td>按日期分批，可重跑；记录处理条数</td></tr>
+  <tr><td>每日 09:00</td><td>未实名提醒</td><td>开卡或领取后满 30 天未实名 → 订阅消息 + 短信</td><td>以「卡 + 提醒类型」去重</td></tr>
+  <tr><td>每日 02:00</td><td class="chg">个人卡未实名退款</td><td><code>source_type=1</code>、<code>status=0</code>、开卡满 90 天 → 原路全额退款，<code>status=4</code>，库存回补</td><td>退款以 out_refund_no 幂等；失败保持待打款并重试</td></tr>
+  <tr><td>每日 02:10</td><td class="chg">兑换码卡作废</td><td><code>source_type=2</code>、<code>status=0</code>、领取满 90 天 → 卡 <code>status=6</code>，码 <code>status=2</code>；通知职工与工会经办人</td><td>状态条件即幂等</td></tr>
+  <tr><td>每日 02:20</td><td class="chg">学生证超期退款</td><td>审核驳回满 7 天且卡仍为「审核不通过」→ 自动全额退款</td><td>同上</td></tr>
+  <tr><td>每日 02:30</td><td class="chg">兑换码到期作废</td><td>超过兑换截止日仍未使用的码 → <code>status=2</code></td><td>状态条件即幂等</td></tr>
+  <tr><td>每月 2 日 02:00</td><td class="chg">结算出单</td><td>汇总上月有效次数 × 单价快照，生成结算单（草稿）、核销明细与超封顶清单（5.9.3）</td><td>uk_merchant_month 保证只出一次；单商户失败不影响其他商户，失败告警</td></tr>
+  <tr><td>每月 8 日 10:00</td><td class="chg">结算确认提醒</td><td>仍为「待确认」→ 短信提醒景区管理员</td><td>按「结算单 + 提醒日」去重</td></tr>
+  <tr><td>每日 02:00</td><td class="chg">逾期默认确认</td><td>「待确认」、已过确认截止日且无异议 → 「已确认」（<code>confirm_type=2</code>），写审计日志；首次出单的截止日为次月 10 日，重出单为重出日 + 5 天</td><td>状态条件即幂等</td></tr>
+</table>
+<p>所有任务要求：单次执行不超过 5 分钟；每次执行记录开始 / 结束时间与处理条数；失败发告警；双节点部署时只在一个节点启用。</p>
+
+<h3>5.12 卡状态机</h3>
+<table class="tight">
+  <tr><th style="width:20%">当前状态</th><th style="width:30%">事件</th><th style="width:16%">新状态</th><th style="width:12%">触发者</th><th>说明</th></tr>
+  <tr><td>（无）</td><td>购卡支付成功</td><td>0 待实名</td><td>支付事件</td><td>写 realname_deadline</td></tr>
+  <tr><td>（无）</td><td>兑换码兑换成功</td><td>0 待实名</td><td>用户</td><td>此时已写入 start_date / expire_date</td></tr>
+  <tr><td>（无）</td><td>名单批量开卡</td><td>1 有效</td><td>运营 / 工会</td><td>开卡即实名</td></tr>
+  <tr><td>0 待实名</td><td>实名成功（市民卡 / 工会卡）</td><td>1 有效</td><td>用户</td><td>写入起算日与到期日</td></tr>
+  <tr><td>0 待实名</td><td>实名成功（学生卡）</td><td>5 审核中</td><td>用户</td><td>待学生证审核</td></tr>
+  <tr><td>0 待实名</td><td>满 90 天未实名（个人自购）</td><td>4 已退款</td><td>定时任务</td><td>自动原路全额退款</td></tr>
+  <tr><td>0 待实名</td><td>满 90 天未实名（兑换码）</td><td>6 已作废</td><td>定时任务</td><td>码同时作废，不退款</td></tr>
+  <tr><td>5 审核中</td><td>学生证审核通过</td><td>1 有效</td><td>运营</td><td>起算日 = 通过日</td></tr>
+  <tr><td>5 审核中</td><td>驳回后补差价支付成功</td><td>1 有效</td><td>支付事件</td><td>渠道改为市民，起算日 = 支付日</td></tr>
+  <tr><td>5 审核中</td><td>驳回后选退款 / 7 天逾期未选</td><td>4 已退款</td><td>财务 / 定时任务</td><td>全额退款，库存回补</td></tr>
+  <tr><td>1 有效</td><td>到期</td><td>2 已过期</td><td>定时任务</td><td>核销返回 3003</td></tr>
+  <tr><td>1 有效 / 2 已过期</td><td>续费支付成功</td><td>1 有效</td><td>支付事件</td><td>按 5.7 更新到期日</td></tr>
+  <tr><td>1 有效</td><td>冻结</td><td>3 已冻结</td><td>运营</td><td>不暂停有效期；核销返回 3002</td></tr>
+  <tr><td>3 已冻结</td><td>解冻</td><td>1 有效（未过期）/ 2 已过期</td><td>运营</td><td>解冻时重算是否已过期</td></tr>
+  <tr><td>0 / 1 / 3 / 5</td><td>客服受理的例外退款完成</td><td>4 已退款</td><td>财务</td><td>写审计，库存回补</td></tr>
+  <tr><td>1 有效</td><td>补发（旧卡）</td><td>6 已作废</td><td>运营</td><td>同时生成新卡</td></tr>
+</table>
+
+<h3>5.13 边界与并发场景</h3>
+<table class="tight">
+  <tr><th class="c" style="width:4%">#</th><th style="width:24%">场景</th><th>处理</th></tr>
+  <tr><td class="c">1</td><td>跨天日切</td><td>所有服务器与数据库时区统一 Asia/Shanghai；<code>verify_date</code> = 核销时间的日期部分，00:00 切换；23:59:59 与 00:00:01 的两笔视为两天，各自可核销</td></tr>
+  <tr><td class="c">2</td><td>同一证件两张卡并发实名</td><td>实名行锁（5.4.2）串行化名额判断</td></tr>
+  <tr><td class="c">3</td><td>同卡同景区并发核销</td><td>唯一索引兜底，后到者返回 3007</td></tr>
+  <tr><td class="c">4</td><td>撤销后同日再核销</td><td>撤销释放 <code>active_date</code>，可再次核销；新增一条记录，旧记录保留为已撤销</td></tr>
+  <tr><td class="c">5</td><td>冻结期间到期</td><td>冻结不暂停有效期；解冻时若已过期直接置为已过期</td></tr>
+  <tr><td class="c">6</td><td>退款后的名额</td><td>已退款、已过期、已作废的卡不占「一证 2 张」名额</td></tr>
+  <tr><td class="c">7</td><td>多次续费叠加</td><td>未过期时每次续费在当时的到期日上 +365 天，可连续叠加</td></tr>
+  <tr><td class="c">8</td><td>兑换截止日当天兑换</td><td>截止时间当日 23:59:59 前均有效</td></tr>
+  <tr><td class="c">9</td><td>结算出单后才补录上月记录</td><td>归入补录当月结算单并备注「跨月补录」；封顶累计仍按实际核销日</td></tr>
+  <tr><td class="c">10</td><td>已付款结算单发现错误</td><td>不回改；在下月结算单以红字行冲减</td></tr>
+  <tr><td class="c">11</td><td>闰年 2 月 29 日</td><td>到期日一律按「日期 + 天数」计算，不按月；2028-01-15 + 364 天 = 2029-01-13</td></tr>
+  <tr><td class="c">12</td><td>支付回调重复通知</td><td>以订单号幂等；<code>uk_order_seq</code> 兜底</td></tr>
+  <tr><td class="c">13</td><td>库存并发</td><td>扣减用带条件的原子更新，影响行数为 0 即库存不足</td></tr>
+  <tr><td class="c">14</td><td>合同单价变更当日</td><td>核销记录写当时的单价快照，变更只影响生效日之后的核销</td></tr>
+  <tr><td class="c">15</td><td>同一微信登录多人持卡</td><td>只见本人 openid 绑定的卡；家庭成员切换为 P1</td></tr>
+  <tr><td class="c">16</td><td>换绑后旧持卡人</td><td>卡从旧持卡人卡包消失，新持卡人需已实名且满足一证 2 张；通知双方</td></tr>
+  <tr><td class="c">17</td><td>工会实收金额与订单不符</td><td>运营登记实收金额并在备注写差额；差额由商务处理，系统不自动调整卡量</td></tr>
+  <tr><td class="c">18</td><td>消息发送失败</td><td>重试 3 次；关键节点短信兜底；仍失败只记日志，不阻断主流程</td></tr>
+</table>
+<h2>六、数据模型设计</h2>
+<h3>6.1 设计约定</h3>
+<ul>
+  <li><strong>量级</strong>：卡实例 3 万条 / 年，核销记录约 6 万条 / 年，5 年累计不超过 50 万条。单库单表，不做分库分表；</li>
+  <li><strong>命名</strong>：表名统一 <code>t_</code> 前缀，字段下划线命名，时间字段统一 <code>_time</code>（datetime）与 <code>_date</code>（date）；布尔语义用 tinyint；</li>
+  <li><strong>字符集</strong>：InnoDB、utf8mb4；所有表带 <code>id</code> 自增主键与 <code>create_time</code>，可变更的表带 <code>update_time</code>；</li>
+  <li><strong>金额</strong>：统一 <code>decimal(10,2)</code>，禁止用 float；金额只出现在订单扩展、核销记录的单价快照、结算单与结算明细中；</li>
+  <li><strong>敏感信息</strong>：身份证号、手机号、姓名加密存储（AES-256，密钥放环境变量），另存摘要或后 4 位用于检索；禁止出现在任何日志、导出文件、接口返回值中（导出需脱敏）；</li>
+  <li><strong>状态变更</strong>：所有涉及卡状态变更的操作走乐观锁（<code>UPDATE … WHERE id=? AND version=?</code>）；</li>
+  <li><strong>核销记录、结算明细、审计日志永不物理删除</strong>；其余业务表的删除一律用 <code>is_deleted</code> 逻辑删除（沿用现有框架约定）。</li>
+</ul>
+
+<h3>6.2 表清单（17 张）</h3>
+<table>
+  <tr><th class="c" style="width:5%">#</th><th style="width:26%">表名</th><th>说明</th><th class="c" style="width:12%">预估量</th></tr>
+  <tr><td class="c">1</td><td><code>t_card_product</code></td><td>卡产品定义（有效期、权益范围、规则文案）</td><td class="c">≤ 20</td></tr>
+  <tr><td class="c">2</td><td><code>t_price_rule</code></td><td>价格规则（渠道价、阶梯价、限量）</td><td class="c">≤ 50</td></tr>
+  <tr><td class="c">3</td><td><code>t_order</code></td><td>订单主表（复用现有，不改结构）</td><td class="c">3 万/年</td></tr>
+  <tr><td class="c">4</td><td><code>t_order_ext</code></td><td>订单扩展（卡业务字段、退款受理与审核）</td><td class="c">3 万/年</td></tr>
+  <tr><td class="c">5</td><td><code>t_card</code></td><td>卡实例（核心表）</td><td class="c">3 万/年</td></tr>
+  <tr><td class="c">6</td><td><code>t_card_holder</code></td><td>实名信息（加密存储）</td><td class="c">3 万/年</td></tr>
+  <tr><td class="c">7</td><td><code>t_merchant</code></td><td>商户（景区）</td><td class="c">≤ 50</td></tr>
+  <tr><td class="c">8</td><td><code>t_benefit</code></td><td>权益配置（商户 × 卡产品，含结算单价）</td><td class="c">≤ 200</td></tr>
+  <tr><td class="c">9</td><td><code>t_verify_record</code></td><td>核销记录（结算依据，不删）</td><td class="c">6 万/年</td></tr>
+  <tr><td class="c">10</td><td><code>t_verify_account</code></td><td>核销端账号（检票员 / 景区管理员）</td><td class="c">≤ 100</td></tr>
+  <tr><td class="c">11</td><td><code>t_channel</code></td><td>渠道单位（工会 / 企业 / 学校 / 社区）</td><td class="c">≤ 500</td></tr>
+  <tr><td class="c">12</td><td><code>t_channel_order</code></td><td>团购单（工会对公）</td><td class="c">≤ 200</td></tr>
+  <tr><td class="c">13</td><td><code>t_redeem_code</code></td><td>兑换码</td><td class="c">3 万</td></tr>
+  <tr><td class="c">14</td><td><code>t_settle_statement</code></td><td>结算单（月 × 商户）</td><td class="c">≤ 600/年</td></tr>
+  <tr><td class="c">15</td><td><code>t_settle_item</code> <span class="new">新增</span></td><td>结算单明细行（核销明细 / 红字冲减 / 封顶核减）</td><td class="c">6 万/年</td></tr>
+  <tr><td class="c">16</td><td><code>t_sys_param</code> <span class="new">新增</span></td><td>全局参数</td><td class="c">≤ 50</td></tr>
+  <tr><td class="c">17</td><td><code>t_audit_log</code></td><td>审计日志（关键操作）</td><td class="c">10 万/年</td></tr>
+</table>
+
+<h3>6.3 建表语句（MySQL 8.0）</h3>
+<p>以下 DDL 可直接执行；每个字段的含义写在 COMMENT 里，与 1.5 的枚举总表一致。现有订单表 <code>t_order</code> 与商品表不在本文档范围内，不给出 DDL。</p>
+
+<h4>6.3.1 卡产品与价格规则</h4>
+<pre class="sql">-- 1. 卡产品（商品表只占类型、名称、价格、状态 4 个字段，其余配置在本表）
+CREATE TABLE t_card_product (
+  id                  BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '主键',
+  goods_id            BIGINT UNSIGNED NOT NULL COMMENT '关联现有商品表 id',
+  product_name        VARCHAR(64)     NOT NULL COMMENT '产品名称，如：阳泉文旅权益年卡 2027',
+  valid_days          INT             NOT NULL DEFAULT 365 COMMENT '有效期天数（自然日，含起算当日）',
+  realname_limit_days INT             NOT NULL DEFAULT 90  COMMENT '待实名有效期（天）',
+  benefit_desc        TEXT            NULL     COMMENT '权益说明（购卡页展示，须与合同一致）',
+  usage_rules         TEXT            NULL     COMMENT '使用规则文案',
+  refund_rule_text    TEXT            NULL     COMMENT '退改规则文案（与 5.8 一致）',
+  status              TINYINT         NOT NULL DEFAULT 1 COMMENT '1 上架 0 下架',
+  sort                INT             NOT NULL DEFAULT 0 COMMENT '排序，越小越靠前',
+  create_time         DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  update_time         DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_goods (goods_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='卡产品';
+
+-- 2. 价格规则
+CREATE TABLE t_price_rule (
+  id            BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '主键',
+  product_id    BIGINT UNSIGNED NOT NULL COMMENT '卡产品 id',
+  channel_type  TINYINT         NOT NULL COMMENT '销售渠道 1 工会 2 市民 3 学生',
+  price         DECIMAL(10,2)   NOT NULL COMMENT '单价（元）',
+  min_qty       INT             NOT NULL DEFAULT 1  COMMENT '阶梯起订量',
+  max_qty       INT             NOT NULL DEFAULT 0  COMMENT '阶梯上限，0 表示不限',
+  stock_limit   INT             NOT NULL DEFAULT 0  COMMENT '限量，0 表示不限；学生卡 3000',
+  sold_count    INT             NOT NULL DEFAULT 0  COMMENT '已售数量，下单原子自增，关闭 / 退款回补',
+  start_time    DATETIME        NULL     COMMENT '生效开始时间',
+  end_time      DATETIME        NULL     COMMENT '生效结束时间',
+  status        TINYINT         NOT NULL DEFAULT 1 COMMENT '1 启用 0 停用（售罄自动置 0）',
+  create_time   DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  update_time   DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_product (product_id, channel_type, status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='价格规则';</pre>
+
+<h4>6.3.2 订单扩展</h4>
+<pre class="sql">-- 4. 订单扩展（现有订单表不改结构，卡业务字段全部挂在这里）
+CREATE TABLE t_order_ext (
+  id                  BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '主键',
+  order_id            BIGINT UNSIGNED NOT NULL COMMENT '现有订单表 id',
+  order_no            VARCHAR(32)     NOT NULL COMMENT '订单号（冗余，便于查询与幂等）',
+  biz_type            TINYINT         NOT NULL DEFAULT 1 COMMENT '业务类型 1 购卡 2 续费 3 补差价',
+  product_id          BIGINT UNSIGNED NOT NULL COMMENT '卡产品 id',
+  price_rule_id       BIGINT UNSIGNED NULL     COMMENT '命中的价格规则 id',
+  channel_type        TINYINT         NOT NULL DEFAULT 2 COMMENT '销售渠道 1 工会 2 市民 3 学生',
+  channel_id          BIGINT UNSIGNED NULL     COMMENT '工会单位 id',
+  card_qty            INT             NOT NULL DEFAULT 1 COMMENT '卡数量',
+  card_id             BIGINT UNSIGNED NULL     COMMENT '续费 / 补差价对应的卡 id',
+  source_order_id     BIGINT UNSIGNED NULL     COMMENT '补差价对应的原订单 id',
+  no_refund_confirmed TINYINT         NOT NULL DEFAULT 0 COMMENT '是否已勾选「卡开出后不支持退款」1 是 0 否',
+  refund_type         TINYINT         NOT NULL DEFAULT 0 COMMENT '退款类型 0 无 1 系统自动·未实名超期 2 系统自动·学生证驳回后 7 天未选 3 用户选择·学生证驳回后选退款 4 客服受理的例外',
+  refund_status       TINYINT         NOT NULL DEFAULT 0 COMMENT '退款状态 0 无 1 客服受理中 2 待财务审核 3 待打款 4 已退款 5 已驳回',
+  refund_amount       DECIMAL(10,2)   NULL     COMMENT '应退金额',
+  refund_reason       VARCHAR(255)    NULL     COMMENT '申请原因 / 受理意见 / 驳回原因',
+  refund_apply_time   DATETIME        NULL     COMMENT '申请时间',
+  refund_audit_time   DATETIME        NULL     COMMENT '财务审核时间',
+  refund_finish_time  DATETIME        NULL     COMMENT '退款完成时间',
+  refund_out_no       VARCHAR(32)     NULL     COMMENT '微信退款单号 out_refund_no，幂等键',
+  student_deadline    DATETIME        NULL     COMMENT '学生证驳回后的 7 天处理截止时间',
+  invoice_type        TINYINT         NOT NULL DEFAULT 1 COMMENT '发票抬头 1 个人 2 单位',
+  invoice_title       VARCHAR(128)    NULL     COMMENT '发票抬头',
+  invoice_tax_no      VARCHAR(32)     NULL     COMMENT '纳税人识别号',
+  create_time         DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  update_time         DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_order (order_id),
+  KEY idx_card (card_id),
+  KEY idx_refund (refund_status, refund_type)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='订单扩展';</pre>
+
+<h4>6.3.3 卡实例与实名信息（核心表）</h4>
+<pre class="sql">-- 5. 卡实例
+CREATE TABLE t_card (
+  id                BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '主键，同时用于生成卡号序列',
+  card_no           VARCHAR(20)     NOT NULL COMMENT '卡号：YQ + 开卡年份后两位 + 8 位序列，如 YQ2600001234',
+  product_id        BIGINT UNSIGNED NOT NULL COMMENT '卡产品 id',
+  order_id          BIGINT UNSIGNED NULL     COMMENT '来源订单（自购 / 续费）；批量开卡为空',
+  seq_no            INT             NOT NULL DEFAULT 1 COMMENT '同一订单内的卡序号，防重复开卡',
+  channel_order_id  BIGINT UNSIGNED NULL     COMMENT '来源团购单（兑换码 / 批量开卡）',
+  channel_id        BIGINT UNSIGNED NULL     COMMENT '工会单位 id',
+  channel_type      TINYINT         NOT NULL DEFAULT 2 COMMENT '销售渠道 1 工会 2 市民 3 学生',
+  source_type       TINYINT         NOT NULL DEFAULT 1 COMMENT '卡来源 1 个人自购 2 兑换码 3 批量开卡',
+  holder_id         BIGINT UNSIGNED NULL     COMMENT '实名人 id，未实名为空',
+  status            TINYINT         NOT NULL DEFAULT 0 COMMENT '0 待实名 1 有效 2 已过期 3 已冻结 4 已退款 5 审核中 6 已作废',
+  realname_deadline DATE            NULL     COMMENT '待实名截止日 = 开卡 / 领取日 + 90 天',
+  start_date        DATE            NULL     COMMENT '有效期起算日（自购 = 激活日；兑换码 = 领取日；批量开卡 = 开卡日）',
+  activate_time     DATETIME        NULL     COMMENT '实名激活时间',
+  expire_date       DATE            NULL     COMMENT '到期日 = start_date + 364 天；续费时更新',
+  verify_count      INT             NOT NULL DEFAULT 0 COMMENT '累计核销次数，核销 +1、撤销 -1',
+  settled_amount    DECIMAL(10,2)   NULL     COMMENT '预留：二期实时计费用，本期不写',
+  last_verify_time  DATETIME        NULL     COMMENT '最后一次核销时间',
+  freeze_reason     VARCHAR(100)    NULL     COMMENT '最近一次冻结原因',
+  version           INT             NOT NULL DEFAULT 0 COMMENT '乐观锁版本号',
+  create_time       DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  update_time       DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_card_no (card_no),
+  UNIQUE KEY uk_order_seq (order_id, seq_no),
+  KEY idx_holder (holder_id),
+  KEY idx_expire (status, expire_date),
+  KEY idx_realname (status, realname_deadline),
+  KEY idx_channel_order (channel_order_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='卡实例';
+
+-- 6. 实名信息（敏感信息加密存储）
+CREATE TABLE t_card_holder (
+  id                   BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '主键',
+  real_name            VARCHAR(128)    NOT NULL COMMENT '姓名（AES-256 加密存储）',
+  id_card_enc          VARCHAR(256)    NOT NULL COMMENT '身份证号密文（AES-256，含 IV）',
+  id_card_hash         CHAR(64)        NOT NULL COMMENT '身份证号 SHA-256 摘要，用于唯一性校验、去重与行锁',
+  id_card_head         CHAR(4)         NOT NULL COMMENT '前 4 位明文，仅用于展示「1403 ********** 1234」',
+  id_card_tail         CHAR(4)         NOT NULL COMMENT '后 4 位明文，用于展示与客服检索',
+  mobile               VARCHAR(128)    NOT NULL COMMENT '手机号（AES-256 加密存储）',
+  mobile_tail          CHAR(4)         NOT NULL COMMENT '手机号后 4 位，用于检索',
+  holder_type          TINYINT         NOT NULL DEFAULT 1 COMMENT '1 成人 2 学生 3 儿童',
+  verify_status        TINYINT         NOT NULL DEFAULT 1 COMMENT '学生证核验 0 待审 1 通过 2 驳回（非学生卡恒为 1）',
+  verify_img           VARCHAR(512)    NULL     COMMENT '学生证照片 URL（多张逗号分隔），私有桶',
+  verify_time          DATETIME        NULL     COMMENT '审核时间',
+  verify_reject_reason VARCHAR(100)    NULL     COMMENT '驳回原因',
+  auth_status          TINYINT         NOT NULL DEFAULT 1 COMMENT '个人信息授权 1 已同意 0 已撤回',
+  auth_time            DATETIME        NULL     COMMENT '单独同意《个人信息处理授权》的时间',
+  delete_status        TINYINT         NOT NULL DEFAULT 0 COMMENT '删除申请 0 正常 1 删除申请中 2 已删除',
+  openid               VARCHAR(64)     NULL     COMMENT '绑定微信 openid',
+  create_time          DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  update_time          DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_id_card_hash (id_card_hash),
+  KEY idx_mobile_tail (mobile_tail),
+  KEY idx_openid (openid)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='实名信息';</pre>
+<div class="warn"><p>t_card 刻意没有 <code>balance</code>（余额）字段。没有余额字段，就不存在「充值—消费—退款」的资金池，法律定性就是「权益凭证」而非「单用途预付卡」。</p></div>
+
+<h4>6.3.4 商户与权益</h4>
+<pre class="sql">-- 7. 商户（景区）
+CREATE TABLE t_merchant (
+  id             BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '主键',
+  merchant_name  VARCHAR(64)     NOT NULL COMMENT '商户 / 景区名称',
+  merchant_type  TINYINT         NOT NULL DEFAULT 1 COMMENT '1 景区 2 餐饮 3 住宿 4 娱乐 5 购物（本期只有 1）',
+  tier           VARCHAR(2)      NOT NULL DEFAULT 'B' COMMENT '档位 A / B / C / D',
+  region_name    VARCHAR(32)     NULL     COMMENT '区域，如 平定县 / 盂县 / 郊区',
+  address        VARCHAR(255)    NULL     COMMENT '地址',
+  lng            DECIMAL(10,6)   NULL     COMMENT '经度，导航用',
+  lat            DECIMAL(10,6)   NULL     COMMENT '纬度，导航用',
+  open_time      VARCHAR(64)     NULL     COMMENT '开放时间文案',
+  phone          VARCHAR(20)     NULL     COMMENT '景区电话',
+  cover_imgs     VARCHAR(1024)   NULL     COMMENT '图片 URL，逗号分隔',
+  intro          TEXT            NULL     COMMENT '简介',
+  sort           INT             NOT NULL DEFAULT 0 COMMENT '排序',
+  status         TINYINT         NOT NULL DEFAULT 1 COMMENT '1 启用 0 停用',
+  create_time    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  update_time    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_region (region_name, status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='商户';
+
+-- 8. 权益配置（商户 × 卡产品）
+CREATE TABLE t_benefit (
+  id                     BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '主键',
+  merchant_id            BIGINT UNSIGNED NOT NULL COMMENT '商户 id',
+  product_id             BIGINT UNSIGNED NOT NULL COMMENT '卡产品 id',
+  benefit_type           TINYINT         NOT NULL DEFAULT 1 COMMENT '1 免首道门票 2 折扣 3 免费体验',
+  discount_rate          DECIMAL(5,2)    NULL     COMMENT '折扣率（benefit_type=2 时用，如 0.80）',
+  limit_per_day          INT             NOT NULL DEFAULT 1 COMMENT '每日限次',
+  limit_per_year         INT             NOT NULL DEFAULT 0 COMMENT '年度限次，0 表示不限',
+  exclude_dates          JSON            NULL     COMMENT '不可用日期段，如 ["10-01~10-07"]',
+  settle_price           DECIMAL(10,2)   NOT NULL DEFAULT 0 COMMENT '结算单价（元 / 次），签合同时锁定；D 档填合同约定的按次金额',
+  valid_from             DATE            NULL     COMMENT '权益有效开始日',
+  valid_to               DATE            NULL     COMMENT '权益有效结束日',
+  benefit_desc           VARCHAR(255)    NULL     COMMENT '持卡人端展示的权益说明',
+  change_order_no        VARCHAR(32)     NULL     COMMENT '最近一次单价变更的单号',
+  change_effective_date  DATE            NULL     COMMENT '最近一次单价变更的生效日期',
+  status                 TINYINT         NOT NULL DEFAULT 1 COMMENT '1 启用 0 停用',
+  create_time            DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  update_time            DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_merchant_product (merchant_id, product_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='权益配置';</pre>
+
+<h4>6.3.5 核销记录与核销端账号</h4>
+<pre class="sql">-- 9. 核销记录（结算依据，永不删除）
+CREATE TABLE t_verify_record (
+  id                BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '主键',
+  card_id           BIGINT UNSIGNED NOT NULL COMMENT '卡 id',
+  card_no           VARCHAR(20)     NOT NULL COMMENT '冗余卡号，结算导出用',
+  holder_mask       VARCHAR(8)      NULL     COMMENT '核销时的脱敏姓名快照，结算导出用',
+  merchant_id       BIGINT UNSIGNED NOT NULL COMMENT '商户 id',
+  merchant_name     VARCHAR(64)     NOT NULL COMMENT '冗余商户名，避免结算时联表',
+  account_id        BIGINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '核销员账号 id；后台补录为 0',
+  verify_time       DATETIME        NOT NULL COMMENT '核销时间（补录时为实际核销时间）',
+  verify_date       DATE            NOT NULL COMMENT '核销日期；撤销后保留原值',
+  verify_type       TINYINT         NOT NULL DEFAULT 1 COMMENT '1 扫码 2 手输卡号 3 后台补录',
+  code_slice        BIGINT          NULL     COMMENT '动态码时间片，追溯用；手输为空',
+  request_id        VARCHAR(64)     NOT NULL COMMENT '幂等键（客户端 UUID；补录由后台生成）',
+  status            TINYINT         NOT NULL DEFAULT 1 COMMENT '1 有效 2 已撤销',
+  cancel_time       DATETIME        NULL     COMMENT '撤销时间',
+  cancel_reason     VARCHAR(100)    NULL     COMMENT '撤销原因（误扫 / 未入园 / 设备故障）',
+  active_date       DATE            NULL     COMMENT '唯一索引组成部分：有效记录 = verify_date，撤销后置 NULL 释放占位',
+  settle_price      DECIMAL(10,2)   NOT NULL DEFAULT 0 COMMENT '核销时的结算单价快照（取自 t_benefit.settle_price），结算按此计算',
+  cap_flag          TINYINT         NULL     COMMENT '预留：二期实时计费用，本期不写',
+  settle_exclude    TINYINT         NOT NULL DEFAULT 0 COMMENT '逐笔复核 0 计费 1 不计费',
+  exclude_reason    VARCHAR(100)    NULL     COMMENT '不计费原因',
+  exclude_time      DATETIME        NULL     COMMENT '复核时间',
+  statement_id      BIGINT UNSIGNED NULL     COMMENT '所属结算单 id',
+  settle_status     TINYINT         NOT NULL DEFAULT 0 COMMENT '0 未结算 1 已结算',
+  supplement_reason VARCHAR(100)    NULL     COMMENT '补录原因（verify_type=3 时必填）',
+  ip                VARCHAR(45)     NULL     COMMENT '核销端 IP，复核用',
+  create_time       DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_card_merchant_active (card_id, merchant_id, active_date),
+  UNIQUE KEY uk_request (request_id),
+  KEY idx_merchant_date (merchant_id, verify_date),
+  KEY idx_statement (statement_id, status, settle_exclude),
+  KEY idx_card_time (card_id, verify_time)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='核销记录';
+
+-- 10. 核销端账号（检票员 / 景区管理员，统一由运营创建）
+CREATE TABLE t_verify_account (
+  id              BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '主键',
+  account         VARCHAR(32)     NOT NULL COMMENT '登录账号，4~20 位字母数字',
+  pwd_hash        VARCHAR(128)    NOT NULL COMMENT '密码哈希（bcrypt / password_hash）',
+  real_name       VARCHAR(32)     NOT NULL COMMENT '姓名',
+  merchant_id     BIGINT UNSIGNED NOT NULL COMMENT '绑定唯一景区；服务端据此强制校验',
+  role            TINYINT         NOT NULL DEFAULT 1 COMMENT '1 检票员 2 景区管理员',
+  status          TINYINT         NOT NULL DEFAULT 1 COMMENT '1 启用 0 停用',
+  pwd_changed     TINYINT         NOT NULL DEFAULT 0 COMMENT '是否已修改初始密码；为 0 时登录后强制改密',
+  token_version   INT             NOT NULL DEFAULT 0 COMMENT '改密 / 停用 / 重置后 +1，使旧 token 失效',
+  fail_count      INT             NOT NULL DEFAULT 0 COMMENT '连续登录失败次数',
+  lock_until      DATETIME        NULL     COMMENT '锁定截止时间',
+  last_login_time DATETIME        NULL     COMMENT '最近登录时间',
+  last_login_ip   VARCHAR(45)     NULL     COMMENT '最近登录 IP',
+  create_by       BIGINT UNSIGNED NULL     COMMENT '创建人（后台账号 id）',
+  create_time     DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  update_time     DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_account (account),
+  KEY idx_merchant (merchant_id, status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='核销端账号';</pre>
+<div class="note"><p><strong>核心索引</strong>：<code>uk_card_merchant_active(card_id, merchant_id, active_date)</code>。它在数据库层面保证「同一张卡、同一个景区、同一天」只能有一条有效记录。撤销时把 <code>active_date</code> 置 NULL（MySQL 唯一索引允许多个 NULL）释放占位，<code>verify_date</code> 不动——按日统计与对账追溯不会丢失核销日期。</p></div>
+
+<h4>6.3.6 渠道单位、团购单与兑换码</h4>
+<pre class="sql">-- 11. 渠道单位（本期只有工会）
+CREATE TABLE t_channel (
+  id                 BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '主键',
+  channel_name       VARCHAR(64)     NOT NULL COMMENT '单位名称',
+  unit_type          TINYINT         NOT NULL DEFAULT 1 COMMENT '1 工会 2 企业 3 学校 4 社区',
+  contact_name       VARCHAR(32)     NULL     COMMENT '经办人姓名',
+  contact_mobile     VARCHAR(128)    NOT NULL COMMENT '经办人手机号（AES-256 加密存储）',
+  contact_mobile_tail CHAR(4)        NOT NULL COMMENT '经办人手机号后 4 位，用于检索',
+  invite_code        VARCHAR(16)     NOT NULL COMMENT '入口链接邀请码，如 YQGH001',
+  status             TINYINT         NOT NULL DEFAULT 1 COMMENT '1 启用 0 停用',
+  remark             VARCHAR(255)    NULL     COMMENT '备注',
+  create_time        DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  update_time        DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_invite_code (invite_code),
+  KEY idx_mobile_tail (contact_mobile_tail)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='渠道单位';
+
+-- 12. 团购单
+CREATE TABLE t_channel_order (
+  id                 BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '主键',
+  order_no           VARCHAR(24)     NOT NULL COMMENT '团购单号，如 GH20261126001',
+  channel_id         BIGINT UNSIGNED NOT NULL COMMENT '渠道单位 id',
+  channel_name       VARCHAR(64)     NOT NULL COMMENT '冗余单位名称',
+  product_id         BIGINT UNSIGNED NOT NULL COMMENT '卡产品 id',
+  card_qty           INT             NOT NULL COMMENT '卡量',
+  unit_price         DECIMAL(10,2)   NOT NULL COMMENT '阶梯单价',
+  total_amount       DECIMAL(12,2)   NOT NULL COMMENT '订单金额',
+  deliver_mode       TINYINT         NOT NULL DEFAULT 1 COMMENT '发放模式 1 兑换码 2 名单开卡',
+  source             TINYINT         NOT NULL DEFAULT 1 COMMENT '来源 1 工会 H5 自助下单 2 运营后台代下单',
+  status             TINYINT         NOT NULL DEFAULT 0 COMMENT '0 待提交 1 待付款 2 执行中 3 已完成 4 已取消',
+  pay_type           TINYINT         NOT NULL DEFAULT 1 COMMENT '1 对公转账',
+  pay_status         TINYINT         NOT NULL DEFAULT 0 COMMENT '付款状态 0 待付款 1 已确认',
+  pay_time           DATETIME        NULL     COMMENT '收款确认时间',
+  pay_amount         DECIMAL(12,2)   NULL     COMMENT '实收金额',
+  pay_voucher        VARCHAR(512)    NULL     COMMENT '回单 / 流水凭证 URL',
+  contract_file_url  VARCHAR(512)    NULL     COMMENT '盖章合同扫描件 URL',
+  invoice_title      VARCHAR(128)    NULL     COMMENT '发票抬头',
+  invoice_tax_no     VARCHAR(32)     NULL     COMMENT '税号',
+  invoice_type       TINYINT         NOT NULL DEFAULT 1 COMMENT '1 增值税专用发票 2 普通发票',
+  invoice_status     TINYINT         NOT NULL DEFAULT 0 COMMENT '0 未开 1 已开',
+  redeem_expire_date DATE            NULL     COMMENT '兑换码兑换截止日',
+  activated_count    INT             NOT NULL DEFAULT 0 COMMENT '已激活卡数（统计用）',
+  remark             VARCHAR(255)    NULL     COMMENT '备注（如线下合同号）',
+  create_time        DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  update_time        DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_order_no (order_no),
+  KEY idx_channel (channel_id, status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='团购单';
+
+-- 13. 兑换码
+CREATE TABLE t_redeem_code (
+  id                BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '主键',
+  code              CHAR(12)        NOT NULL COMMENT '12 位兑换码，字符集去掉 O I L 与 0 1',
+  channel_order_id  BIGINT UNSIGNED NOT NULL COMMENT '所属团购单 id',
+  product_id        BIGINT UNSIGNED NOT NULL COMMENT '可兑换的卡产品 id',
+  batch_no          VARCHAR(20)     NOT NULL COMMENT '生成批次号',
+  status            TINYINT         NOT NULL DEFAULT 0 COMMENT '0 未使用 1 已使用 2 已作废',
+  card_id           BIGINT UNSIGNED NULL     COMMENT '兑换后生成的卡 id',
+  expire_time       DATETIME        NOT NULL COMMENT '兑换截止时间',
+  used_time         DATETIME        NULL     COMMENT '兑换时间',
+  invalid_time      DATETIME        NULL     COMMENT '作废时间',
+  invalid_reason    VARCHAR(100)    NULL     COMMENT '作废原因（超兑换截止 / 领取后 90 天未实名 / 运营作废）',
+  create_time       DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_code (code),
+  KEY idx_order (channel_order_id, status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='兑换码';</pre>
+
+<h4>6.3.7 结算单与结算明细</h4>
+<pre class="sql">-- 14. 结算单（月 × 商户，一张单多个版本）
+CREATE TABLE t_settle_statement (
+  id                    BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '主键',
+  merchant_id           BIGINT UNSIGNED NOT NULL COMMENT '商户 id',
+  merchant_name         VARCHAR(64)     NOT NULL COMMENT '冗余商户名',
+  settle_month          CHAR(7)         NOT NULL COMMENT '结算月份，如 2026-11',
+  version               INT             NOT NULL DEFAULT 1 COMMENT '重出单版本号，红字冲减重出后 +1',
+  verify_count          INT             NOT NULL DEFAULT 0 COMMENT '当月有效核销次数',
+  unit_price            DECIMAL(10,2)   NOT NULL DEFAULT 0 COMMENT '出单时的合同单价快照',
+  count_amount          DECIMAL(12,2)   NOT NULL DEFAULT 0 COMMENT '按次金额 = Σ 核销记录单价快照',
+  adjust_amount         DECIMAL(12,2)   NOT NULL DEFAULT 0 COMMENT '红字冲减合计（≤ 0）',
+  cap_deduction         DECIMAL(12,2)   NOT NULL DEFAULT 0 COMMENT '封顶核减合计（≤ 0），财务确认后写入',
+  payable_amount        DECIMAL(12,2)   NOT NULL DEFAULT 0 COMMENT '应结金额 = count_amount + adjust_amount + cap_deduction',
+  status                TINYINT         NOT NULL DEFAULT 0 COMMENT '0 草稿 1 待确认 2 已确认 3 已付款 4 有异议',
+  confirm_type          TINYINT         NULL     COMMENT '确认方式 1 主动确认 2 逾期默认确认',
+  confirm_time          DATETIME        NULL     COMMENT '确认时间',
+  confirm_deadline      DATE            NOT NULL COMMENT '确认截止日：首次出单为结算月份次月 10 日；重出单为重出日 + 5 天',
+  objection_reason      VARCHAR(255)    NULL     COMMENT '最近一次异议原因',
+  objection_time        DATETIME        NULL     COMMENT '最近一次异议时间',
+  objection_record_ids  JSON            NULL     COMMENT '异议涉及的核销记录 id 数组',
+  review_rounds         INT             NOT NULL DEFAULT 0 COMMENT '复核轮次，最多 2 轮',
+  pay_time              DATETIME        NULL     COMMENT '付款时间',
+  pay_voucher           VARCHAR(512)    NULL     COMMENT '付款回单 URL',
+  remark                VARCHAR(255)    NULL     COMMENT '备注（如「转线下协商」）',
+  create_time           DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  update_time           DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_merchant_month (merchant_id, settle_month)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='结算单';
+
+-- 15. 结算明细行（只追加，不删除）
+CREATE TABLE t_settle_item (
+  id                BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '主键',
+  statement_id      BIGINT UNSIGNED NOT NULL COMMENT '所属结算单 id',
+  verify_record_id  BIGINT UNSIGNED NULL     COMMENT '对应核销记录 id；封顶核减汇总行为空',
+  item_type         TINYINT         NOT NULL DEFAULT 1 COMMENT '1 核销明细 2 红字冲减 3 封顶核减',
+  version           INT             NOT NULL DEFAULT 1 COMMENT '产生该行的结算单版本号',
+  card_id           BIGINT UNSIGNED NULL     COMMENT '卡 id',
+  card_no_tail      CHAR(4)         NULL     COMMENT '卡号后 4 位',
+  holder_mask       VARCHAR(8)      NULL     COMMENT '脱敏姓名',
+  verify_time       DATETIME        NULL     COMMENT '核销时间',
+  qty               INT             NOT NULL DEFAULT 1 COMMENT '数量',
+  unit_price        DECIMAL(10,2)   NOT NULL DEFAULT 0 COMMENT '单价',
+  amount            DECIMAL(12,2)   NOT NULL DEFAULT 0 COMMENT '金额；红字冲减与封顶核减为负数',
+  remark            VARCHAR(255)    NULL     COMMENT '原因（如「同设备短时多笔」「单卡累计超 33.30」）',
+  create_time       DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_statement (statement_id, item_type),
+  KEY idx_record (verify_record_id),
+  KEY idx_card (card_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='结算明细';</pre>
+
+<h4>6.3.8 全局参数与审计日志</h4>
+<pre class="sql">-- 16. 全局参数
+CREATE TABLE t_sys_param (
+  id            BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '主键',
+  param_key     VARCHAR(64)     NOT NULL COMMENT '参数键，如 card.cap_amount',
+  param_name    VARCHAR(64)     NOT NULL COMMENT '参数名称',
+  param_value   VARCHAR(255)    NOT NULL COMMENT '参数值（统一按字符串存储，按 value_type 解析）',
+  value_type    TINYINT         NOT NULL DEFAULT 1 COMMENT '1 数字 2 文本 3 日期 4 JSON',
+  min_value     DECIMAL(12,2)   NULL     COMMENT '取值下限（数字型）',
+  max_value     DECIMAL(12,2)   NULL     COMMENT '取值上限（数字型）',
+  description   VARCHAR(255)    NULL     COMMENT '说明',
+  update_by     BIGINT UNSIGNED NULL     COMMENT '最近修改人（后台账号 id）',
+  update_time   DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  create_time   DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_param_key (param_key)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='全局参数';
+
+-- 17. 审计日志（只追加）
+CREATE TABLE t_audit_log (
+  id            BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '主键',
+  operator_type TINYINT         NOT NULL COMMENT '1 后台用户 2 核销端账号 3 系统（定时任务）',
+  operator_id   BIGINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '操作人 id；系统为 0',
+  operator_name VARCHAR(32)     NOT NULL COMMENT '操作人姓名',
+  action        VARCHAR(32)     NOT NULL COMMENT '动作：freeze / extend / reissue / rebind / refund_accept / refund_audit / supplement / review / cap_confirm / regenerate / confirm / pay / param_change / account_* …',
+  target_type   VARCHAR(32)     NOT NULL COMMENT '对象类型：card / order / verify_record / statement / param / account …',
+  target_id     VARCHAR(64)     NOT NULL COMMENT '对象 id',
+  before_json   JSON            NULL     COMMENT '变更前（敏感字段脱敏）',
+  after_json    JSON            NULL     COMMENT '变更后（敏感字段脱敏）',
+  summary       VARCHAR(255)    NULL     COMMENT '摘要',
+  trace_id      VARCHAR(64)     NULL     COMMENT '链路追踪 id',
+  ip            VARCHAR(45)     NULL     COMMENT '操作 IP',
+  create_time   DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_time (create_time),
+  KEY idx_target (target_type, target_id),
+  KEY idx_operator (operator_id, create_time)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='审计日志';</pre>
+
+<h3>6.4 初始化数据</h3>
+<p>上线前由实施人员执行（样例数字取自原型，正式值以合同为准）。全局参数的完整清单见附录 C。</p>
+<pre class="sql">-- 卡产品（goods_id 以现有商品表实际 id 为准）
+INSERT INTO t_card_product (goods_id, product_name, valid_days, realname_limit_days, status, sort)
+VALUES (1001, '阳泉文旅权益年卡 2027', 365, 90, 1, 1);
+
+-- 价格规则
+INSERT INTO t_price_rule (product_id, channel_type, price, min_qty, max_qty, stock_limit, status) VALUES
+ (1, 2,  98.00,     1,      0,     0, 1),     -- 市民
+ (1, 1,  93.00,     1,  99999,     0, 1),     -- 工会：不足 1 万张
+ (1, 1,  88.00, 10000,      0,     0, 1),     -- 工会：1 万张及以上
+ (1, 3,  49.00,     1,      0,  3000, 1);     -- 学生（限量 3000）
+
+-- 景区与权益（结算单价为样例，以合同为准）
+INSERT INTO t_merchant (id, merchant_name, merchant_type, tier, region_name, status, sort) VALUES
+ (1, '娘子关景区', 1, 'A', '平定县', 1, 1),
+ (2, '藏山景区',   1, 'A', '盂县',   1, 2),
+ (3, '冠山景区',   1, 'B', '平定县', 1, 3),
+ (4, '固关长城',   1, 'B', '平定县', 1, 4),
+ (5, '翠枫山',     1, 'B', '郊区',   1, 5),
+ (6, '大汖温泉',   1, 'D', '盂县',   1, 6);
+
+INSERT INTO t_benefit (merchant_id, product_id, benefit_type, limit_per_day, limit_per_year, exclude_dates, settle_price, status) VALUES
+ (1, 1, 1, 1, 0, '["10-01~10-07"]', 25.00, 1),
+ (2, 1, 1, 1, 0, '["10-01~10-07"]', 25.00, 1),
+ (3, 1, 1, 1, 0, NULL,              18.00, 1),
+ (4, 1, 1, 1, 0, NULL,              18.00, 1),
+ (5, 1, 1, 1, 0, NULL,              18.00, 1),
+ (6, 1, 2, 1, 0, NULL,              30.00, 1);   -- D 档：持卡享 8 折，按合同约定金额 / 次结算</pre>
+
+<h3>6.5 必须写进开发规范的六条约定</h3>
+<ol>
+  <li><strong>所有涉及卡状态变更的操作必须走乐观锁</strong>（<code>UPDATE … WHERE id=? AND version=?</code>），包括实名、激活、冻结、延期、退款、作废、续费。</li>
+  <li><strong>核销记录、结算明细、审计日志永不物理删除</strong>，包括撤销与被判「不计费」的记录。结算对账要能追溯到每一次扫码。</li>
+  <li><strong>核销事务只写记录、加次数、抄单价</strong>，不做任何金额加减；金额只在结算出单时产生。</li>
+  <li><strong>身份证、手机号、姓名禁止明文出现在任何日志、导出文件、接口返回值中</strong>（导出需脱敏，如 3201**********1234）。</li>
+  <li><strong>结算单的封顶核减必须经财务确认</strong>后才能发给景区；未确认封顶核减的结算单不能进入「待确认」。</li>
+  <li><strong>所有对外文案以 1.5 的枚举名称与 4.5.6 的脱敏规范为准</strong>，禁止各端自行翻译状态；枚举值在代码中以常量定义，不散落魔法数字。</li>
+</ol>
+<h2>七、接口设计</h2>
+<h3>7.1 接口规范</h3>
+<table>
+  <tr><th style="width:14%">项目</th><th>约定</th></tr>
+  <tr><td>风格</td><td>RESTful，路径 <code>/api/v1/{模块}/{动作}</code></td></tr>
+  <tr><td>鉴权</td><td>用户端：<code>Authorization: Bearer {token}</code>（微信登录换取）；核销端、工会端、后台：JWT。核销端 JWT 的 claims 含 <code>accountId</code>、<code>merchantId</code>、<code>role</code>、<code>tokenVersion</code>；工会端含 <code>channelId</code>。服务端一律以 claims 为准，不信任前端传参</td></tr>
+  <tr><td>返回结构</td><td><code>{"code":0,"msg":"ok","data":{...},"traceId":"..."}</code>，code=0 为成功；非 0 时 msg 为可直接展示给用户的文案</td></tr>
+  <tr><td>分页</td><td>请求：<code>pageNo</code>（默认 1）、<code>pageSize</code>（默认 20，最大 100）；响应：<code>{"list":[...],"total":n,"pageNo":1,"pageSize":20}</code></td></tr>
+  <tr><td>排序与时间</td><td>列表默认按创建时间倒序，可用 <code>sort=field:asc|desc</code>；时间入参出参统一 <code>YYYY-MM-DD HH:mm:ss</code>（Asia/Shanghai），日期 <code>YYYY-MM-DD</code></td></tr>
+  <tr><td>金额与枚举</td><td>金额用字符串两位小数；枚举值与 1.5 一致，接口同时返回 <code>status</code>（数值）与 <code>statusName</code>（文案）</td></tr>
+  <tr><td>幂等</td><td>写接口（核销、开卡、兑换、退款、补录）必须带 <code>requestId</code>（UUID）；重复请求返回首次结果</td></tr>
+  <tr><td>版本</td><td>URL 带 v1，破坏性变更升 v2，不做同版本兼容</td></tr>
+  <tr><td>限流</td><td>动态码接口 60 次 / 分钟 / 用户；核销接口 120 次 / 分钟 / 账号；短信验证码 1 次 / 分钟 / 手机号、10 次 / 天</td></tr>
+  <tr><td>超时</td><td>前端 8 秒超时，重试 1 次（仅限幂等接口）；核销端请求超时 3 秒即提示登记</td></tr>
+  <tr><td>文件</td><td>上传统一走 <code>POST /upload</code>，先取 URL 再随业务接口提交；导出接口返回 xlsx 文件流，文件名含导出时间，内容带「内部」水印</td></tr>
+  <tr><td>脱敏</td><td>接口返回的姓名、身份证、手机号一律按 4.5.6 脱敏；后台需要完整信息时走单独接口并写审计（本期不提供）</td></tr>
+</table>
+<p>权限缩写：<strong>U</strong> 持卡人、<strong>T</strong> 检票员、<strong>M</strong> 景区管理员、<strong>G</strong> 工会经办人、<strong>O</strong> 运营专员、<strong>F</strong> 财务、<strong>S</strong> 超级管理员。「必填」未标注的参数均为可选。</p>
+
+<h3>7.2 接口清单与字段（100 个，未标注的均为 P0）</h3>
+<h4>7.2.1 用户端小程序（22 个）</h4>
+<table class="api">
+  <tr><th class="c" style="width:4%">#</th><th style="width:22%">接口</th><th class="c" style="width:5%">权限</th><th style="width:34%">请求参数</th><th>返回 data 与错误码</th></tr>
+  <tr><td class="c">1</td><td class="m">POST /auth/login</td><td class="c">—</td><td>code:string 必填（微信登录凭证）</td><td>token、expiresIn；2001</td></tr>
+  <tr><td class="c">2</td><td class="m">GET /products</td><td class="c">—</td><td>—</td><td>list[{id、productName、benefitDesc、validDays、prices[{channelType、price、note、soldOut}]}]</td></tr>
+  <tr><td class="c">3</td><td class="m">GET /products/{id}</td><td class="c">—</td><td>—</td><td>产品字段 + prices[] + merchants[{id、name、tier、regionName、benefitDesc}] + usageRules + refundRuleText；1001</td></tr>
+  <tr><td class="c">4</td><td class="m">POST /orders</td><td class="c">U</td><td>productId:int 必填；priceRuleId:int 必填；qty:int 必填（1~2）；invoiceType、invoiceTitle、invoiceTaxNo；<strong>noRefundConfirmed:boolean 必填 = true</strong>；requestId 必填</td><td>orderNo、payAmount；1001、4001（一证超限预检）、5002（库存不足）</td></tr>
+  <tr><td class="c">5</td><td class="m">POST /orders/{no}/pay</td><td class="c">U</td><td>—</td><td>微信支付参数（timeStamp、nonceStr、package、signType、paySign）；5001（已支付）、5003（支付失败）</td></tr>
+  <tr><td class="c">6</td><td class="m">GET /orders</td><td class="c">U</td><td>status（all / pending_realname / pending / refunded）；pageNo、pageSize</td><td>list[{orderNo、createTime、productName、qty、payAmount、cardStatus、statusName、actions[{key、label}]、deadline}]、total</td></tr>
+  <tr><td class="c">7</td><td class="m">GET /orders/{no}</td><td class="c">U</td><td>—</td><td>订单 + cards[{cardId、cardNo、status、expireDate}] + refund{type、status、amount、reason、finishTime} + invoice；2002（非本人订单）</td></tr>
+  <tr><td class="c">8</td><td class="m">POST /orders/{no}/refund-apply</td><td class="c">U</td><td>reason:string 必填（5~200 字）；requestId 必填</td><td>refundStatus=1（已转客服受理）；5004（该订单不支持退款）、5005（退款处理中）</td></tr>
+  <tr><td class="c">9</td><td class="m">POST /orders/{no}/diff-pay</td><td class="c">U</td><td>requestId 必填（针对学生证审核不通过的原订单）</td><td>新订单 orderNo、payAmount=49.00；1001（订单状态不支持补差价）</td></tr>
+  <tr><td class="c">10</td><td class="m">POST /cards/{id}/realname</td><td class="c">U</td><td>realName:string 必填；idCardNo:string 必填；mobile:string 必填；smsCode（未用微信手机号组件时必填）；<strong>authAgreed:boolean 必填 = true</strong>；agreementAgreed:boolean 必填 = true；requestId 必填</td><td>status、startDate、expireDate、needStudentVerify；4001（一证超限）、4002（格式错误）、3013 / 3012（卡已失效）</td></tr>
+  <tr><td class="c">11</td><td class="m">POST /cards/{id}/student-verify</td><td class="c">U</td><td>imageUrls:string[] 必填（1~2 个）</td><td>verifyStatus=0、cardStatus=5；1001（非学生卡或状态不符）</td></tr>
+  <tr><td class="c">12</td><td class="m">GET /cards</td><td class="c">U</td><td>—</td><td>list[{cardId、cardNo、productName、status、statusName、holderMask、startDate、expireDate、verifyCount}]</td></tr>
+  <tr><td class="c">13</td><td class="m">GET /cards/{id}</td><td class="c">U</td><td>—</td><td>卡详情：status、expireDate、verifyCount、benefits[{merchantName、limitPerDay、limitPerYear、usedThisYear}]、canRenew、needRealname、realnameDeadline；2002</td></tr>
+  <tr><td class="c">14</td><td class="m">GET /cards/{id}/code</td><td class="c">U</td><td>—</td><td>cardNo、dynamicCode、expireAt（unix 秒）、holderMask、cardNoTail、expireDate；3004 / 3011 / 3003 / 3002 / 3013 / 3012 / 3014</td></tr>
+  <tr><td class="c">15</td><td class="m">GET /cards/{id}/records</td><td class="c">U</td><td>pageNo、pageSize</td><td>list[{merchantName、verifyTime、verifyType、status}]、total、summary{totalCount、merchantCount、remainThisYear}</td></tr>
+  <tr><td class="c">16</td><td class="m">POST /cards/{id}/renew</td><td class="c">U</td><td>requestId 必填</td><td>orderNo、payAmount、previewExpireDate；1001（该卡不可续费）</td></tr>
+  <tr><td class="c">17</td><td class="m">GET /merchants</td><td class="c">—</td><td>keyword、region、top（首页取前 N 家）</td><td>list[{id、name、tier、regionName、benefitType、benefitDesc}] + regions[{name、count}]</td></tr>
+  <tr><td class="c">18</td><td class="m">GET /merchants/{id}</td><td class="c">—</td><td>—</td><td>商户字段 + benefit{benefitType、limitPerDay、limitPerYear、excludeDates、benefitDesc} + openTime、address、phone、lng、lat；1001（已停用）</td></tr>
+  <tr><td class="c">19</td><td class="m">POST /redeem</td><td class="c">U</td><td>code:string 必填（12 位）；requestId 必填</td><td>card{cardId、cardNo、status=0、expireDate、realnameDeadline}；6001、6002、6003、6004</td></tr>
+  <tr><td class="c">20</td><td class="m">GET /holder/privacy</td><td class="c">U</td><td>—</td><td>realNameMask、idCardMask、mobileMask、authStatus、authTime、deleteStatus、agreementTime</td></tr>
+  <tr><td class="c">21</td><td class="m">POST /holder/privacy/revoke</td><td class="c">U</td><td>requestId 必填</td><td>authStatus=0；名下卡暂停核销</td></tr>
+  <tr><td class="c">22</td><td class="m">POST /holder/privacy/delete-apply</td><td class="c">U</td><td>smsCode:string 必填；requestId 必填</td><td>deleteStatus=1；2003（验证码错误）</td></tr>
+</table>
+
+<h4>7.2.2 景区核销 H5（14 个）</h4>
+<table class="api">
+  <tr><th class="c" style="width:4%">#</th><th style="width:22%">接口</th><th class="c" style="width:5%">权限</th><th style="width:34%">请求参数</th><th>返回 data 与错误码</th></tr>
+  <tr><td class="c">23</td><td class="m">POST /verify/login</td><td class="c">—</td><td>account:string 必填；password:string 必填</td><td>token、expiresIn、merchantId、merchantName、role、realName、mustChangePwd；2005（账号或密码错误 / 已锁定）、2002（已停用）</td></tr>
+  <tr><td class="c">24</td><td class="m">POST /verify/password</td><td class="c">T/M</td><td>newPassword:string 必填（8~20 位含字母数字）</td><td>ok；旧 token 失效，需重新登录；1001（规则不满足或与初始密码相同）</td></tr>
+  <tr><td class="c">25</td><td class="m">GET /verify/card</td><td class="c">T/M</td><td>query：cardNo 必填；dynamicCode 必填</td><td>holderMask、cardNoTail、status、expireDate、benefit{text、limitPerDay}、verifiedToday、lastVerifyTime、remainThisYear；3001 / 3005 / 3006 / 3003 / 3002 / 3004 / 3011 / 3012 / 3013 / 3014 / 3009</td></tr>
+  <tr><td class="c">26</td><td class="m">GET /verify/card/by-no</td><td class="c">T/M</td><td>query：cardNo 必填（12 位）</td><td>同 #25（不含动态码校验）；3001 及状态类错误码</td></tr>
+  <tr><td class="c">27</td><td class="m">POST /verify</td><td class="c">T/M</td><td>cardNo 必填；dynamicCode（verifyType=1 时必填）；<strong>requestId 必填</strong>；verifyType:int 必填（1 扫码 2 手输）</td><td>recordId、holderMask、cardNoTail、merchantName、verifyTime、verifyCount；3005~3014、2002、2004。<strong>不返回任何金额</strong></td></tr>
+  <tr><td class="c">28</td><td class="m">POST /verify/{id}/cancel</td><td class="c">T/M</td><td>reason:string 必填（误扫 / 未入园 / 设备故障）；remark；requestId 必填</td><td>ok；1001（超过 10 分钟或非本人记录）</td></tr>
+  <tr><td class="c">29</td><td class="m">GET /verify/records</td><td class="c">T/M</td><td>query：date（默认今天）；all=true（景区管理员看本景区全部）</td><td>list[{recordId、verifyTime、holderMask、cardNoTail、verifyType、status、canCancel、operatorName}]</td></tr>
+  <tr><td class="c">30</td><td class="m">GET /verify/stats</td><td class="c">T/M</td><td>—</td><td>todayCount、todayCancelled、monthCount</td></tr>
+  <tr><td class="c">31</td><td class="m">GET /settle/statements</td><td class="c">M</td><td>—</td><td>list[{id、settleMonth、verifyCount、payableAmount、status、statusName、confirmDeadline}]；2002（检票员无权限）</td></tr>
+  <tr><td class="c">32</td><td class="m">GET /settle/statements/{id}</td><td class="c">M</td><td>—</td><td>结算单全部字段 + cancelledCount（已撤销笔数）；2002（非本景区）</td></tr>
+  <tr><td class="c">33</td><td class="m">GET /settle/statements/{id}/items</td><td class="c">M</td><td>pageNo、pageSize；itemType</td><td>list[{itemType、verifyTime、cardNoTail、holderMask、operatorName、amount、remark}]、total</td></tr>
+  <tr><td class="c">34</td><td class="m">GET /settle/statements/{id}/export</td><td class="c">M</td><td>—</td><td>xlsx 文件流（列见附录 D.5）；2002</td></tr>
+  <tr><td class="c">35</td><td class="m">POST /settle/statements/{id}/confirm</td><td class="c">M</td><td>requestId 必填</td><td>status=2（已确认）；7001（已过确认截止日或已确认）、7002（状态不允许）</td></tr>
+  <tr><td class="c">36</td><td class="m">POST /settle/statements/{id}/objection</td><td class="c">M</td><td>recordIds:int[] 必填（至少 1 条）；reason:string 必填（5~200 字）；requestId 必填</td><td>status=4（有异议）；7001、7002</td></tr>
+</table>
+
+<h4>7.2.3 工会团购 H5（13 个）</h4>
+<table class="api">
+  <tr><th class="c" style="width:4%">#</th><th style="width:22%">接口</th><th class="c" style="width:5%">权限</th><th style="width:34%">请求参数</th><th>返回 data 与错误码</th></tr>
+  <tr><td class="c">37</td><td class="m">POST /channel/sms</td><td class="c">—</td><td>mobile:string 必填；inviteCode:string 必填</td><td>ok、resendAfter（秒）；1001（手机号未建档 / 邀请码无效 / 发送过于频繁）</td></tr>
+  <tr><td class="c">38</td><td class="m">POST /channel/login</td><td class="c">—</td><td>mobile、smsCode、inviteCode 均必填</td><td>token、expiresIn、channelName、contactName；2003（验证码错误或过期）、1001（未建档）</td></tr>
+  <tr><td class="c">39</td><td class="m">GET /channel/orders</td><td class="c">G</td><td>pageNo、pageSize</td><td>单位信息 + list[{id、orderNo、createTime、cardQty、unitPrice、totalAmount、status、statusName、deliverMode、actions[]}]、total</td></tr>
+  <tr><td class="c">40</td><td class="m">GET /channel/orders/{id}</td><td class="c">G</td><td>—</td><td>团购单全部字段 + 收款账户（户名 / 开户行 / 账号）+ contract、invoice 状态；2002（非本单位）</td></tr>
+  <tr><td class="c">41</td><td class="m">POST /channel/orders</td><td class="c">G</td><td>cardQty:int 必填（1~200000）；deliverMode:int 必填（1 兑换码 2 名单开卡）；requestId 必填</td><td>id、orderNo、unitPrice、totalAmount、status=0（待提交）；1001（卡量不合法）</td></tr>
+  <tr><td class="c">42</td><td class="m">POST /channel/orders/{id}/submit</td><td class="c">G</td><td>requestId 必填</td><td>status=1（待付款）；1001（未上传合同 / 已提交）</td></tr>
+  <tr><td class="c">43</td><td class="m">POST /channel/orders/{id}/contract</td><td class="c">G</td><td>fileUrl:string 必填（先经 #98 上传）</td><td>contractFileUrl；1001（付款确认后不可替换）</td></tr>
+  <tr><td class="c">44</td><td class="m">POST /channel/orders/{id}/invoice</td><td class="c">G</td><td>invoiceTitle、invoiceTaxNo 必填；invoiceType 必填（1 专票 2 普票）</td><td>ok；1001（税号格式错误）</td></tr>
+  <tr><td class="c">45</td><td class="m">GET /channel/orders/{id}/progress</td><td class="c">G</td><td>—</td><td>cardQty、activatedCount、unactivatedCount、verifyCount、activationRate、redeemExpireDate、codesSummary{unused、used、invalid}</td></tr>
+  <tr><td class="c">46</td><td class="m">POST /channel/import</td><td class="c">G</td><td>multipart：file（xlsx，≤ 5MB，≤ 5,000 行）；orderId 必填</td><td>total、success、failed、errors[{row、reason、value（脱敏）}]、errorFileUrl；1001（未付款确认 / 文件格式不符）</td></tr>
+  <tr><td class="c">47</td><td class="m">GET /channel/orders/{id}/codes</td><td class="c">G</td><td>status（0 / 1 / 2）、keyword（掩码）、pageNo、pageSize</td><td>list[{codeMask、status、statusName、usedDate、invalidReason}]、total</td></tr>
+  <tr><td class="c">48</td><td class="m">GET /channel/orders/{id}/codes/export</td><td class="c">G</td><td>—</td><td>xlsx 文件流（列见附录 D.3）；记导出日志；1001（未付款确认）</td></tr>
+  <tr><td class="c">49</td><td class="m">GET /channel/orders/{id}/statement/export</td><td class="c">G</td><td>—</td><td>xlsx 文件流（列见附录 D.4），带「内部」水印</td></tr>
+</table>
+
+<h4>7.2.4 运营管理后台（48 个）</h4>
+<table class="api">
+  <tr><th class="c" style="width:4%">#</th><th style="width:24%">接口</th><th class="c" style="width:5%">权限</th><th style="width:33%">请求参数</th><th>返回 data 与错误码</th></tr>
+  <tr><td class="c">50</td><td class="m">GET /admin/dashboard</td><td class="c">O/F/S</td><td>month（默认当月）</td><td>kpi{soldCards、verifyRate、monthVerify、pendingStatements}、channelProgress[]、todos[]、merchantRank[]</td></tr>
+  <tr><td class="c">51</td><td class="m">GET /admin/products</td><td class="c">O/S</td><td>pageNo、pageSize；status</td><td>list[产品字段]、total</td></tr>
+  <tr><td class="c">52</td><td class="m">POST /admin/products</td><td class="c">O/S</td><td>productName 必填；validDays、realnameLimitDays（默认 365 / 90）；benefitDesc、usageRules、refundRuleText、sort</td><td>id、goodsId（同时创建现有商品）；1001</td></tr>
+  <tr><td class="c">53</td><td class="m">PUT /admin/products/{id}</td><td class="c">O/S</td><td>同 #52 + status（上下架）</td><td>ok；写审计</td></tr>
+  <tr><td class="c">54</td><td class="m">GET /admin/price-rules</td><td class="c">O/S</td><td>productId</td><td>list[{id、productId、channelType、price、minQty、maxQty、stockLimit、soldCount、status}]</td></tr>
+  <tr><td class="c">55</td><td class="m">POST /admin/price-rules</td><td class="c">O/S</td><td>id（有则编辑）；productId、channelType、price、minQty、maxQty、stockLimit、startTime、endTime、status；<strong>修改学生卡限量须带 superPassword</strong></td><td>ok；2002（非超管修改限量 / 二次确认失败）、1001（阶梯区间重叠）</td></tr>
+  <tr><td class="c">56</td><td class="m">GET /admin/orders</td><td class="c">O/F/S</td><td>orderNo、mobileTail、channelType、cardStatus、payType、startTime、endTime、pageNo、pageSize</td><td>list[订单 + 卡业务状态]、total</td></tr>
+  <tr><td class="c">57</td><td class="m">GET /admin/orders/{no}</td><td class="c">O/F/S</td><td>—</td><td>订单 + 扩展 + cards[]（卡号掩码）+ refund + invoice + 操作日志</td></tr>
+  <tr><td class="c">58</td><td class="m">POST /admin/orders/{no}/offline-pay</td><td class="c">O/S</td><td>payTime、payAmount 必填；voucherUrl；remark</td><td>ok；写审计；1001（订单不支持）</td></tr>
+  <tr><td class="c">59</td><td class="m">POST /admin/orders/{no}/manual-open</td><td class="c">O/S</td><td>—</td><td>cardsCreated（本次实际开卡数，重复调用返回 0）；幂等</td></tr>
+  <tr><td class="c">60</td><td class="m">GET /admin/refunds</td><td class="c">O/F/S</td><td>refundStatus、pageNo、pageSize</td><td>list[{id、orderNo、holderMask、refundType、refundStatus、refundAmount、applyTime、reason}]、total</td></tr>
+  <tr><td class="c">61</td><td class="m">POST /admin/refunds/{id}/accept</td><td class="c">O/S</td><td>remark（受理意见，必填）</td><td>refundStatus=2（待财务审核）；7002（状态不允许）；写审计</td></tr>
+  <tr><td class="c">62</td><td class="m">POST /admin/refunds/{id}/approve</td><td class="c">F/S</td><td>—（金额取 refundAmount）</td><td>发起微信退款；成功 refundStatus=4，失败保持 3 并告警；5003、7002</td></tr>
+  <tr><td class="c">63</td><td class="m">POST /admin/refunds/{id}/reject</td><td class="c">O/F/S</td><td>reason:string 必填</td><td>refundStatus=5；通知用户；写审计</td></tr>
+  <tr><td class="c">64</td><td class="m">GET /admin/cards</td><td class="c">O/S</td><td>cardNo、mobileTail、idCardTail、channelType、status、startDateFrom、startDateTo、pageNo、pageSize</td><td>list[{cardId、cardNoTail、channelType、holderMask、status、startDate、expireDate、verifyCount}]、kpi{}、total</td></tr>
+  <tr><td class="c">65</td><td class="m">POST /admin/cards/{id}/action</td><td class="c">O/S</td><td>action 必填（freeze / unfreeze / extend / reissue / rebind）；days（延期必填 1~365）；reason 必填；newHolder{realName、idCardNo、mobile}（换绑必填）；version 必填（乐观锁）</td><td>ok、newStatus；4001（换绑超限）、1001（状态不允许 / 版本冲突）</td></tr>
+  <tr><td class="c">66</td><td class="m">GET /admin/holders/verify</td><td class="c">O/S</td><td>verifyStatus（默认 0 待审）、pageNo、pageSize</td><td>list[{holderId、holderMask、idCardTail、holderType、verifyImgUrl（签名链接）、verifyTime、cardId}]、total；查看图片写审计</td></tr>
+  <tr><td class="c">67</td><td class="m">POST /admin/holders/verify/batch</td><td class="c">O/S</td><td>holderIds:int[] 必填；action 必填（pass / reject）；reason（驳回必填）</td><td>success、failed[]；写审计；触发 5.4.3 后续</td></tr>
+  <tr><td class="c">68</td><td class="m">GET /admin/merchants</td><td class="c">O/S</td><td>pageNo、pageSize；status</td><td>list[商户字段]、total</td></tr>
+  <tr><td class="c">69</td><td class="m">POST /admin/merchants</td><td class="c">O/S</td><td>merchantName 必填；tier、regionName、address、lng、lat、openTime、phone、coverImgs、intro、sort、status</td><td>id；1001（名称重复）</td></tr>
+  <tr><td class="c">70</td><td class="m">PUT /admin/merchants/{id}</td><td class="c">O/S</td><td>同 #69</td><td>ok；写审计</td></tr>
+  <tr><td class="c">71</td><td class="m">GET /admin/benefits</td><td class="c">O/S</td><td>merchantId、productId</td><td>list[{id、merchantId、merchantName、productId、benefitType、discountRate、limitPerDay、limitPerYear、excludeDates、settlePrice、validFrom、validTo、benefitDesc、status、changeOrderNo、changeEffectiveDate}]</td></tr>
+  <tr><td class="c">72</td><td class="m">POST /admin/benefits</td><td class="c">O/S</td><td>id（有则编辑）；merchantId、productId、benefitType、discountRate、limitPerDay、limitPerYear、excludeDates、settlePrice、validFrom、validTo、benefitDesc、status；<strong>修改 settlePrice 须带 changeOrderNo 与 changeEffectiveDate</strong></td><td>ok；1001（商户 × 产品重复 / 改单价缺变更单号）；写审计</td></tr>
+  <tr><td class="c">73</td><td class="m">GET /admin/verify-accounts</td><td class="c">O/S</td><td>merchantId、role、status、pageNo、pageSize</td><td>list[{id、account、realName、merchantId、merchantName、role、status、pwdChanged、lastLoginTime}]、total</td></tr>
+  <tr><td class="c">74</td><td class="m">POST /admin/verify-accounts</td><td class="c">O/S</td><td>account 必填（4~20 位字母数字）；realName 必填；merchantId 必填；role 必填（1 / 2）</td><td>id、initialPassword（仅此一次返回）；1001（账号重复）</td></tr>
+  <tr><td class="c">75</td><td class="m">POST /admin/verify-accounts/{id}/action</td><td class="c">O/S</td><td>action 必填（reset_pwd / enable / disable）</td><td>initialPassword（reset_pwd 时）；停用即时生效（tokenVersion+1）；写审计</td></tr>
+  <tr><td class="c">76</td><td class="m">GET /admin/verify-records</td><td class="c">O/F/S</td><td>merchantId、cardNoTail、verifyType、status、settleExclude、accountId、startTime、endTime、pageNo、pageSize</td><td>list[{recordId、verifyTime、cardNoTail、holderMask、merchantName、verifyType、settlePrice、settleExclude、status、operatorName、statementId}]、total</td></tr>
+  <tr><td class="c">77</td><td class="m">POST /admin/verify-records/{id}/review</td><td class="c">O/S</td><td>settleExclude:int 必填（1 不计费 / 0 恢复计费）；reason（settleExclude=1 时必填）；statementId（关联结算单）</td><td>ok；写审计；1001（记录未结算但状态不符）</td></tr>
+  <tr><td class="c">78</td><td class="m">POST /admin/verify-records/supplement</td><td class="c">O/S</td><td>cardNo 必填；merchantId 必填；verifyTime 必填（不晚于昨天、不早于 30 天前）；reason 必填；requestId 必填</td><td>recordId、settleMonth（归属月份）；错误码同 #27；写审计</td></tr>
+  <tr><td class="c">79</td><td class="m">GET /admin/settle/preview</td><td class="c">O/F/S</td><td>month（如 2026-11）</td><td>statements[{merchantId、merchantName、verifyCount、unitPrice、countAmount、adjustAmount、capDeduction、payableAmount、status}]、capList[{cardId、cardNoTail、holderMask、totalCount、totalAmount、overCap、suggestDeduction、byMerchant[{merchantName、amount}]}]、capTotal</td></tr>
+  <tr><td class="c">80</td><td class="m">POST /admin/settle/generate</td><td class="c">O/F/S</td><td>month 必填；requestId 必填</td><td>generated（新生成结算单数）；已存在的月份不重复生成</td></tr>
+  <tr><td class="c">81</td><td class="m">POST /admin/settle/statements/{id}/cap</td><td class="c">F/S</td><td>capDeduction:decimal 必填（≤ 0）；adjustments[{cardId、amount、reason}]（对建议额的调整，可空）；requestId 必填</td><td>status=1（待确认），通知景区；7002（非草稿状态）、7003（核减金额无效）；写审计</td></tr>
+  <tr><td class="c">82</td><td class="m">POST /admin/settle/statements/{id}/regenerate</td><td class="c">O/S</td><td>requestId 必填</td><td>version+1、status=1（待确认）、confirmDeadline；7002（非「有异议」状态）；写审计</td></tr>
+  <tr><td class="c">83</td><td class="m">POST /admin/settle/statements/{id}/pay</td><td class="c">F/S</td><td>payTime 必填；voucherUrl</td><td>status=3（已付款）；核销记录 settle_status=1；7002</td></tr>
+  <tr><td class="c">84</td><td class="m">GET /admin/settle/statements/{id}/export</td><td class="c">O/F/S</td><td>—</td><td>xlsx 文件流（含明细与核减行）；2002</td></tr>
+  <tr><td class="c">85</td><td class="m">GET /admin/channels</td><td class="c">O/S</td><td>pageNo、pageSize；status</td><td>list[{id、channelName、unitType、contactName、contactMobileMask、inviteCode、entryUrl、status、orderCount}]、total</td></tr>
+  <tr><td class="c">86</td><td class="m">POST /admin/channels</td><td class="c">O/S</td><td>channelName、contactName、contactMobile 必填；unitType（默认 1 工会）；remark</td><td>id、inviteCode、entryUrl；1001（手机号已建档）</td></tr>
+  <tr><td class="c">87</td><td class="m">PUT /admin/channels/{id}</td><td class="c">O/S</td><td>同 #86 + status</td><td>ok；写审计</td></tr>
+  <tr><td class="c">88</td><td class="m">POST /admin/channel-orders</td><td class="c">O/S</td><td>channelId、productId、cardQty、deliverMode 必填；contractFileUrl；remark；requestId 必填</td><td>orderNo、unitPrice、totalAmount、status=1（待付款）；1001</td></tr>
+  <tr><td class="c">89</td><td class="m">POST /admin/channel-orders/{id}/pay-confirm</td><td class="c">O/S</td><td>payTime、payAmount 必填；voucherUrl</td><td>status=2（执行中）；写审计</td></tr>
+  <tr><td class="c">90</td><td class="m">POST /admin/channel-orders/{id}/codes</td><td class="c">O/S</td><td>qty（默认 = 卡量 − 已生成）；redeemExpireDate（默认次年 3-31）；requestId 必填</td><td>generated、batchNo；1001（未付款确认 / 超出卡量）</td></tr>
+  <tr><td class="c">91</td><td class="m">GET /admin/channel-orders/{id}/codes</td><td class="c">O/S</td><td>status、keyword、pageNo、pageSize</td><td>list[{id、codeMask、status、cardId、usedTime、invalidReason}]、total</td></tr>
+  <tr><td class="c">92</td><td class="m">POST /admin/channel-orders/{id}/import</td><td class="c">O/S</td><td>同 #46</td><td>同 #46（后台代操作）</td></tr>
+  <tr><td class="c">93</td><td class="m">GET /admin/params</td><td class="c">O/F/S</td><td>—</td><td>list[{paramKey、paramName、paramValue、valueType、minValue、maxValue、description、updateByName、updateTime}]</td></tr>
+  <tr><td class="c">94</td><td class="m">POST /admin/params/{key}</td><td class="c">S</td><td>value 必填；superPassword 必填</td><td>ok；2002（非超管或二次确认失败）、1001（超出取值范围）；写审计</td></tr>
+  <tr><td class="c">95</td><td class="m">GET /admin/audit-logs</td><td class="c">O/F/S</td><td>startTime、endTime、operatorId、action、targetType、targetId、pageNo、pageSize</td><td>list[{id、operatorName、action、targetType、targetId、summary、ip、createTime}]、total；详情含 before / after JSON（脱敏）</td></tr>
+  <tr><td class="c">96</td><td class="m">GET /admin/users</td><td class="c">S</td><td>pageNo、pageSize</td><td>list[{id、name、account、roleCode、status、lastLoginTime}]、total</td></tr>
+  <tr><td class="c">97</td><td class="m">POST /admin/users</td><td class="c">S</td><td>id（有则编辑）；name、account、roleCode、status 必填</td><td>ok；1001（账号重复）；写审计</td></tr>
+</table>
+
+<h4>7.2.5 公共（3 个）</h4>
+<table class="api">
+  <tr><th class="c" style="width:4%">#</th><th style="width:24%">接口</th><th class="c" style="width:5%">权限</th><th style="width:33%">请求参数</th><th>返回 data 与错误码</th></tr>
+  <tr><td class="c">98</td><td class="m">POST /upload</td><td class="c">登录态</td><td>multipart：file；bizType 必填（student_verify / contract / voucher / merchant）</td><td>url、expiresIn（签名链接有效期）；1001（格式 / 大小不符）</td></tr>
+  <tr><td class="c">99</td><td class="m">POST /pay/notify</td><td class="c">微信服务器</td><td>微信支付回调报文（复用现有）</td><td>现有处理 + 发布 order.paid 事件；必须先返回成功再异步处理，或保证处理失败不影响返回</td></tr>
+  <tr><td class="c">100</td><td class="m">GET /health</td><td class="c">—</td><td>—</td><td>status、db（连接状态）、time</td></tr>
+</table>
+
+<h3>7.3 关键接口示例</h3>
+<h4>7.3.1 提交核销 <code>POST /api/v1/verify</code></h4>
+<pre>Request:
+{
+  "cardNo": "YQ2600001234",
+  "dynamicCode": "K7M2-9XQA-3BFD",     // 手输时为 null
+  "requestId": "a1b2c3d4-...",          // 客户端 UUID，幂等键
+  "verifyType": 1                        // 1 扫码 2 手输
+}
+
+Response（成功）:
+{ "code": 0, "data": {
+    "recordId": 88123, "holderName": "张*", "cardNoTail": "1234",
+    "merchantName": "娘子关景区", "verifyTime": "2026-11-26 09:12:33",
+    "verifyCount": 3 } }                 // 该卡累计核销次数；不返回任何金额
+
+Response（今日已核销）:
+{ "code": 3007, "msg": "今日已在本景区核销过（09:12）", "data": null }</pre>
+<p>幂等处理：服务端先查 <code>request_id</code> 是否已存在，存在则直接返回上次结果。写入时捕获唯一索引冲突返回 3007。<strong>事务内只做两件事：插入核销记录（含单价快照）、<code>t_card.verify_count+1</code>。</strong></p>
+
+<h4>7.3.2 手输查卡 <code>GET /api/v1/verify/card/by-no?cardNo=YQ2600001234</code></h4>
+<pre>{ "code": 0, "data": {
+    "holderName": "张*", "cardNoTail": "1234", "status": 1, "statusName": "有效",
+    "expireDate": "2027-11-09", "benefit": "免首道门票 · 每日 1 次",
+    "verifiedToday": false, "lastVerifyTime": null, "remainThisYear": null } }   // null 表示本年不限次</pre>
+
+<h4>7.3.3 获取动态码 <code>GET /api/v1/cards/{id}/code</code></h4>
+<pre>{ "code": 0, "data": {
+    "cardNo": "YQ2600001234",
+    "dynamicCode": "K7M2-9XQA-3BFD",
+    "expireAt": 1794531230,            // 该码失效的 unix 时间戳
+    "holderName": "张*",              // 脱敏姓名，供核销员目视核对
+    "cardNoTail": "1234", "expireDate": "2027-11-09", "status": 1 } }</pre>
+
+<h4>7.3.4 结算预览 <code>GET /api/v1/admin/settle/preview?month=2026-11</code></h4>
+<pre>{ "code": 0, "data": {
+    "statements": [
+      { "merchantId": 1, "merchantName": "娘子关景区", "verifyCount": 812, "unitPrice": "25.00",
+        "countAmount": "20300.00", "adjustAmount": "0.00", "capDeduction": "-3860.00",
+        "payableAmount": "16440.00", "status": 0 } ],
+    "capList": [                              // 超封顶清单
+      { "cardId": 501, "cardNoTail": "1234", "holderMask": "张*", "totalCount": 3, "totalAmount": "75.00",
+        "overCap": "41.70",            // 累计金额 − 33.30
+        "suggestDeduction": "41.70",   // 按时间顺序累计，落在 33.30 之后的金额
+        "byMerchant": [ { "merchantName": "娘子关景区", "amount": "25.00" },
+                        { "merchantName": "藏山景区",   "amount": "16.70" } ] } ],
+    "capTotal": "5940.00" } }</pre>
+
+<h4>7.3.5 提异议 <code>POST /api/v1/settle/statements/{id}/objection</code></h4>
+<pre>{ "recordIds": [88201, 88207], "reason": "11-25 下午两笔系统显示核销，现场无对应游客", "requestId": "…" }
+→ 结算单 status=4（有异议），记录异议原因与记录 ID，写审计日志，通知运营复核</pre>
+
+<h4>7.3.6 申请退款 <code>POST /api/v1/orders/{no}/refund-apply</code></h4>
+<pre>{ "reason": "重复支付", "requestId": "…" }
+→ 不直接退款：t_order_ext.refund_type=4、refund_status=1（客服受理中）
+→ 订阅消息通知用户「已受理」，客服在后台 B3 处理</pre>
+
+<h4>7.3.7 我的订单 <code>GET /api/v1/orders</code>（单条示意）</h4>
+<pre>{ "orderNo": "DD2026112500029", "createTime": "2026-11-25 20:14:03",
+  "productName": "阳泉文旅权益年卡 2027（学生卡）", "qty": 1, "payAmount": "49.00",
+  "cardStatus": 5, "cardStatusName": "审核不通过",
+  "deadline": "2026-12-02 23:59:59",
+  "actions": [ { "key": "diff_pay",  "label": "补差价 ¥49.00" },
+               { "key": "refund",    "label": "全额退款" } ] }</pre>
+
+<h4>7.3.8 工会登录 <code>POST /api/v1/channel/login</code></h4>
+<pre>{ "mobile": "13800005678", "smsCode": "482913", "inviteCode": "YQGH001" }
+→ 校验：手机号在 t_channel.contact_mobile 中存在且单位启用；验证码正确；邀请码与单位匹配
+→ { "token": "…", "expiresIn": 604800, "channelName": "阳泉市总工会", "contactName": "李*" }
+→ JWT claims 写入 channel_id，后续所有 /channel/* 接口以此限定「本单位」</pre>
+
+<h4>7.3.9 名单导入 <code>POST /api/v1/channel/import</code>（multipart）</h4>
+<pre>Request: file = Excel（姓名 / 手机号 / 身份证号）, orderId
+Response:
+{ "code": 0, "data": { "total": 500, "success": 487, "failed": 13,
+    "errors": [ { "row": 12, "reason": "身份证号校验位错误",   "value": "1403…12X" },
+                { "row": 45, "reason": "该身份证已持有 2 张卡", "value": "1403…567" } ],
+    "errorFileUrl": "https://…/err_20261116.xlsx" } }   // 错误行可下载修正重传，链接 7 天有效</pre>
+
+<h4>7.3.10 学生证批量审核 <code>POST /api/v1/admin/holders/verify/batch</code></h4>
+<pre>{ "holderIds": [3001, 3002], "action": "pass", "reason": null }
+→ { "success": 2, "failed": [] }
+   通过：卡 5 → 1，start_date = 今天，expire_date = 今天 + 364 天；发订阅消息 + 短信
+   驳回：reason 必填；写 student_deadline = 现在 + 7 天；通知用户二选一</pre>
+<h2>八、非功能设计</h2>
+<h3>8.1 容量与性能</h3>
+<table>
+  <tr><th style="width:18%">指标</th><th style="width:22%">估算</th><th>说明</th></tr>
+  <tr><td>年售卡量</td><td>3 万张</td><td>峰值月份 1 万张（Q4 工会集中采购）</td></tr>
+  <tr><td>年核销量</td><td>3.6~6 万次</td><td>核销率 60%，人均 2 次</td></tr>
+  <tr><td>峰值 QPS</td><td>约 3</td><td>国庆单日 3,000 次核销，集中在 9:00—11:00</td></tr>
+  <tr><td>接口响应</td><td>P99 ≤ 500ms</td><td>核销接口 P99 ≤ 800ms（含动态码校验）</td></tr>
+  <tr><td>H5 首屏</td><td>≤ 2 秒（4G）</td><td>核销端首屏资源 ≤ 500KB（gzip 后），支持 2 年前的低端安卓机</td></tr>
+  <tr><td>数据库容量</td><td>5 年 ≤ 2GB</td><td>无需分表、无需归档</td></tr>
+</table>
+<p>结论：不需要任何高并发设计，不引入 Redis 集群、消息队列、分库分表。性能测试本期不做；上线前用 10 张测试卡在景区现场做一次真机核销演练即可。</p>
+
+<h3>8.2 安全设计</h3>
+<table>
+  <tr><th style="width:20%">风险</th><th>手段</th></tr>
+  <tr><td>截图转卖</td><td>动态码 30 秒刷新 + 核销端显示脱敏姓名供目视核对 + 每景区每日限次。<strong>本期不作为验收目标</strong>，手输卡号不附加二次校验</td></tr>
+  <tr><td>一码多扫（并发）</td><td>唯一索引 <code>uk_card_merchant_active(card_id, merchant_id, active_date)</code> 兜底</td></tr>
+  <tr><td>网络重试双计</td><td><code>request_id</code> 幂等键</td></tr>
+  <tr><td>核销员越权</td><td>账号绑定唯一商户，服务端以 JWT 中的 merchant_id 强制校验；改密 / 停用 / 重置后 tokenVersion+1，旧 token 立即失效</td></tr>
+  <tr><td>内部刷单（虚构核销套结算）</td><td>核销记录带 IP；同账号 1 分钟内超 20 笔告警；<strong>结算逐笔复核</strong>（异议处理）作为最终防线</td></tr>
+  <tr><td>身份证泄露</td><td>AES-256 加密、密钥存环境变量、日志脱敏、导出脱敏、后台查看需二次验证并留痕；学生证照片私有桶 + 签名链接</td></tr>
+  <tr><td>接口刷量</td><td>网关限流 + 动态码接口 60 次 / 分钟 + 短信验证码频控</td></tr>
+  <tr><td>数据篡改</td><td>关键操作（冻结、延期、退款、补录、复核、封顶核减、参数修改）全部写 <code>t_audit_log</code>，不可编辑</td></tr>
+  <tr><td>密码与token</td><td>密码哈希存储（bcrypt / password_hash）；核销端 token 12 小时、工会端 7 天；H5 全站 HTTPS</td></tr>
+</table>
+
+<h3>8.3 合规设计</h3>
+<div class="warn">
+  <p><strong>① 不碰储值（最高优先级）。</strong>卡表无余额字段、无充值接口、无提现。产品对外统一表述为「文旅权益年卡」，合同与页面文案中禁止出现「充值」「储值」「余额」「预付」等字样。</p>
+  <p><strong>② 不可退规则必须显著告知。</strong>购买页（U2 / U3）显著位置展示退改规则，支付前单独勾选确认；用户协议与 FAQ 同步。<strong>不这么做，12315 投诉基本必输。</strong></p>
+  <p><strong>③ 个人信息保护。</strong>实名信息属敏感个人信息：单独弹窗取得同意；提供隐私政策与信息删除入口（U15）；告知保存期限（卡到期后 2 年）；不向景区提供身份证号。</p>
+  <p><strong>④ 支付合规。</strong>复用现有微信支付商户号，资金直接进公司对公账户；工会对公转账走线下确认，系统内不做资金归集。</p>
+  <p><strong>⑤ 发票。</strong>售卡收入按「旅游服务 / 其他现代服务」开票，工会需专票的提前确认税率。</p>
+  <p><strong>⑥ 广告法。</strong>页面与宣传物料禁止出现「最」「第一」「保证」「稳赚」等表述；景区权益描述须与合同一致。</p>
+</div>
+
+<h3>8.4 异常兜底</h3>
+<table>
+  <tr><th style="width:22%">场景</th><th>处理</th></tr>
+  <tr><td>景区断网</td><td>3 秒超时提示登记；系统不提供离线核销，景区按纸质登记表处理，次日后台补录（<code>verify_type=3</code>）</td></tr>
+  <tr><td>支付成功但开卡失败</td><td>回调重试 3 次 + 定时任务每 5 分钟扫描「已支付未处理」自动补开</td></tr>
+  <tr><td>动态码接口不可用</td><td>前端保留旧码 30 秒并提示；核销端可用手输卡号</td></tr>
+  <tr><td>重复支付</td><td>订单状态机拦截；已发生的走客服受理退款</td></tr>
+  <tr><td>退款接口调用失败</td><td>保持「待打款」并告警，定时任务按 out_refund_no 重试</td></tr>
+  <tr><td>结算单景区长期不确认</td><td>截止日前 2 天再次提醒；过截止日仍未确认且无异议，次日 02:00 自动置为已确认</td></tr>
+  <tr><td>封顶核减漏做</td><td>结算单未确认封顶核减不能发给景区（系统硬控制）</td></tr>
+  <tr><td>定时任务失败</td><td>单次执行失败告警；幂等设计允许直接重跑；主节点故障时可在另一节点手动触发</td></tr>
+  <tr><td>服务整体不可用</td><td>核销端降级为「仅登记」，运营后台补录需留痕；Nginx 返回静态维护页</td></tr>
+</table>
+
+<h3>8.5 日志、监控与告警</h3>
+<ul>
+  <li><strong>链路</strong>：所有接口响应带 <code>traceId</code>，日志按 traceId 串联；日志字段固定为时间、级别、traceId、接口、操作人 / 账号、耗时、结果码。</li>
+  <li><strong>必记日志</strong>：核销（成功与失败及原因码）、支付事件处理、开卡 / 续费 / 补差价、兑换、退款受理与调用、结算出单与核减、所有后台写操作（同时写审计）。</li>
+  <li><strong>脱敏</strong>：日志框架统一配置脱敏规则（身份证、手机号、姓名），禁止把请求体整体打印。</li>
+</ul>
+<table>
+  <tr><th style="width:26%">监控指标</th><th style="width:26%">阈值 / 告警</th><th>说明</th></tr>
+  <tr><td>核销接口 P99</td><td>&gt; 800ms 持续 5 分钟</td><td>告警到值班</td></tr>
+  <tr><td>核销失败率</td><td>非 3007 / 3006 类失败占比 &gt; 5%</td><td>可能系统异常</td></tr>
+  <tr><td>支付事件未处理数</td><td>&gt; 0 持续 10 分钟</td><td>开卡失败</td></tr>
+  <tr><td>退款待打款积压</td><td>&gt; 0 超过 1 小时</td><td>微信退款调用失败</td></tr>
+  <tr><td>定时任务</td><td>任一任务失败或超时（&gt; 5 分钟）</td><td>告警</td></tr>
+  <tr><td>同账号核销频率</td><td>1 分钟内 &gt; 20 笔</td><td>疑似刷单，告警给运营</td></tr>
+  <tr><td>短信 / 订阅消息发送失败率</td><td>&gt; 10%</td><td>通道异常</td></tr>
+  <tr><td>数据库主从延迟 / 磁盘</td><td>延迟 &gt; 5 秒 / 磁盘 &gt; 80%</td><td>基础设施告警</td></tr>
+</table>
+<p>告警通道：短信 + 企业微信机器人（或现有告警群）；值班安排沿用现有运维制度。</p>
+
+<h3>8.6 数据备份与归档</h3>
+<ul>
+  <li>数据库每日 02:30 全量备份（避开结算出单）、每 15 分钟增量（binlog），备份保留 30 天，每月 1 日的备份额外保留 12 个月；上线前做一次恢复演练并记录耗时；</li>
+  <li>对象存储开启版本控制，学生证、合同、回单等业务文件不删除；</li>
+  <li>实名信息保存至卡到期后 2 年，到期后由定时任务把加密字段置空、保留摘要行（审计需要）；</li>
+  <li>本期数据量小，不做归档；5 年后如核销记录超过 50 万条，再评估按年归档（二期）。</li>
+</ul>
+
+<h2>九、测试与验收</h2>
+<h3>9.1 测试范围</h3>
+<p>功能测试（四端全流程）+ 兼容性测试（低端安卓、iPhone SE 尺寸、微信最新版与前两个版本、iOS / 安卓自带浏览器与微信内置浏览器）+ 异常测试（断网、超时、重复提交、并发）+ 安全测试（越权、篡改、脱敏检查）。性能测试本期不做。</p>
+
+<h3>9.2 测试数据准备</h3>
+<table>
+  <tr><th style="width:20%">数据</th><th>准备内容</th></tr>
+  <tr><td>卡产品与价格</td><td>按 6.4 初始化：1 个产品、4 条价格规则（学生卡限量 3,000）</td></tr>
+  <tr><td>景区与权益</td><td>6 家景区（A / B / B / B / B / D 档），每景区 1 条权益；不可用日期含 10-01~10-07</td></tr>
+  <tr><td>核销端账号</td><td>每景区检票员 1 个、景区管理员 1 个（娘子关各 2 个，用于测「只看本人 / 全景区」）</td></tr>
+  <tr><td>工会单位</td><td>市总工会（样板，20,000 张）、高新区工会（待下单）各 1 个；经办人手机号用测试号</td></tr>
+  <tr><td>持卡人</td><td>测试微信号 5 个；其中 1 个已实名 2 张卡（测超限），1 个学生卡审核中</td></tr>
+  <tr><td>兑换码</td><td>生成 100 个：已使用 30、未使用 60、临近截止 10</td></tr>
+  <tr><td>名单文件</td><td>500 行，含 13 条错误行（格式错 / 校验位错 / 超限 / 重复）</td></tr>
+  <tr><td>时间</td><td>用测试环境改系统时间或造历史数据的方式模拟：到期前 30 天、未实名第 30 / 90 天、学生证驳回后第 7 天、结算截止日</td></tr>
+</table>
+
+<h3>9.3 必测用例（40 条）</h3>
+<table class="tight">
+  <tr><th class="c" style="width:5%">#</th><th style="width:44%">用例</th><th>预期</th></tr>
+  <tr><td class="c">1</td><td>正常购卡 → 实名 → 出示码 → 核销</td><td>全链路成功，卡状态「有效」，<code>expire_date</code> = 激活日 + 364 天</td></tr>
+  <tr><td class="c">2</td><td class="chg">确认订单页不勾选「卡开出后不支持退款」直接支付</td><td class="chg">不能发起支付（前端拦截 + 接口 1001）</td></tr>
+  <tr><td class="c">3</td><td>同一张卡同时在两个检票口核销（并发）</td><td>只有 1 条成功，另 1 条返回「今日已核销」</td></tr>
+  <tr><td class="c">4</td><td>用 5 分钟前的动态码核销</td><td>返回「码已过期」，不允许放行</td></tr>
+  <tr><td class="c">5</td><td>同一身份证实名第 3 张卡</td><td>拦截，提示「已达上限 2 张」；已退款 / 已过期的卡不计入名额</td></tr>
+  <tr><td class="c">6</td><td>学生卡实名后未上传学生证</td><td>卡为「审核中」，核销被拦截（3011）</td></tr>
+  <tr><td class="c">7</td><td>学生卡售出第 3,001 张</td><td>自动下架，提示「已售罄」</td></tr>
+  <tr><td class="c">8</td><td class="new">学生证审核驳回 → 7 天内补差价</td><td class="new">生成补差价订单；支付成功后卡激活、渠道改为市民，有效期自支付成功日起算</td></tr>
+  <tr><td class="c">9</td><td class="new">学生证审核驳回 → 7 天内未处理</td><td class="new">系统自动全额退款，卡置为已退款，学生卡库存回补</td></tr>
+  <tr><td class="c">10</td><td>核销后 3 分钟内撤销</td><td>撤销成功，<code>verify_date</code> 保留、<code>active_date</code> 为空，卡次数 −1</td></tr>
+  <tr><td class="c">11</td><td>核销后 15 分钟撤销</td><td>拒绝，提示超时</td></tr>
+  <tr><td class="c">12</td><td class="new">手输卡号核销</td><td class="new">查卡 → 确认 → 成功，记录 verify_type=2；当日再次手输或扫码被拦截</td></tr>
+  <tr><td class="c">13</td><td class="new">后台补录核销</td><td class="new">写入 verify_type=3 记录并计入结算次数，审计日志完整；同卡同景区同日已有记录时被唯一索引拦截</td></tr>
+  <tr><td class="c">14</td><td>兑换码重复使用</td><td>拒绝，提示「该码已使用」</td></tr>
+  <tr><td class="c">15</td><td class="new">兑换码卡领取后 90 天未实名</td><td class="new">该码作废、卡失效，不退款，通知职工与工会经办人</td></tr>
+  <tr><td class="c">16</td><td class="new">个人自购卡 90 天未实名</td><td class="new">自动原路全额退款</td></tr>
+  <tr><td class="c">17</td><td>工会导入 500 人名单含 13 条错误</td><td>487 成功，错误行可下载；修正后只重传错误行全部成功且不重复开卡</td></tr>
+  <tr><td class="c">18</td><td>到期卡核销</td><td>拒绝，提示有效期</td></tr>
+  <tr><td class="c">19</td><td class="new">未过期续费 / 已过期续费</td><td class="new">前者在原到期日上顺延 365 天；后者自支付日重新起算 365 天</td></tr>
+  <tr><td class="c">20</td><td class="new">用户在订单页申请退款</td><td class="new">进入客服受理队列，不直接退款；客服受理 → 财务审核通过后原路退回，卡置为已退款</td></tr>
+  <tr><td class="c">21</td><td class="new">导出结算单检查身份证号</td><td class="new">无完整身份证号与手机号，仅脱敏信息；文件带「内部」水印</td></tr>
+  <tr><td class="c">22</td><td class="chg">某张卡累计核销金额超过 33.30 元后再次核销</td><td class="chg">核销照常成功；结算预览的超封顶清单出现该卡，建议核减额 = 超出部分，应结金额相应减少</td></tr>
+  <tr><td class="c">23</td><td class="new">结算单未确认封顶核减</td><td class="new">不能进入「待确认」，景区端看不到，也不通知</td></tr>
+  <tr><td class="c">24</td><td class="new">景区确认结算单 / 提异议</td><td class="new">确认 → 已确认；提异议 → 有异议，通知运营</td></tr>
+  <tr><td class="c">25</td><td class="new">异议复核 → 重出单 → 再确认</td><td class="new">标「不计费」的记录以红字冲减行体现，version +1，状态回到待确认，截止日 = 重出日 + 5 天，景区可再确认</td></tr>
+  <tr><td class="c">26</td><td class="new">结算单过确认截止日仍未确认也未提异议</td><td class="new">次日 02:00 自动置为已确认（confirm_type=2），写审计日志</td></tr>
+  <tr><td class="c">27</td><td class="new">检票员首次登录</td><td class="new">强制进入改密页；未改密时访问其他接口返回 2004</td></tr>
+  <tr><td class="c">28</td><td class="new">工会经办人登录</td><td class="new">未建档手机号不能登录；登录后只能看到本单位团购单（换一个单位 id 请求返回 2002）</td></tr>
+  <tr><td class="c">29</td><td class="new">运营创建核销员账号并绑定景区</td><td class="new">该账号只能核销所绑定景区；伪造 merchant_id 参数无效（以 JWT 为准）</td></tr>
+  <tr><td class="c">30</td><td class="new">撤回个人信息授权 / 申请删除</td><td class="new">名下卡核销返回 3014；删除申请处理后不可恢复，审计留痕</td></tr>
+  <tr><td class="c">31</td><td class="new">上线前签约的首批团购单：后台代下单 → 收款登记 → 批量开卡</td><td class="new">卡 start_date = 开卡日，职工登录可见</td></tr>
+  <tr><td class="c">32</td><td>同一笔核销请求因网络重试提交两次</td><td>只产生一条记录</td></tr>
+  <tr><td class="c">33</td><td class="new">同卡同景区同日：核销 → 撤销 → 再核销</td><td class="new">第二次核销成功，新增一条有效记录，旧记录保留为已撤销</td></tr>
+  <tr><td class="c">34</td><td class="new">改密 / 停用 / 重置密码后使用旧 token</td><td class="new">旧 token 失效（2001）；重新登录后新 token 正常</td></tr>
+  <tr><td class="c">35</td><td class="new">封顶核减算法走查（卡 1234：娘子关 25 → 藏山 25 → 娘子关 25）</td><td class="new">建议核减 41.70（藏山 16.70、娘子关 25.00），累计计费 33.30</td></tr>
+  <tr><td class="c">36</td><td class="new">上月结算单已出后，补录一条上月实际核销日的记录</td><td class="new">归入补录当月结算单并备注「跨月补录」；封顶累计仍按实际核销日</td></tr>
+  <tr><td class="c">37</td><td class="new">合同单价变更（生效日 12-01，25 → 22 元）</td><td class="new">11-30 及之前的核销记录快照仍为 25.00，12-01 起为 22.00；历史结算单不变</td></tr>
+  <tr><td class="c">38</td><td class="new">断网场景：核销端请求 3 秒超时</td><td class="new">提示「网络异常，请记录卡号后 4 位与时间」，不显示核销失败；补录后记录正确</td></tr>
+  <tr><td class="c">39</td><td class="new">卡状态变更的并发：同一张卡同时被冻结与实名</td><td class="new">乐观锁生效，只有一个操作成功，另一个提示重试</td></tr>
+  <tr><td class="c">40</td><td class="new">敏感信息检查：日志、导出文件、接口返回</td><td class="new">无明文身份证、手机号、姓名；核销接口返回不含任何金额</td></tr>
+</table>
+
+<h3>9.4 上线检查单</h3>
+<ul>
+  <li>☐ 域名 HTTPS 可用，小程序后台域名白名单已配置（含 web-view 业务域名，如使用）</li>
+  <li>☐ 微信支付回调地址已切换生产环境，且验证过一次真实支付</li>
+  <li>☐ <code>SECRET</code> 等密钥已写入生产环境变量，未硬编码在代码里</li>
+  <li>☐ 数据库已开启每日自动备份，且验证过一次恢复</li>
+  <li>☐ 定时任务已配置并逐个演练（见 5.11，共 10 个）；双节点只在一个节点启用</li>
+  <li>☐ 6 家景区的检票员与景区管理员账号已由运营创建，密码已交付，完成 1 次现场培训（一页 A4 手册已贴检票口）</li>
+  <li>☐ 各景区结算单价、权益限次、不可用日期已按合同配置并双人复核</li>
+  <li>☐ 全局参数已核对（单卡封顶 33.30、确认期 10 日、未实名 90 天、学生证 7 天等，见附录 C）</li>
+  <li>☐ 「卡开出后不支持退款」「10 日未提异议视为确认」「兑换码领取后 90 天未实名作废」已写入用户协议 / 合同，并在 U2、U3、U12 展示</li>
+  <li>☐ 工会单位已建档，入口链接与二维码已发给经办人；对公收款账户信息已配置</li>
+  <li>☐ 客服电话、微信客服已接入；客服与财务的退款审核权限已开通</li>
+  <li>☐ 告警已接入值班通道；监控指标（8.5）已配置</li>
+  <li>☐ 灰度验证：内部 10 张测试卡跑通全流程后再开放售卖</li>
+</ul>
+
+<h3>9.5 验收标准与流程</h3>
+<table>
+  <tr><th style="width:12%">维度</th><th>标准</th></tr>
+  <tr><td>功能</td><td>P0 功能 100% 实现，40 条必测用例全部通过，测试报告附截图与日志</td></tr>
+  <tr><td>缺陷</td><td>无 P1（阻断）及以上缺陷；P2 缺陷 ≤ 5 个且有明确修复计划</td></tr>
+  <tr><td>性能</td><td>核销接口 P99 ≤ 800ms（生产环境实测）</td></tr>
+  <tr><td>安全</td><td>渗透抽查无越权、无敏感信息泄露（用例 40）</td></tr>
+  <tr><td>文档</td><td>接口文档、部署文档、五本操作手册齐全（见第十章）</td></tr>
+  <tr><td>交付</td><td>源码、SQL 脚本、配置清单全部移交，可独立部署</td></tr>
+</table>
+<p><strong>验收流程</strong>：① 开发方提交内测版与自测报告 → ② 需求方按 9.3 用例在测试环境逐条验证并签字 → ③ 样板单位（市总工会）200 张实卡试运营，跑通「兑换 → 实名 → 核销 → 结算单确认」→ ④ 结算单由财务完成一次完整的「出单 → 核减确认 → 景区确认 → 付款登记」→ ⑤ 双方签署验收单，进入 30 天免费维护期。</p>
+
+<h2>十、交付物与运维交接</h2>
+<table>
+  <tr><th style="width:12%">类别</th><th>交付物</th><th style="width:20%">形式</th></tr>
+  <tr><td>代码</td><td>后端、小程序、两个 H5、后台前端源码</td><td>Git 仓库，含提交记录与注释</td></tr>
+  <tr><td>数据库</td><td>建表脚本（第六章 DDL）、初始化数据、备份恢复说明</td><td>SQL 文件</td></tr>
+  <tr><td>接口</td><td>接口文档（第七章内容 + 请求 / 响应示例、错误码）</td><td>在线文档 / Markdown</td></tr>
+  <tr><td>部署</td><td>环境要求、部署步骤、定时任务清单、回滚方案</td><td>Markdown</td></tr>
+  <tr><td>测试</td><td>测试用例、测试报告、遗留问题清单</td><td>文档</td></tr>
+  <tr><td>验收</td><td>验收单（双方签字）</td><td>纸质 / 扫描</td></tr>
+</table>
+<h5>操作手册（五本）</h5>
+<table class="tight">
+  <tr><th style="width:22%">手册</th><th style="width:16%">对象</th><th>内容</th><th style="width:14%">形式</th></tr>
+  <tr><td>景区核销手册</td><td>检票员、景区管理员</td><td>登录改密、扫码 / 手输、成功与失败处理、断网登记、撤销、结算对账与提异议</td><td>一页 A4 大字图文（贴检票口）+ 完整版</td></tr>
+  <tr><td>运营后台操作手册</td><td>运营专员</td><td>产品与价格、订单与手工开卡、卡管理、学生证审核、商户与权益、核销员账号、核销记录与补录、逐笔复核、工会建档与代下单、参数与审计</td><td>PDF</td></tr>
+  <tr><td>财务结算操作手册</td><td>财务</td><td>结算出单、超封顶清单核对、封顶核减确认与调整、付款登记、退款审核与打款、导出</td><td>PDF</td></tr>
+  <tr><td>工会使用手册</td><td>工会经办人</td><td>登录、下单、合同与发票、名单导入、兑换码导出与分发、进度对账</td><td>PDF / 图文</td></tr>
+  <tr><td>持卡人常见问题</td><td>持卡人 / 客服</td><td>购卡、实名、学生证、入园、续费、退款规则、兑换码</td><td>小程序内 + A4</td></tr>
+</table>
+<p><strong>培训</strong>：运营与财务各 1 次（2 小时，含实操）；景区检票员与景区管理员现场培训 1 次（30 分钟）；工会经办人线上培训 1 次（1 小时）。</p>
+<p><strong>运维交接</strong>：交付后提供 30 天免费维护期（修 Bug，不含新功能）；之后按年收取运维费（建议为开发费的 15% / 年），包含服务器维护、故障响应（工作日 4 小时内、核销故障 1 小时内）、小版本优化。</p>
+
+<h2>十一、二期扩展预留</h2>
+<table>
+  <tr><th style="width:18%">预留点</th><th style="width:42%">本期做法</th><th>二期收益</th></tr>
+  <tr><td>实时计费 / 封顶自动核减</td><td><code>t_card.settled_amount</code>、<code>t_verify_record.cap_flag</code> 字段保留，本期不写；封顶在结算时由系统给建议额、财务确认</td><td>核销时即算钱、自动判封顶，或结算时自动核减，结算零人工</td></tr>
+  <tr><td>商户表通用化</td><td><code>t_merchant</code> + <code>merchant_type</code>（1 景区 2 餐饮 3 住宿 4 娱乐 5 购物）</td><td>加品类只改数据，不改表结构</td></tr>
+  <tr><td>权益通用化</td><td><code>t_benefit.benefit_type</code> 区分免单 / 折扣 / 体验，与商户类型解耦</td><td>满减 / 协议价直接配</td></tr>
+  <tr><td>核销通用化</td><td>核销记录只记 <code>merchant_id</code>，不写景区专有逻辑</td><td>餐饮 / 酒店核销复用同一套</td></tr>
+  <tr><td>结算通用化</td><td>结算单按 <code>merchant_id</code> + 月份生成，与类型无关；明细行类型可扩展</td><td>多品类结算零改造</td></tr>
+  <tr><td>卡产品分层</td><td>支持文旅卡 / 惠民卡多产品并存，权益范围不同；结算单预留「商户 × 产品」拆行</td><td>可同时卖 98 元与 198 元卡</td></tr>
+  <tr><td>渠道表扩展</td><td><code>t_channel.unit_type</code> 支持工会 / 企业 / 学校 / 社区</td><td>企业福利、社区团购无需改表</td></tr>
+  <tr><td>手输二次校验</td><td>本期手输为普通功能；<code>t_verify_record.verify_type=2</code> 已可单独筛选统计</td><td>需要时加证件后 4 位校验，并对手输记录单列复核</td></tr>
+</table>
+
+<h2>附录 A　错误码表</h2>
+<table class="tight">
+  <tr><th style="width:10%" class="c">错误码</th><th style="width:26%">含义</th><th>前端处理</th></tr>
+  <tr><td class="c">0</td><td>成功</td><td>—</td></tr>
+  <tr><td class="c">1001</td><td>参数错误 / 业务校验失败</td><td>直接展示 msg（msg 为可读文案，说明具体哪个字段或哪条规则）</td></tr>
+  <tr><td class="c">2001</td><td>未登录 / token 失效</td><td>用户端重新微信登录；H5 回登录页</td></tr>
+  <tr><td class="c">2002</td><td>无权限（角色不足 / 非本景区 / 非本单位）</td><td>提示并返回</td></tr>
+  <tr><td class="c">2003</td><td class="new">验证码错误或已过期</td><td>提示重新输入或重新获取</td></tr>
+  <tr><td class="c">2004</td><td class="new">请先修改初始密码</td><td>核销端跳 V1a</td></tr>
+  <tr><td class="c">2005</td><td class="new">账号或密码错误，或账号已锁定</td><td>提示；锁定提示剩余时间</td></tr>
+  <tr><td class="c">3001</td><td>卡不存在</td><td>「卡号有误，请核对」</td></tr>
+  <tr><td class="c">3002</td><td>卡已冻结</td><td>「该卡已冻结，请联系客服」</td></tr>
+  <tr><td class="c">3003</td><td>卡已过期</td><td>「该卡已过有效期」，提示可续费</td></tr>
+  <tr><td class="c">3004</td><td>卡未实名</td><td>「请先完成实名认证」</td></tr>
+  <tr><td class="c">3005</td><td>动态码无效</td><td>「码无效，请刷新后重试」</td></tr>
+  <tr><td class="c">3006</td><td>动态码已过期</td><td>「码已过期，请让游客刷新」</td></tr>
+  <tr><td class="c">3007</td><td>今日已在本景区核销</td><td>「今日已在本景区核销过（09:12）」</td></tr>
+  <tr><td class="c">3008</td><td>年次数已用尽</td><td>「该卡本年次数已用完」</td></tr>
+  <tr><td class="c">3009</td><td>非本景区权益</td><td>「该卡不含本景区权益」</td></tr>
+  <tr><td class="c">3010</td><td>节假日不可用</td><td>「该卡在法定节假日不可用」</td></tr>
+  <tr><td class="c">3011</td><td class="new">学生证审核中</td><td>「学生证审核中，请稍候」</td></tr>
+  <tr><td class="c">3012</td><td class="new">卡已作废（兑换码卡超 90 天未实名 / 已补发新卡）</td><td>「该卡已失效，请联系工会经办人或客服」</td></tr>
+  <tr><td class="c">3013</td><td class="new">卡已退款</td><td>「该卡已退款」</td></tr>
+  <tr><td class="c">3014</td><td class="new">卡已暂停使用（授权已撤回 / 删除申请中）</td><td>「该卡已暂停使用，请联系客服」</td></tr>
+  <tr><td class="c">4001</td><td>实名超限</td><td>「同一证件最多 2 张卡」</td></tr>
+  <tr><td class="c">4002</td><td>身份证 / 姓名格式错误</td><td>高亮对应输入框</td></tr>
+  <tr><td class="c">4003</td><td class="new">学生证审核未通过（核销或补差价前的状态校验）</td><td>「学生证审核未通过，请到订单页选择补差价或退款」</td></tr>
+  <tr><td class="c">4004</td><td class="new">待实名已超期</td><td>说明已被自动退款或作废</td></tr>
+  <tr><td class="c">5001</td><td>订单已支付</td><td>直接跳订单详情</td></tr>
+  <tr><td class="c">5002</td><td>库存不足</td><td>「该价格已售罄」</td></tr>
+  <tr><td class="c">5003</td><td>支付 / 退款调用失败</td><td>允许重试；后台告警</td></tr>
+  <tr><td class="c">5004</td><td class="new">该订单不支持退款（非卡业务订单或已退款）</td><td>提示联系客服</td></tr>
+  <tr><td class="c">5005</td><td class="new">退款处理中，请勿重复申请</td><td>跳订单详情</td></tr>
+  <tr><td class="c">6001</td><td>兑换码无效</td><td>「码有误，请核对」</td></tr>
+  <tr><td class="c">6002</td><td>兑换码已使用</td><td>「该码已被使用」</td></tr>
+  <tr><td class="c">6003</td><td>兑换码已过期</td><td>「该码已过期」</td></tr>
+  <tr><td class="c">6004</td><td class="new">兑换码已作废</td><td>「该码已失效，请联系工会经办人」</td></tr>
+  <tr><td class="c">7001</td><td class="new">结算单已确认或已过确认截止日</td><td>「已逾期，系统已视为确认」</td></tr>
+  <tr><td class="c">7002</td><td class="new">当前状态不允许该操作</td><td>展示 msg，刷新状态</td></tr>
+  <tr><td class="c">7003</td><td class="new">封顶核减金额无效（超出按次金额或格式错误）</td><td>提示重新填写</td></tr>
+  <tr><td class="c">9001</td><td>系统繁忙</td><td>「请稍后重试」</td></tr>
+</table>
+
+<h2>附录 B　页面清单汇总（45 个功能页 + 1 个说明页）</h2>
+<table>
+  <tr><th style="width:16%">端</th><th class="c" style="width:8%">页数</th><th>清单</th></tr>
+  <tr><td>用户端小程序</td><td class="c">16</td><td>U1 首页、U2 卡产品详情、U3 确认订单、U4 实名认证、<span class="new">U4a 学生证上传</span>、U5 我的卡包、U6 动态码、U7 景区列表、U8 景区详情、U9 核销记录、U10 兑换码激活、U11 续费、U12 客服与常见问题、U13 我的、<span class="new">U14 我的订单</span>、<span class="new">U15 个人信息与隐私</span></td></tr>
+  <tr><td>景区核销 H5</td><td class="c">10</td><td>V1 登录、<span class="new">V1a 首次登录改密</span>、V2 核销首页、<span class="new">V2a 手输卡号</span>、V3 核对持卡人、V4 核销成功、<span class="new">V4b 核销失败</span>、V5 当日记录与撤销、V6 统计、<span class="new">V7 结算对账</span></td></tr>
+  <tr><td>工会团购 H5</td><td class="c">7</td><td><span class="new">G0 入口 / 登录</span>、<span class="new">G0a 团购单列表</span>、G1 团购下单、G2 合同与发票、G3 名单导入、G4 兑换码、G5 进度与对账</td></tr>
+  <tr><td>运营管理后台</td><td class="c">12</td><td>B1 工作台、B2 卡产品与价格规则、B3 订单管理、B4 卡管理、B5 实名审核、B6 商户与权益、<span class="new">B7 核销员管理</span>、B8 核销记录、B9 结算管理、B10 工会管理、<span class="new">B11 全局参数与审计日志</span>、<span class="new">B12 账号与权限</span></td></tr>
+  <tr class="grand"><td>合计</td><td class="c">45</td><td>另有 B13 分期路线说明页（仅原型演示，不开发）</td></tr>
+</table>
+
+<h2>附录 C　全局参数表</h2>
+<p>存于 <code>t_sys_param</code>，仅超级管理员可改（二次确认 + 审计）。标「不追溯」的参数修改后只影响之后的业务，已有数据不变。</p>
+<table class="tight">
+  <tr><th style="width:26%">参数键</th><th style="width:18%">名称</th><th class="c" style="width:10%">默认值</th><th style="width:10%" class="c">取值范围</th><th>说明</th></tr>
+  <tr><td><code>card.cap_amount</code></td><td>单卡年度封顶</td><td class="c">33.30</td><td class="c">0~9999</td><td>结算时按此计算超封顶清单与建议核减额（合同约定，慎改）</td></tr>
+  <tr><td><code>card.per_id_limit</code></td><td>一证持卡上限</td><td class="c">2</td><td class="c">1~5</td><td>实名与批量开卡时的名额校验；不追溯</td></tr>
+  <tr><td><code>card.realname_limit_days</code></td><td>待实名期限</td><td class="c">90</td><td class="c">1~365</td><td>开卡 / 领取日起算；个人卡到期退款、兑换码卡到期作废；不追溯</td></tr>
+  <tr><td><code>card.unrealname_remind_days</code></td><td>未实名提醒日</td><td class="c">30</td><td class="c">1~90</td><td>第 30 天提醒，另在第 80 天再提醒一次</td></tr>
+  <tr><td><code>code.ttl_seconds</code></td><td>动态码周期</td><td class="c">30</td><td class="c">15~120</td><td>与前端倒计时、H5 解码超时联动</td></tr>
+  <tr><td><code>code.accept_slices</code></td><td>动态码容差片数</td><td class="c">1</td><td class="c">0~2</td><td>接受前后各 N 个时间片</td></tr>
+  <tr><td><code>verify.cancel_minutes</code></td><td>撤销时限</td><td class="c">10</td><td class="c">1~60</td><td>仅核销员本人、核销后 N 分钟内</td></tr>
+  <tr><td><code>verify.alert_per_minute</code></td><td>刷单告警阈值</td><td class="c">20</td><td class="c">5~200</td><td>同账号 1 分钟内核销超过 N 笔告警</td></tr>
+  <tr><td><code>verify.supplement_max_days</code></td><td>补录最远天数</td><td class="c">30</td><td class="c">1~90</td><td>补录的实际核销时间不得早于 N 天前</td></tr>
+  <tr><td><code>settle.generate_day</code></td><td>结算出单日</td><td class="c">2</td><td class="c">1~5</td><td>每月 N 日 02:00 出上月结算单（草稿）</td></tr>
+  <tr><td><code>settle.finance_confirm_day</code></td><td>财务确认核减截止日</td><td class="c">3</td><td class="c">1~8</td><td>财务须在该日前确认封顶核减（提醒用）</td></tr>
+  <tr><td><code>settle.confirm_deadline_day</code></td><td>景区确认截止日</td><td class="c">10</td><td class="c">5~20</td><td>结算月份次月 N 日 24:00 前确认或提异议，逾期默认确认（合同条款）</td></tr>
+  <tr><td><code>settle.remind_day</code></td><td>确认提醒日</td><td class="c">8</td><td class="c">1~15</td><td>该日 10:00 短信提醒未确认的景区</td></tr>
+  <tr><td><code>settle.reissue_confirm_days</code></td><td>重出单确认期</td><td class="c">5</td><td class="c">1~15</td><td>重出单后景区的确认天数</td></tr>
+  <tr><td><code>settle.max_review_rounds</code></td><td>最多复核轮次</td><td class="c">2</td><td class="c">1~5</td><td>超过后转线下协商，结算单挂起</td></tr>
+  <tr><td><code>settle.objection_handle_days</code></td><td>异议复核时限</td><td class="c">3</td><td class="c">1~10</td><td>运营复核的承诺工作日（通知文案用）</td></tr>
+  <tr><td><code>student.decide_days</code></td><td>学生证驳回处理期</td><td class="c">7</td><td class="c">1~30</td><td>驳回后 N 天内二选一，逾期自动全额退款；不追溯</td></tr>
+  <tr><td><code>redeem.expire_default</code></td><td>兑换码默认截止</td><td class="c">next-year-03-31</td><td class="c">日期表达式</td><td>生成兑换码时的默认兑换截止日，可在生成时单独指定</td></tr>
+  <tr><td><code>redeem.length</code></td><td>兑换码长度</td><td class="c">12</td><td class="c">8~16</td><td>改动只影响新生成的码</td></tr>
+  <tr><td><code>renew.before_days</code></td><td>续费入口提前开放</td><td class="c">30</td><td class="c">0~90</td><td>到期前 N 天显示续费入口</td></tr>
+  <tr><td><code>account.pwd_min_len</code> / <code>account.pwd_max_len</code></td><td>核销端密码长度</td><td class="c">8 / 20</td><td class="c">6~32</td><td>须同时含字母和数字</td></tr>
+  <tr><td><code>account.lock_fail_count</code> / <code>account.lock_minutes</code></td><td>登录锁定策略</td><td class="c">5 / 15</td><td class="c">3~10 / 5~60</td><td>连续失败 N 次锁定 M 分钟</td></tr>
+  <tr><td><code>target.cards.union</code> / <code>target.cards.citizen</code> / <code>target.cards.student</code></td><td>工作台渠道目标</td><td class="c">20000 / 7000 / 3000</td><td class="c">≥ 0</td><td>工作台「渠道进度」的目标值</td></tr>
+  <tr><td><code>pay.company_account</code></td><td>对公收款账户</td><td class="c">JSON</td><td class="c">—</td><td>户名 / 开户行 / 账号，G2 收款信息展示</td></tr>
+</table>
+
+<h2>附录 D　文案、导入导出模板</h2>
+<h3>D.1 短信模板</h3>
+<table class="tight">
+  <tr><th style="width:20%">场景</th><th>文案</th></tr>
+  <tr><td>验证码</td><td>【阳泉文旅卡】您的验证码为 {code}，{minutes} 分钟内有效。请勿泄露给他人。</td></tr>
+  <tr><td>结算单待确认</td><td>【阳泉文旅卡】{merchant} 您好，{month} 结算单已生成，应结 {amount} 元，请于 {deadline} 前在核销端确认或提异议：{url}</td></tr>
+  <tr><td>结算单重出</td><td>【阳泉文旅卡】{merchant} 您好，{month} 结算单已按复核结果重出，应结 {amount} 元，请于 {deadline} 前确认：{url}</td></tr>
+  <tr><td>学生证驳回</td><td>【阳泉文旅卡】学生证审核未通过，请在 {deadline} 前选择补差价转市民卡或退款，逾期将自动全额退款：{url}</td></tr>
+  <tr><td>未实名提醒（个人卡）</td><td>【阳泉文旅卡】您的年卡尚未实名，请于 {deadline} 前完成，逾期将自动退款：{url}</td></tr>
+  <tr><td>未实名提醒（兑换码卡）</td><td>【阳泉文旅卡】您的年卡尚未实名，请于 {deadline} 前完成，逾期该兑换码将作废：{url}</td></tr>
+  <tr><td>兑换码作废通知（工会）</td><td>【阳泉文旅卡】贵单位团购单 {orderNo} 有 {count} 个兑换码因领取后超 90 天未实名已作废，如有疑问请联系运营。</td></tr>
+  <tr><td>卡状态变更</td><td>【阳泉文旅卡】您的年卡（卡号后 4 位 {tail}）{action}，如有疑问请联系客服 0353-XXXXXXX。</td></tr>
+  <tr><td>运营告警</td><td>【阳泉文旅卡】系统告警：{type}，{detail}，请及时处理。</td></tr>
+</table>
+<h3>D.2 订阅消息模板</h3>
+<table class="tight">
+  <tr><th style="width:18%">场景</th><th style="width:20%">模板标题（建议）</th><th>字段</th><th style="width:14%">跳转</th></tr>
+  <tr><td>购卡成功</td><td>开卡成功通知</td><td>产品名称、支付时间、实名截止日、温馨提示</td><td>U4 实名认证</td></tr>
+  <tr><td>激活成功</td><td>年卡激活通知</td><td>卡号后 4 位、有效期至、可游景区数</td><td>U5 我的卡包</td></tr>
+  <tr><td>未实名提醒</td><td>实名提醒</td><td>卡号后 4 位、截止日、逾期处理方式</td><td>U4 实名认证</td></tr>
+  <tr><td>学生证审核结果</td><td>学生证审核结果</td><td>审核结果、截止日（驳回时）、处理方式</td><td>U14 我的订单</td></tr>
+  <tr><td>核销通知</td><td>入园核销通知</td><td>景区名称、核销时间、累计次数</td><td>U9 核销记录</td></tr>
+  <tr><td>到期提醒</td><td>年卡到期提醒</td><td>卡号后 4 位、到期日、续费入口</td><td>U11 续费</td></tr>
+  <tr><td>续费成功</td><td>续费成功通知</td><td>新到期日、支付金额</td><td>U5 我的卡包</td></tr>
+  <tr><td>退款结果</td><td>退款进度通知</td><td>订单号、状态、金额、原因（驳回时）</td><td>U14 我的订单</td></tr>
+  <tr><td>卡状态变更</td><td>年卡状态变更通知</td><td>卡号后 4 位、变更类型、原因、客服电话</td><td>U5 我的卡包</td></tr>
+</table>
+<h3>D.3 兑换码导出（xlsx）</h3>
+<p>文件名：<code>兑换码_{团购单号}_{导出日期时间}.xlsx</code>；仅付款确认后可导出；导出写审计日志；私有桶签名链接 15 分钟有效。</p>
+<table class="tight">
+  <tr><th class="c" style="width:6%">列</th><th style="width:22%">表头</th><th>说明</th></tr>
+  <tr><td class="c">A</td><td>序号</td><td>1..N</td></tr>
+  <tr><td class="c">B</td><td>兑换码</td><td>12 位，原样导出</td></tr>
+  <tr><td class="c">C</td><td>兑换截止日</td><td>如 2027-03-31</td></tr>
+  <tr><td class="c">D</td><td>状态</td><td>未使用 / 已使用 / 已作废</td></tr>
+  <tr><td class="c">E</td><td>备注</td><td>如「领取后 90 天未实名已作废」</td></tr>
+</table>
+<h3>D.4 工会进度对账单（xlsx）</h3>
+<p>文件名：<code>对账单_{团购单号}_{导出日期时间}.xlsx</code>；带「内部」水印；不含完整身份证号与手机号。</p>
+<table class="tight">
+  <tr><th class="c" style="width:6%">列</th><th style="width:26%">表头</th><th>说明</th></tr>
+  <tr><td class="c">A</td><td>卡号后 4 位</td><td>—</td></tr>
+  <tr><td class="c">B</td><td>持卡人</td><td>脱敏姓名（如 张 *）</td></tr>
+  <tr><td class="c">C</td><td>激活状态</td><td>未激活 / 已激活 / 已作废</td></tr>
+  <tr><td class="c">D</td><td>激活日期</td><td>未激活为空</td></tr>
+  <tr><td class="c">E</td><td>有效期至</td><td>—</td></tr>
+  <tr><td class="c">F</td><td>累计核销次数</td><td>—</td></tr>
+</table>
+<h3>D.5 结算明细导出（xlsx）</h3>
+<p>景区管理员（V7）与后台（B9）导出同一格式；文件名：<code>结算明细_{景区}_{月份}_v{版本}.xlsx</code>；带「内部」水印。</p>
+<table class="tight">
+  <tr><th class="c" style="width:6%">列</th><th style="width:22%">表头</th><th>说明</th></tr>
+  <tr><td class="c">A</td><td>明细类型</td><td>核销明细 / 红字冲减 / 封顶核减</td></tr>
+  <tr><td class="c">B</td><td>核销时间</td><td>—</td></tr>
+  <tr><td class="c">C</td><td>卡号后 4 位</td><td>—</td></tr>
+  <tr><td class="c">D</td><td>持卡人</td><td>脱敏姓名</td></tr>
+  <tr><td class="c">E</td><td>核销员</td><td>补录为「后台补录」</td></tr>
+  <tr><td class="c">F</td><td>核销方式</td><td>扫码 / 手输卡号 / 后台补录</td></tr>
+  <tr><td class="c">G</td><td>单价</td><td>核销时单价快照</td></tr>
+  <tr><td class="c">H</td><td>金额</td><td>核销明细为正，冲减与核减为负</td></tr>
+  <tr><td class="c">I</td><td>备注</td><td>原因 / 跨月补录 等</td></tr>
+</table>
+<h3>D.6 名单导入模板</h3>
+<p>见 5.3.1：xlsx 三列（姓名、手机号、身份证号），首行表头，一行一人，单次 ≤ 5,000 行。</p>
+
+<h2>附录 E　口径确认记录与遗留事项</h2>
+<h3>E.1 已确认的口径（2026-11-26 / 11-27）</h3>
+<table>
+  <tr><th style="width:24%">事项</th><th>结论</th></tr>
+  <tr><td>有效期</td><td>自购卡实名激活日、兑换码卡领取日、批量开卡开卡日 + 365 天；购买日不起算</td></tr>
+  <tr><td>封顶尾差</td><td>先只实现记次数：核销不算钱，结算按次数 × 单价，封顶由财务核减</td></tr>
+  <tr><td>退款</td><td>不管什么卡，开了卡就不退款；保留客服受理 + 财务审核的例外通道</td></tr>
+  <tr><td>兑换码卡超期</td><td>90 天未实名不退款，该码作废；自动退款只针对个人自购卡</td></tr>
+  <tr><td>学生证不通过</td><td>用户二选一，7 天不处理自动全额退</td></tr>
+  <tr><td>结算异议</td><td>景区提异议 → 运营逐笔复核 → 红字冲减重出单 → 景区再确认；合同加「10 日未提异议视为确认」</td></tr>
+  <tr><td>过期续费</td><td>未过期从原到期日顺延，已过期从支付日重新起算 365 天</td></tr>
+  <tr><td>退款审核</td><td>客服受理，财务审核打款</td></tr>
+  <tr><td>工会 H5 登录</td><td>手机号验证码 + 运营后台建档</td></tr>
+  <tr><td>首批工会 2 万张</td><td>线下签合同收款，上线后后台批量开卡或兑换码补录</td></tr>
+  <tr><td>核销员账号</td><td>统一由运营创建</td></tr>
+  <tr><td>手输卡号</td><td>普通功能，不加转卖防护约束</td></tr>
+  <tr><td>排期</td><td>暂不调整，先把功能做出来</td></tr>
+</table>
+<h3>E.2 本详版补充的默认细节（未经逐条确认，可调整）</h3>
+<table>
+  <tr><th class="c" style="width:5%">#</th><th style="width:30%">细节</th><th>本文档的写法</th><th style="width:10%" class="c">所在章节</th></tr>
+  <tr><td class="c">1</td><td>「只实现记次数」的理解</td><td>核销不算钱；结算按次数 × 单价；系统给建议核减额，财务确认后生效。<strong>若本意是「按次数封顶」，需改 5.9 与数据模型</strong></td><td class="c">5.5.4、5.9</td></tr>
+  <tr><td class="c">2</td><td>结算单先出草稿</td><td>每月 2 日出草稿，财务 3 日前确认封顶核减后才发景区</td><td class="c">5.9.5</td></tr>
+  <tr><td class="c">3</td><td>重出单后的确认期</td><td>5 天，逾期同样默认确认；最多复核 2 轮</td><td class="c">5.9.5</td></tr>
+  <tr><td class="c">4</td><td>补差价后的有效期</td><td>自补差价支付成功日起算 365 天</td><td class="c">5.4.3</td></tr>
+  <tr><td class="c">5</td><td>结算出单时间</td><td>由每月 1 日改为 2 日 02:00，给月末断网补录留 1 天</td><td class="c">5.9.3</td></tr>
+  <tr><td class="c">6</td><td>核销记录的单价快照</td><td>核销时原样抄录结算单价，保证调价只影响之后的核销</td><td class="c">5.5.4、6.3.5</td></tr>
+  <tr><td class="c">7</td><td>学生卡限购</td><td>同一证件限 1 张学生卡</td><td class="c">4.1 U2</td></tr>
+  <tr><td class="c">8</td><td>断网时的放行口径</td><td>系统不提供离线核销；景区按纸质登记并自行决定是否放行，次日补录</td><td class="c">5.6</td></tr>
+</table>
+<h3>E.3 遗留事项</h3>
+<table>
+  <tr><th class="c" style="width:5%">#</th><th style="width:28%">事项</th><th>说明与建议</th></tr>
+  <tr><td class="c">1</td><td>确认「记次数」的理解</td><td>见 E.2 第 1 条；确认后即可按本文档开发</td></tr>
+  <tr><td class="c">2</td><td>V5 业务方案归档</td><td>开发文档引用的《启动方案 V5》不在项目目录中，请归档一份以便核对定价、卡量、预算</td></tr>
+  <tr><td class="c">3</td><td>封顶核减是人工控制点</td><td>本期预算上限靠财务每月确认「封顶核减」兜住；系统已做硬控制，财务手册里要写成固定步骤</td></tr>
+  <tr><td class="c">4</td><td>合同必须写入的四条</td><td>单卡年度封顶 33.30 元；10 日未提异议视为确认；兑换码领取后 90 天未实名作废；卡开出后不退款</td></tr>
+  <tr><td class="c">5</td><td>新增页面的工时</td><td>相对 V1.0 的 38 页：新增 10 页（U4a、U13、U14、U15、V1a、V2a、V4b、V7、G0、G0a），合并 3 页（卡产品 + 价格规则、商户 + 权益），移除 1 页（P1 看板），共 45 页；排期时按此核算工时</td></tr>
+  <tr><td class="c">6</td><td>二期候选</td><td>封顶自动核减 / 实时计费、手输二次校验、完整数据看板、风控策略、学信网核验、多产品分产品结算</td></tr>
+</table>
+
+</div>
+</body>
+</html>

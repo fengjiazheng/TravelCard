@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>阳泉文旅卡系统原型 · 阶段一（分阶段开发）</title>
+<style>
+:root{--blue:#1565C0;--deep:#0D47A1;--line:#DDE5EE;--ink:#263238;--mut:#78909C;--red:#C62828;--green:#2E7D32;--amb:#EF6C00;--grey:#B0BEC5}
+*{box-sizing:border-box}
+body{margin:0;background:#EDF1F5;color:var(--ink);font:14px/1.6 "Noto Sans CJK SC","Noto Sans SC","Microsoft YaHei",sans-serif}
+svg.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;vertical-align:middle}
+header{background:linear-gradient(100deg,#0D47A1,#1976D2);color:#fff;padding:13px 22px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header h1{font-size:19px;margin:0;letter-spacing:.5px}
+header .badge{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.5);padding:2px 11px;border-radius:20px;font-size:11.5px}
+header .toggle{display:flex;align-items:center;gap:6px;font-size:11.5px;opacity:.94;cursor:pointer;margin-left:auto;white-space:nowrap}
+header .toggle input{appearance:none;-webkit-appearance:none;width:28px;height:15px;border-radius:8px;background:rgba(255,255,255,.32);position:relative;cursor:pointer;margin:0;outline:none}
+header .toggle input::after{content:"";position:absolute;top:2px;left:2px;width:11px;height:11px;border-radius:50%;background:#fff;transition:left .15s}
+header .toggle input:checked{background:#fff}
+header .toggle input:checked::after{left:15px;background:var(--blue)}
+header .desc{font-size:11.5px;opacity:.88;text-align:right}
+.phasebar{display:flex;gap:9px;padding:9px 22px;background:#fff;border-bottom:1px solid var(--line)}
+.phase{flex:1;border:1px solid var(--line);border-radius:8px;padding:7px 13px;background:#F8FAFC;position:relative}
+.phase.on{border-color:var(--blue);background:#E8F2FD;box-shadow:inset 3px 0 0 var(--blue)}
+.phase .pn{font-size:10px;letter-spacing:1px;color:var(--mut)}
+.phase .pt{font-weight:800;color:var(--deep);font-size:13.5px}
+.phase.future{opacity:.62;border-style:dashed;background:#FAFBFC}
+.phase.future .pt{color:#607D8B}
+.phase small{display:block;color:var(--mut);font-size:10.5px;margin-top:1px}
+.phase .flag{position:absolute;right:10px;top:8px;font-size:10.5px;color:var(--blue);font-weight:800}
+.wrap{display:flex;align-items:stretch;min-height:calc(100vh - 150px)}
+.side{width:198px;background:#fff;border-right:1px solid var(--line);padding:10px 0;flex-shrink:0}
+.side .grp{font-size:10.5px;color:#B0BEC5;padding:11px 16px 4px;letter-spacing:2px}
+.tab{padding:9px 14px;cursor:pointer;border-left:3px solid transparent;font-size:12.8px;color:#455A64;display:flex;justify-content:space-between;align-items:center;gap:4px}
+.tab:hover{background:#F5F8FC}
+.tab.on{background:#E8F2FD;border-left-color:var(--blue);color:var(--deep);font-weight:800}
+.tab .mini{font-size:10px;color:var(--mut);font-weight:400;white-space:nowrap}
+.tab.ph{color:#90A4AE}
+.tab.ph.on{background:#F2F4F6;border-left-color:var(--grey);color:#607D8B}
+.navbox{width:184px;background:#FAFCFE;border-right:1px solid var(--line);padding:12px 0;flex-shrink:0}
+.navbox .nh{font-size:10.5px;color:var(--mut);padding:0 14px 8px;letter-spacing:1px}
+.nav{padding:7px 13px;cursor:pointer;font-size:12.2px;color:#546E7A;border-left:2px solid transparent;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav:hover{background:#EFF5FB}
+.nav.on{background:#E8F2FD;border-left-color:var(--blue);color:var(--deep);font-weight:700}
+.main{flex:1;min-width:0;padding:14px 20px 24px;display:flex;flex-direction:column;align-items:center;gap:11px}
+.crumb{align-self:flex-start;color:var(--mut);font-size:11.5px}
+.crumb b{color:var(--deep)}
+.hint{max-width:940px;color:var(--mut);font-size:11.5px;text-align:center}
+/* 手机 */
+.phone{width:342px;height:664px;background:#fff;border:9px solid #263238;border-radius:32px;box-shadow:0 14px 34px rgba(38,50,56,.22);overflow:hidden}
+.pi{height:100%;display:flex;flex-direction:column}
+.sb{height:25px;display:flex;justify-content:space-between;align-items:center;padding:0 14px;font-size:9.5px;color:#546E7A;flex-shrink:0;background:#fff}
+.sb .sr{display:flex;align-items:center;gap:4px}
+.sig{display:inline-flex;align-items:flex-end;gap:1.5px;height:9px}
+.sig i{display:block;width:2.5px;background:#37474F;border-radius:1px}
+.sig i:nth-child(1){height:3px}.sig i:nth-child(2){height:5px}.sig i:nth-child(3){height:7px}.sig i:nth-child(4){height:9px}
+.bat{position:relative;display:inline-block;width:19px;height:9px;border:1px solid #546E7A;border-radius:2.5px}
+.bat::before{content:"";position:absolute;left:1px;top:1px;bottom:1px;width:14px;background:#2E7D32;border-radius:1px}
+.bat::after{content:"";position:absolute;right:-3px;top:2px;width:2px;height:3px;background:#546E7A;border-radius:0 1px 1px 0}
+.ab{height:41px;border-bottom:1px solid #EDF1F5;display:grid;grid-template-columns:74px 1fr 74px;align-items:center;padding:0 9px 0 5px;flex-shrink:0;background:#fff}
+.ab .bk{width:28px;height:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#37474F;border-radius:50%}
+.ab .bk:hover{background:#F2F5F9}
+.ab .bk .ic{width:21px;height:21px}
+.ab .tt{font-size:14.5px;font-weight:800;color:var(--deep);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cap{justify-self:end;display:inline-flex;align-items:center;height:24px;border:1px solid #E3E8ED;border-radius:12px;background:#F4F6F8;overflow:hidden;color:#37474F}
+.cap i{display:flex;align-items:center;justify-content:center;width:29px;height:100%;font-style:normal;font-weight:800;letter-spacing:1px}
+.cap i+i{border-left:1px solid #E3E8ED}
+.cap .ic{width:15px;height:15px}
+.pi.dark .sb{background:#0E1620;border-bottom:1px solid #1C2733;color:#B0BEC5}
+.pi.dark .sig i{background:#B0BEC5}.pi.dark .bat{border-color:#B0BEC5}
+.pi.dark .ab{background:#0E1620;border-bottom:1px solid #1C2733}
+.pi.dark .ab .bk,.pi.dark .ab .tt{color:#fff}
+.pi.dark .cap{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:#B0BEC5}
+.pi.dark .cap i+i{border-left-color:rgba(255,255,255,.18)}
+.bd{flex:1;overflow:auto;padding:11px 12px 14px;background:#F5F7FA;scrollbar-width:thin;scrollbar-color:#CFD8DC transparent}
+.bd.dark{background:#0E1620;color:#fff}
+.bd::-webkit-scrollbar,.pcc::-webkit-scrollbar,.pcm::-webkit-scrollbar{width:5px}
+.bd::-webkit-scrollbar-thumb,.pcc::-webkit-scrollbar-thumb,.pcm::-webkit-scrollbar-thumb{background:#CFD8DC;border-radius:3px}
+.bn{height:53px;border-top:1px solid #E4EAF0;background:#fff;display:flex;flex-shrink:0}
+.bn div{flex:1;text-align:center;font-size:9px;color:#90A4AE;padding-top:6px;cursor:pointer}
+.bn div.on{color:var(--blue);font-weight:800}
+.bn div.on .ic{stroke-width:2.1}
+.bn .ni{display:flex;align-items:center;justify-content:center;width:22px;height:22px;margin:0 auto 1px}
+.bn .ni .ic{width:20px;height:20px}
+.bn em{display:block;font-style:normal;font-weight:400}
+/* PC */
+.pc{width:930px;height:636px;background:#fff;border:1px solid #CFD8DC;border-radius:9px;box-shadow:0 12px 30px rgba(38,50,56,.16);overflow:hidden;display:flex;flex-direction:column}
+.pct{height:33px;background:#F5F7FA;border-bottom:1px solid #E4EAF0;display:flex;align-items:center;padding:0 12px;gap:5px;font-size:10.5px;color:#90A4AE;flex-shrink:0}
+.pct i{width:9px;height:9px;border-radius:50%;background:#EF9A9A;display:inline-block}
+.pct i:nth-child(2){background:#FFE082}.pct i:nth-child(3){background:#A5D6A7}
+.pct b{color:#37474F;margin-left:9px;font-size:11.5px}
+.pcb{flex:1;display:flex;min-height:0}
+.pcm{width:156px;background:#0D47A1;color:#BFD8F5;padding:11px 0;flex-shrink:0;overflow:auto;scrollbar-width:thin}
+.pcm div{padding:7px 12px 7px 11px;font-size:11.3px;display:flex;align-items:center;gap:7px}
+.pcm div .ic{width:14px;height:14px}
+.pcm div.on{background:#1565C0;color:#fff;font-weight:800;border-left:3px solid #90CAF9;padding-left:8px}
+.pcm .mg{font-size:9.5px;color:#7FA9DC;padding:10px 12px 2px;letter-spacing:1px;display:block}
+.pcc{flex:1;padding:15px 18px;overflow:auto;min-width:0;scrollbar-width:thin;scrollbar-color:#CFD8DC transparent}
+/* 扩展位 */
+.ext{width:800px;min-height:520px;background:#fff;border:1px dashed #B0BEC5;border-radius:10px;box-shadow:0 10px 26px rgba(38,50,56,.10);padding:24px 30px}
+.ext .stamp{display:inline-block;background:#ECEFF1;color:#607D8B;border:1px dashed #B0BEC5;border-radius:20px;padding:3px 14px;font-size:11.5px;font-weight:800}
+.ext h2{font-size:20px;color:#455A64;margin:12px 0 4px}
+.ext .sub{color:var(--mut);font-size:12px;margin-bottom:16px}
+/* 通用组件 */
+.card{background:#fff;border:1px solid #E4EAF0;border-radius:9px;padding:10px 12px;margin-bottom:9px}
+.card .ttl{font-weight:800;color:var(--deep);font-size:12.8px;margin-bottom:6px}
+.banner{position:relative;overflow:hidden;background:linear-gradient(120deg,#0D47A1,#1976D2,#42A5F5);color:#fff;border-radius:10px;padding:15px 14px;margin-bottom:10px}
+.banner>:not(.deco){position:relative}
+.banner .deco{position:absolute;right:-4px;bottom:-1px;width:58%;height:auto;pointer-events:none}
+.banner h3{margin:0 0 5px;font-size:16px}
+.banner p{margin:0;font-size:10.8px;opacity:.92}
+.banner.sm{padding:12px 13px}
+.bchips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.bchips span{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:1px 8px;font-size:9.8px}
+.price{color:var(--red);font-weight:800;font-size:20px}
+.price i{font-style:normal;font-size:12px;margin-right:1px}
+.tag{display:inline-block;background:#E8F2FD;color:var(--blue);border-radius:4px;padding:1px 7px;font-size:10px;margin-right:4px}
+.tag.g{background:#E8F5E9;color:var(--green)}.tag.a{background:#FFF3E0;color:var(--amb)}.tag.r{background:#FFEBEE;color:var(--red)}.tag.p{background:#ECEFF1;color:#607D8B}
+.btn{display:block;width:100%;background:var(--blue);color:#fff;text-align:center;border-radius:7px;padding:9px;font-weight:800;font-size:12.8px;cursor:pointer;border:none;margin-top:7px;font-family:inherit;transition:background .15s,transform .1s}
+.btn:hover{background:#0D47A1}
+.btn:active{transform:scale(.985)}
+.btn .ic{margin-right:4px;vertical-align:-3px}
+.btn.ghost{background:#fff;color:var(--blue);border:1px solid var(--blue)}
+.btn.ghost:hover{background:#F2F8FE}
+.btn.amb{background:var(--amb)}.btn.amb:hover{background:#D95F00}
+.btn.sm{width:auto;display:inline-block;padding:5px 12px;font-size:10.8px;margin:0}
+.btn.disabled{background:#ECEFF1;color:#90A4AE;cursor:default}
+.btnrow{display:flex;gap:8px}
+.btnrow .btn{flex:1;margin-top:7px}
+.dock{position:sticky;bottom:-14px;margin:9px -12px -14px;padding:8px 12px 10px;background:#fff;border-top:1px solid #E4EAF0;z-index:2}
+.dock .btn{margin-top:0}
+.dock.dark{background:#0E1620;border-top-color:#1C2733}
+.row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px dashed #EDF1F5;font-size:11.8px;gap:8px}
+.row:last-child{border-bottom:none}
+.row .k{color:var(--mut);flex-shrink:0}
+.row.go{cursor:pointer}
+.vbtn{display:flex;align-items:center;gap:6px;justify-content:flex-end}
+.li{display:flex;gap:9px;align-items:center;background:#fff;border:1px solid #E4EAF0;border-radius:8px;padding:8px 9px;margin-bottom:7px}
+.li.go{cursor:pointer}
+.li.go:hover{border-color:#BBDCF8}
+.li .ic{width:33px;height:33px;border-radius:8px;background:#E8F2FD;color:var(--blue);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex-shrink:0}
+.li .ic.g1{background:linear-gradient(135deg,#1E88E5,#0D47A1);color:#fff}
+.li .ic.g2{background:linear-gradient(135deg,#26A69A,#00695C);color:#fff}
+.li .ic.g3{background:linear-gradient(135deg,#7E57C2,#4527A0);color:#fff}
+.li .ic.g4{background:linear-gradient(135deg,#EF6C00,#BF360C);color:#fff}
+.li .ic.g5{background:linear-gradient(135deg,#29B6F6,#0277BD);color:#fff}
+.li .ic.g6{background:linear-gradient(135deg,#66BB6A,#2E7D32);color:#fff}
+.li .tx{flex:1;min-width:0}
+.li .tx b{display:block;font-size:12.2px}
+.li .tx small{color:var(--mut);font-size:10.3px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0}
+.tile{background:#fff;border:1px solid #E4EAF0;border-radius:8px;text-align:center;padding:9px 2px;font-size:10px;cursor:pointer}
+.tile:hover{border-color:#BBDCF8}
+.tile .ic{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#E3F0FC,#D0E6FA);color:var(--blue);margin:0 auto 4px}
+.tile .ic svg{width:18px;height:18px;margin:0}
+.tbl{width:100%;border-collapse:collapse;font-size:11px;background:#fff}
+.tbl th{background:#E8F2FD;color:var(--deep);padding:6px 7px;text-align:left;font-weight:700;border-bottom:1px solid #D6E4F5;white-space:nowrap}
+.tbl td{padding:5px 7px;border-bottom:1px solid #EDF1F5;vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl.nw td,.tbl.nw th{white-space:nowrap}
+.note{background:#FFF8E1;border-left:3px solid var(--amb);padding:7px 10px;font-size:10.8px;color:#6D4C41;border-radius:0 6px 6px 0;margin:8px 0}
+.note.b{background:#E8F2FD;border-left-color:var(--blue);color:#37474F}
+.note.g{background:#E8F5E9;border-left-color:var(--green);color:#1B5E20}
+.note.r{background:#FFEBEE;border-left-color:var(--red);color:#B71C1C}
+.mut{color:var(--mut);font-size:10.5px}
+.placeholder{background:repeating-linear-gradient(45deg,#F8FAFC,#F8FAFC 8px,#EFF2F5 8px,#EFF2F5 16px);border:1px dashed #CFD8DC;border-radius:8px;padding:11px;text-align:center;color:#90A4AE;font-size:10.8px;margin:8px 0}
+.qr{background:#fff;border-radius:12px;padding:13px;width:278px;margin:12px auto 10px}
+.qr svg{display:block;width:100%;height:auto}
+.drow{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:8px}
+.dcode{font-family:Consolas,monospace;font-size:21px;letter-spacing:2px;color:#fff;font-weight:800}
+.cd{position:relative;width:64px;height:64px;flex-shrink:0}
+.cd svg{width:100%;height:100%;transform:rotate(-90deg)}
+.cd circle{fill:none;stroke-width:4}
+.cd-bg{stroke:rgba(255,255,255,.14)}
+.cd-fg{stroke:#64B5F6;stroke-linecap:round;transition:stroke-dashoffset 1s linear,stroke .3s}
+.cd b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff}
+.cd.low .cd-fg{stroke:#EF5350}
+.cd.low b{color:#EF9A9A}
+.dc-top{text-align:center;font-size:10.8px;color:#B0BEC5;margin-top:2px}
+.dc-hint{text-align:center;color:#78909C;font-size:10px}
+.dc-name{text-align:center;font-size:12.5px;font-weight:800;margin-top:8px}
+.dc-sub{text-align:center;color:#90A4AE;font-size:10.5px;margin-top:3px}
+.dc-chips{display:flex;justify-content:center;flex-wrap:wrap;gap:5px;margin-top:9px}
+.dc-chips span{border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:1px 8px;font-size:9.6px;color:#B0BEC5}
+.ok{width:72px;height:72px;border-radius:50%;background:#2E7D32;color:#fff;display:flex;align-items:center;justify-content:center;font-size:36px;margin:26px auto 12px}
+.okbox{text-align:center;padding:10px 0 6px}
+.okbox .avatar{margin:0 auto 7px}
+.okbox>b{display:block;font-size:17px;margin:2px 0}
+.auto{height:3px;background:#E8EEF5;border-radius:2px;margin:8px 30px 0;overflow:hidden}
+.auto i{display:block;height:100%;width:0;background:var(--green);animation:auto 2.6s linear forwards}
+@keyframes auto{to{width:100%}}
+.phases3{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:11px}
+.ph3{border:1px solid var(--line);border-radius:8px;padding:9px;background:#F8FAFC}
+.ph3.on{border-color:var(--blue);background:#E8F2FD}
+.ph3 b{display:block;color:var(--deep);font-size:11.8px}
+.ph3 small{color:var(--mut);font-size:10.3px}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.kpi div{background:#F8FAFC;border:1px solid var(--line);border-radius:8px;padding:8px;text-align:center}
+.kpi b{display:block;font-size:17px;color:var(--deep);line-height:1.3}
+.kpi small{color:var(--mut);font-size:10px}
+.bar{height:7px;background:#E8EEF5;border-radius:4px;overflow:hidden;margin:4px 0}
+.bar i{display:block;height:100%;background:var(--blue)}
+.field{background:#F7F9FC;border:1px solid #E4EAF0;border-radius:6px;padding:7px 9px;margin-bottom:7px;font-size:11.5px;color:#90A4AE}
+.field b{color:#37474F;font-weight:600}
+/* 首页 / 卡包 / 列表 */
+.strip{display:flex;align-items:center;gap:10px;background:linear-gradient(120deg,#FFF7EE,#FFF3E0 60%,#FFE0B2);border:1px solid #FFCC80;border-radius:10px;padding:10px 11px;margin-bottom:9px;cursor:pointer}
+.strip .sic{width:36px;height:36px;border-radius:10px;background:var(--amb);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.strip .sic .ic{width:20px;height:20px}
+.strip .stx{flex:1;min-width:0}
+.strip .stx b{display:block;font-size:12.8px;color:#8D3B00}
+.strip .stx small{display:block;font-size:10.3px;color:#A9601A;margin-top:1px}
+.strip .btn{white-space:nowrap;flex-shrink:0}
+.prod{display:flex;align-items:center;gap:10px}
+.art{width:64px;height:64px;border-radius:10px;background:linear-gradient(135deg,#0D47A1,#1E88E5 60%,#42A5F5);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font-size:11.5px;font-weight:800;line-height:1.35;letter-spacing:1px;flex-shrink:0;position:relative;overflow:hidden}
+.art::after{content:"";position:absolute;right:-14px;bottom:-18px;width:60px;height:40px;background:rgba(255,255,255,.16);border-radius:50%}
+.prod .ptx{flex:1;min-width:0}
+.prod .ptx b{display:block;font-size:12.8px}
+.prod .ptx small{color:var(--mut);font-size:10.3px}
+.sec{display:flex;justify-content:space-between;align-items:center;margin:11px 0 7px}
+.sec b{font-size:12.8px;color:var(--deep)}
+.sec span{font-size:10.5px;color:var(--mut);cursor:pointer}
+.search{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #E4EAF0;border-radius:8px;padding:7px 10px;font-size:11.5px;color:#90A4AE;margin-bottom:8px}
+.search .ic{width:14px;height:14px}
+.chips{display:flex;gap:6px;margin-bottom:9px}
+.chip{border:1px solid #DDE5EE;border-radius:14px;padding:2px 10px;font-size:10.8px;color:#546E7A;background:#fff;white-space:nowrap;cursor:pointer}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:800}
+.imgph{height:96px;border-radius:9px;background:linear-gradient(135deg,#1976D2,#0D47A1);color:rgba(255,255,255,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10.5px;margin-bottom:9px;position:relative;overflow:hidden}
+.imgph .ic{width:26px;height:26px;margin-bottom:3px}
+.face{position:relative;overflow:hidden;border-radius:12px;padding:14px 14px 12px;color:#fff;background:linear-gradient(125deg,#0D47A1,#1565C0 55%,#1E88E5);margin-bottom:7px;box-shadow:0 6px 16px rgba(13,71,161,.22)}
+.face>:not(.deco){position:relative}
+.face .deco{position:absolute;right:-4px;bottom:-1px;width:60%;height:auto;pointer-events:none}
+.face .fnm{font-size:15px;font-weight:800;letter-spacing:.5px}
+.face .fnm small{font-weight:600;opacity:.8}
+.face .fno{font-family:Consolas,monospace;font-size:11px;opacity:.85;margin-top:3px;letter-spacing:.5px}
+.face .ft{display:flex;justify-content:space-between;align-items:flex-end;margin-top:16px;font-size:10.5px;line-height:1.5}
+.face .fst{font-weight:800;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.4);border-radius:10px;padding:1px 9px}
+.sw{display:flex;align-items:center;justify-content:center;gap:8px;font-size:10.8px;color:var(--mut);margin:-2px 0 3px}
+.sw span{cursor:pointer;color:var(--blue);font-weight:800;padding:0 8px;font-size:13px}
+.sw b{color:var(--deep)}
+.me{display:flex;align-items:center;gap:10px;padding:2px 2px 10px}
+.me b{font-size:13.5px}
+.avatar{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#42A5F5,#1565C0);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;flex-shrink:0}
+.cell{display:flex;align-items:center;gap:9px;padding:8px 2px;border-bottom:1px dashed #EDF1F5;cursor:pointer}
+.card .cell:last-child{border-bottom:none}
+.cell:hover{background:#F7FAFD}
+.cell .ci{width:27px;height:27px;border-radius:8px;background:#E8F2FD;color:var(--blue);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.cell .ci .ic{width:16px;height:16px}
+.cell .ct{flex:1;min-width:0}
+.cell .ct b{display:block;font-size:12.2px}
+.cell .ct small{display:block;color:var(--mut);font-size:10.3px}
+.cell .ar{color:#B0BEC5;font-size:15px}
+.cell.hot .ci{background:#FFF3E0;color:var(--amb)}
+ul.bl{margin:0;padding-left:15px;font-size:11.3px;color:#455A64}
+ul.bl li{margin:2px 0}
+.ck{display:flex;align-items:flex-start;gap:6px;font-size:10.8px;color:#546E7A;margin-top:5px}
+.ck i{flex-shrink:0;width:14px;height:14px;border-radius:50%;background:var(--green);color:#fff;font-style:normal;font-size:9px;display:flex;align-items:center;justify-content:center;margin-top:2px}
+details.faq{background:#fff;border:1px solid #E4EAF0;border-radius:8px;padding:9px 11px;margin-bottom:7px;font-size:11.8px}
+details.faq summary{cursor:pointer;font-weight:800;color:#263238;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px}
+details.faq summary::-webkit-details-marker{display:none}
+details.faq summary::after{content:"+";color:#90A4AE;font-weight:800;font-size:14px}
+details.faq[open] summary::after{content:"−"}
+details.faq p{margin:7px 0 0;color:#546E7A;font-size:11px;line-height:1.7}
+/* 工会团购 H5 */
+.steps{display:flex;align-items:flex-start;margin:0 0 12px}
+.steps .st{flex:1;min-width:0;text-align:center;position:relative;font-size:9.5px;color:#90A4AE}
+.steps .st::before{content:"";position:absolute;top:10px;left:-50%;width:100%;height:2px;background:#E4EAF0}
+.steps .st:first-child::before{display:none}
+.steps .st.done::before,.steps .st.on::before{background:var(--blue)}
+.steps .st i{position:relative;z-index:1;display:inline-flex;width:21px;height:21px;border-radius:50%;background:#fff;border:1px solid #CFD8DC;color:#90A4AE;font-size:10px;font-weight:800;align-items:center;justify-content:center;font-style:normal}
+.steps .st.done i{background:#9CCC65;border-color:#9CCC65;color:#fff}
+.steps .st.on i{background:var(--blue);border-color:var(--blue);color:#fff}
+.steps .st em{display:block;font-style:normal;margin-top:3px;line-height:1.3}
+.steps .st.on em{color:var(--deep);font-weight:800}
+.steps .st em b{display:block;font-weight:600;color:var(--amb);font-size:9px}
+.qrow{display:flex;align-items:center;gap:8px;padding:7px 9px;border:1px solid #DDE5EE;border-radius:8px;margin-bottom:6px;font-size:11.8px;cursor:pointer}
+.qrow.on{border-color:var(--blue);background:#F2F8FE}
+.qrow .rd{width:14px;height:14px;border-radius:50%;border:1.5px solid #B0BEC5;flex-shrink:0}
+.qrow.on .rd{border:4px solid var(--blue)}
+.qrow .qm{margin-left:auto;font-weight:800;color:var(--deep)}
+.qty{display:inline-flex;align-items:center;border:1px solid #DDE5EE;border-radius:6px;overflow:hidden;vertical-align:middle}
+.qty span{width:24px;text-align:center;font-weight:800;color:var(--blue);cursor:pointer}
+.qty b{min-width:56px;text-align:center;font-size:11.5px;border-left:1px solid #DDE5EE;border-right:1px solid #DDE5EE}
+.codebox{display:flex;gap:6px;margin:4px 0 8px}
+.codebox b{flex:1;text-align:center;font-family:Consolas,monospace;font-size:16px;letter-spacing:3px;padding:9px 0 9px 3px;border:1px dashed #B0BEC5;border-radius:8px;background:#fff;color:#263238;min-height:36px}
+.codebox b.cur{border-style:solid;border-color:var(--blue);color:var(--blue)}
+.codebox b.cur::after{content:"|";margin-left:-3px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+/* 核销端 / 后台补充 */
+.flow4{display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--mut);margin-bottom:4px;flex-wrap:wrap}
+.flow4 span.on{color:var(--deep);font-weight:800}
+.ph{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+.ph b{font-size:15px;font-weight:800;color:var(--deep)}
+.ph span{font-size:11px;color:var(--mut)}
+.pc2{display:grid;grid-template-columns:1.25fr 1fr;gap:10px}
+.prog{margin-bottom:5px}
+.prog .row{font-size:11.5px}
+.filters{display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:#fff;border:1px solid #E4EAF0;border-radius:8px;padding:8px 10px;margin-bottom:9px}
+.filters .f{border:1px solid #DDE5EE;background:#F7F9FC;border-radius:6px;padding:4px 10px;font-size:11px;color:#78909C}
+.filters .btn{margin-left:auto}
+.pager{display:flex;justify-content:flex-end;align-items:center;gap:5px;font-size:11px;color:var(--mut);padding:7px 2px 0}
+.pager .pg{min-width:22px;height:22px;line-height:20px;text-align:center;border:1px solid #DDE5EE;border-radius:5px;background:#fff;padding:0 5px}
+.pager .pg.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:800}
+.entry{display:flex;gap:12px;align-items:flex-start}
+.entry .eqr{width:84px;height:84px;flex-shrink:0;border:1px solid var(--line);border-radius:6px;padding:4px;background:#fff}
+.entry .eqr svg{width:100%;height:100%;display:block}
+.entry .lnk{font-family:Consolas,monospace;font-size:11px;color:var(--deep);word-break:break-all;margin-top:2px}
+/* 纯净模式：隐藏手机内的说明标注 */
+.upload{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:112px;border:1px dashed #90CAF9;border-radius:8px;background:#F2F8FE;color:var(--blue);text-align:center}
+.upload .ic{width:26px;height:26px}
+.upload b{font-size:12px;color:var(--ink)}
+.upload span{font-size:10.3px;color:var(--mut)}
+.odr{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.oact{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:7px;margin-top:8px}
+.oact .btn{margin-top:0}
+.ng{width:72px;height:72px;border-radius:50%;background:#C62828;color:#fff;display:flex;align-items:center;justify-content:center;font-size:34px;margin:26px auto 12px}
+.fin{border:1px solid #DDE5EE;background:#F7F9FC;border-radius:6px;padding:3px 10px;font-size:11px;color:#37474F;min-width:150px}
+.clean .phone .note,.clean .phone .placeholder,.clean .phone .demo{display:none}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#263238;color:#fff;padding:9px 20px;border-radius:22px;font-size:11.8px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:99}
+</style>
+</head>
+<body>
+<header>
+  <h1>阳泉文旅卡 · 系统原型</h1>
+  <span class="badge">阶段一 / 本期开发</span>
+  <span class="badge">分阶段 · 预留惠民卡扩展位</span>
+  <label class="toggle" title="隐藏手机内的黄色 / 蓝色说明框，给客户演示纯净界面"><input type="checkbox" id="cleanMode">纯净模式（隐藏说明标注）</label>
+  <div class="desc">原型 V1.3.1 · 2026-11-27｜依据《文旅卡小程序开发文档 V1.0》｜10 万元 · 75 人天 · D28 内测 · D60 上线<br>本期只做「卖卡—实名—动态码—景区核销—按月结算」闭环</div>
+</header>
+<div class="phasebar" id="phasebar"></div>
+<div class="wrap">
+  <div class="side" id="tabs"></div>
+  <div class="navbox" id="navbox"></div>
+  <div class="main">
+    <div class="crumb" id="crumb"></div>
+    <div id="device"></div>
+    <div class="hint" id="hint"></div>
+  </div>
+</div>
+<div id="toast"></div>
+<script>
+/* ============ 分期定义 ============ */
+const PHASES=[
+ {pn:'阶段一 · 本期',pt:'文旅卡（景区权益年卡）',sub:'四端 P0 闭环 · 10 万 / 75 人天 · 已开工',on:true},
+ {pn:'阶段二 · 预留',pt:'惠民卡扩品类 / 微商城 / 私域直播',sub:'文旅卡跑通 6 个月、核销数据稳定后启用',future:true},
+ {pn:'阶段三 · 预留',pt:'全市权益池 / 城市大脑 / 六件套复制',sub:'按县区逐区复制，一次只开一个区',future:true}
+];
+/* ============ 图标 ============ */
+const ICONS={
+ home:'<path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.8V19a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V9.8"/><path d="M9.5 20v-5.5h5V20"/>',
+ card:'<rect x="3" y="5.5" width="18" height="13" rx="2.2"/><path d="M3 10h18"/><path d="M7 14.5h4"/>',
+ wallet:'<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h10a1 1 0 0 1 1 1v2"/><path d="M4 7.5V17a2 2 0 0 0 2 2h11.5A1.5 1.5 0 0 0 19 17.5v-8A1.5 1.5 0 0 0 17.5 8H6.5A2.5 2.5 0 0 1 4 7.5z"/><path d="M14.5 11h4.5v3.5h-4.5a1.75 1.75 0 0 1 0-3.5z"/>',
+ scenic:'<path d="M3 18.5h18"/><path d="M4.5 18.5 10 8.5l3.2 5.6 2-2.9 4.3 7.3z"/><circle cx="17" cy="6.3" r="1.7"/>',
+ user:'<circle cx="12" cy="8.2" r="3.4"/><path d="M4.8 19.5a7.2 7.2 0 0 1 14.4 0"/>',
+ ticket:'<path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h13A1.5 1.5 0 0 1 20 8.5v1.6a1.9 1.9 0 0 0 0 3.8v1.6a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 15.5v-1.6a1.9 1.9 0 0 0 0-3.8z"/><path d="M13.5 7v2.2M13.5 11v2M13.5 14.8V17"/>',
+ record:'<rect x="5" y="3.8" width="14" height="16.4" rx="2"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4"/>',
+ group:'<circle cx="9" cy="8.3" r="2.7"/><path d="M3.6 18.6a5.4 5.4 0 0 1 10.8 0"/><circle cx="16.8" cy="9.3" r="2.1"/><path d="M16 14.4a4.6 4.6 0 0 1 4.5 4.2"/>',
+ users:'<circle cx="9" cy="8.3" r="2.7"/><path d="M3.6 18.6a5.4 5.4 0 0 1 10.8 0"/><path d="M15 5.9a2.7 2.7 0 0 1 0 5M16.6 13.7a5.4 5.4 0 0 1 3.9 4.9"/>',
+ qr:'<rect x="4" y="4" width="6" height="6" rx="1.2"/><rect x="14" y="4" width="6" height="6" rx="1.2"/><rect x="4" y="14" width="6" height="6" rx="1.2"/><path d="M14 14h2.6v2.6H14zM17.4 17.4H20V20h-2.6z"/>',
+ scan:'<path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M4 12h16"/>',
+ keyboard:'<rect x="3" y="6.5" width="18" height="11" rx="2"/><path d="M6.5 10h.01M10 10h.01M13.5 10h.01M17 10h.01M6.5 12.8h.01M10 12.8h.01M13.5 12.8h.01M17 12.8h.01M8 15h8"/>',
+ shield:'<path d="M12 3.5 19 6v5.6c0 4.2-2.8 7.4-7 8.9-4.2-1.5-7-4.7-7-8.9V6z"/><path d="m9 11.8 2.1 2.1 4-4.2"/>',
+ dashboard:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="4.5" rx="1.5"/><rect x="13" y="11.5" width="7" height="8.5" rx="1.5"/><rect x="4" y="14" width="7" height="6" rx="1.5"/>',
+ bag:'<path d="M5.5 8.5h13l-1 10.5a1.5 1.5 0 0 1-1.5 1.3H8a1.5 1.5 0 0 1-1.5-1.3z"/><path d="M8.8 8.5V7a3.2 3.2 0 0 1 6.4 0v1.5"/>',
+ calc:'<rect x="5" y="3.8" width="14" height="16.4" rx="2"/><path d="M8.5 7.5h7v3h-7z"/><path d="M8.5 14h.01M12 14h.01M15.5 14h.01M8.5 17h.01M12 17h.01M15.5 17h.01"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M6 18l1.6-1.6M16.4 7.6 18 6"/>',
+ chart:'<path d="M4 19.5h16"/><path d="M6.5 16v-3.5M11 16V7.5M15.5 16v-5.5M20 16V5"/>',
+ layers:'<path d="m12 4 8.5 4.5L12 13 3.5 8.5z"/><path d="m4.5 12.5 7.5 4 7.5-4M4.5 16.5l7.5 4 7.5-4"/>',
+ clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3.2 2"/>',
+ phone:'<path d="M7 4.5h2.2l1.3 3.6-1.9 1.5a11 11 0 0 0 5.8 5.8l1.5-1.9 3.6 1.3v2.2a1.8 1.8 0 0 1-1.9 1.8C10.5 18.4 5.6 13.5 5.2 6.4A1.8 1.8 0 0 1 7 4.5z"/>',
+ chat:'<path d="M20 13a2 2 0 0 1-2 2H9l-4.5 3.8V15H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"/>',
+ location:'<path d="M12 20.5s-6.5-5.6-6.5-10.3a6.5 6.5 0 0 1 13 0c0 4.7-6.5 10.3-6.5 10.3z"/><circle cx="12" cy="10" r="2.3"/>',
+ chev:'<path d="m9.5 6 6 6-6 6"/>',
+ search:'<circle cx="11" cy="11" r="6.2"/><path d="m15.8 15.8 4.2 4.2"/>',
+ target:'<circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/>',
+ dots:'<circle cx="6" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.3" fill="currentColor" stroke="none"/>'
+};
+/* ============ 渲染 helper ============ */
+const $=id=>document.getElementById(id);
+const ic=(n,st)=>'<svg class="ic" viewBox="0 0 24 24"'+(st?' style="'+st+'"':'')+'>'+ICONS[n]+'</svg>';
+const DECO='<svg class="deco" viewBox="0 0 200 60" preserveAspectRatio="none"><path d="M0 60 48 14 76 46 108 4 152 52 176 28 200 60z" fill="rgba(255,255,255,.10)"/><path d="M0 60 44 34 84 60zM112 60 156 22 200 60z" fill="rgba(255,255,255,.16)"/></svg>';
+const NAVI=[['U1','home','首页'],['U2','card','购卡'],['U5','wallet','卡包'],['U7','scenic','景区'],['U13','user','我的']];
+function nav(on){return '<div class="bn">'+NAVI.map((x,i)=>'<div class="'+(i===on?'on':'')+'" data-go="'+x[0]+'"><span class="ni">'+ic(x[1])+'</span><em>'+x[2]+'</em></div>').join('')+'</div>';}
+function phone(o){
+  var n=o.nav===false?'':nav(o.nav||0);
+  return '<div class="pi'+(o.dark?' dark':'')+'"><div class="sb"><span>9:41</span><span>'+(o.carrier||'阳泉文旅卡')+'</span><span class="sr"><span class="sig"><i></i><i></i><i></i><i></i></span><span class="bat"></span>100%</span></div>'+
+   '<div class="ab"><span class="bk"'+(o.back===false?'':' data-back="1"')+'>'+(o.back===false?'':ic('chev','transform:rotate(180deg)'))+'</span><span class="tt">'+o.title+'</span><span class="cap"><i>'+ic('dots')+'</i><i>'+ic('target')+'</i></span></div>'+
+   '<div class="bd'+(o.dark?' dark':'')+'">'+o.body+'</div>'+n+'</div>';
+}
+const MENUS=[['dashboard','工作台'],['card','卡产品与价格'],['bag','订单管理'],['wallet','卡管理'],['shield','实名审核'],['scenic','商户与权益'],['users','核销员管理'],['scan','核销记录'],['calc','结算管理'],['group','工会管理'],['gear','参数与审计'],['user','账号权限'],['layers','分期与扩展']];
+function pc(mi,body,title){
+  return '<div class="pct"><i></i><i></i><i></i><b>'+(title||'阳泉文旅卡 · 运营管理后台')+'</b><span style="margin-left:auto">内部使用 · 导出带水印</span></div>'+
+   '<div class="pcb"><div class="pcm"><span class="mg">业务管理</span>'+MENUS.map((m,i)=>'<div class="'+(i===mi?'on':'')+'">'+ic(m[0])+m[1]+'</div>').join('')+
+   '<span class="mg" style="margin-top:10px">扩展（未启用）</span><div style="color:#7FA9DC">微商城 · 直播</div><div style="color:#7FA9DC">课堂 · 仓配</div><div style="color:#7FA9DC">分账 · 城市大脑</div></div>'+
+   '<div class="pcc">'+body+'</div></div>';
+}
+function ph(t,sub){return '<div class="ph"><b>'+t+'</b>'+(sub?'<span>'+sub+'</span>':'')+'</div>';}
+function li(init,t,s,extra,go,cls){return '<div class="li'+(go?' go':'')+'"'+(go?' data-go="'+go+'"':'')+'><div class="ic '+(cls||'')+'">'+init+'</div><div class="tx"><b>'+t+'</b><small>'+s+'</small></div>'+(extra||'')+'</div>';}
+function tbl(head,rows,cls){return '<table class="tbl '+(cls||'')+'"><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</table>';}
+function filters(items){return '<div class="filters">'+items.map(x=>'<span class="f">'+x+'</span>').join('')+'<button class="btn sm" data-act="查询">查询</button></div>';}
+function pager(total){return '<div class="pager">共 '+total+' 条<span class="pg on">1</span><span class="pg">2</span><span class="pg">3</span><span class="pg">…</span><span class="pg">›</span></div>';}
+function steps(labels,on,mode){return '<div class="steps">'+labels.map((s,i)=>'<div class="st '+(i<on?'done':i===on?'on':'')+'"><i>'+(i<on?'✓':i+1)+'</i><em>'+s+(i===on&&mode?'<b>'+mode+'</b>':'')+'</em></div>').join('')+'</div>';}
+function cell(icon,t,s,go,hot){return '<div class="cell'+(hot?' hot':'')+'"'+(go?' data-go="'+go+'"':' data-act="'+t+'"')+'><span class="ci">'+ic(icon)+'</span><span class="ct"><b>'+t+'</b><small>'+s+'</small></span><span class="ar">›</span></div>';}
+function progress(l,t,p){p=Math.min(p,100);return '<div class="prog"><div class="row" style="padding-bottom:0"><span class="k">'+l+'</span><span>'+t+'</span></div><div class="bar"><i style="width:'+p+'%"></i></div></div>';}
+function extCard(o){
+  return '<div class="ext"><span class="stamp">扩展位 · '+o.stamp+'</span><h2>'+o.title+'</h2><div class="sub">'+o.sub+'</div>'+
+   '<div class="card"><div class="ttl">本阶段拟接入模块（本期不开发、不设计、不排期）</div>'+
+   o.mods.map(m=>'<div class="row"><span class="k">'+m[0]+'</span><span><span class="tag p">规划中</span>'+m[1]+'</span></div>').join('')+'</div>'+
+   '<div class="card"><div class="ttl">本期已留好的锚点（代码 / 数据层）</div>'+o.hooks.map(h=>'<div class="row"><span class="k">'+h[0]+'</span><span>'+h[1]+'</span></div>').join('')+'</div>'+
+   '<div class="note b"><strong>启用条件：</strong>'+o.cond+'</div>'+
+   '<div class="note"><strong>原型说明：</strong>此处只做占位，不实现页面。阶段一四端已可开工，扩展模块按上述锚点接入，不改动交易与核销主链路。</div></div>';
+}
+/* 伪二维码：仅原型演示用（定位图形 + 伪随机模块） */
+function qrSvg(seed){
+  const N=25,m=[];let s=(seed>>>0)||1;
+  const rnd=()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};
+  for(let y=0;y<N;y++){m.push([]);for(let x=0;x<N;x++)m[y][x]=rnd()<.46?1:0;}
+  const finder=(ox,oy)=>{for(let y=-1;y<8;y++)for(let x=-1;x<8;x++){const yy=oy+y,xx=ox+x;if(yy<0||xx<0||yy>=N||xx>=N)continue;const r=Math.max(Math.min(x,6-x),Math.min(y,6-y));m[yy][xx]=(r===0||r===2||r===3)?1:0;}};
+  finder(0,0);finder(N-7,0);finder(0,N-7);
+  const a=N-9;for(let y=-2;y<=2;y++)for(let x=-2;x<=2;x++)m[a+y][a+x]=Math.max(Math.abs(x),Math.abs(y))!==1?1:0;
+  for(let i=8;i<N-8;i++){m[6][i]=i%2?0:1;m[i][6]=i%2?0:1;}
+  m[13][8]=1;
+  let r='';for(let y=0;y<N;y++){let x=0;while(x<N){if(m[y][x]){let k=x;while(k<N&&m[y][k])k++;r+='<rect x="'+x+'" y="'+y+'" width="'+(k-x)+'" height="1"/>';x=k;}else x++;}}
+  return '<svg viewBox="0 0 '+N+' '+N+'" shape-rendering="crispEdges" fill="#0E1620">'+r+'</svg>';
+}
+function genCode(seed){const A='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';let s=seed>>>0,out='';for(let i=0;i<12;i++){s=(Math.imul(s,1103515245)+12345)>>>0;out+=A[(s>>>19)&31];}return out.slice(0,4)+'-'+out.slice(4,8)+'-'+out.slice(8,12);}
+/* ============ 页面数据 ============ */
+const G=[];
+const GSTEPS=['团购下单','合同发票','款项确认','发放','进度对账'];
+const SCENIC_TBL=tbl(['景区','档位','本卡权益'],[['娘子关','A','免首道门票'],['藏山','A','免首道门票'],['冠山','B','免首道门票'],['固关长城','B','免首道门票'],['翠枫山','B','免首道门票'],['大汖温泉','D','协议价 8 折']]);
+/* --- 端1 用户端小程序（文档 4.2.1 的 12 页 + 我的） --- */
+G.push({name:'用户端小程序',mini:'本期 · 16 屏',ph:false,screens:[
+ {id:'U1',n:'U1 首页',d:'phone',html:phone({title:'阳泉文旅卡',nav:0,back:false,body:
+  '<div class="banner">'+DECO+'<h3>阳泉文旅权益年卡 2027</h3><p>一卡在手 · 畅游阳泉｜首批拟对接 6 家景区<br>权益凭证 · 不设余额 · 不充值</p><div class="bchips"><span>免首道门票</span><span>实名激活起 365 天</span><span>每景区每日 1 次</span></div></div>'+
+  '<div class="grid">'+
+   '<div class="tile" data-go="U2"><span class="ic">'+ic('card')+'</span>购卡</div>'+
+   '<div class="tile" data-go="U10"><span class="ic">'+ic('ticket')+'</span>兑换码</div>'+
+   '<div class="tile" data-go="U7"><span class="ic">'+ic('scenic')+'</span>景区</div>'+
+   '<div class="tile" data-go="U5"><span class="ic">'+ic('wallet')+'</span>卡包</div>'+
+   '<div class="tile" data-go="U9"><span class="ic">'+ic('record')+'</span>记录</div></div>'+
+  '<div class="strip" data-go="G0"><span class="sic">'+ic('group')+'</span><span class="stx"><b>工会团购 · 企业采购</b><small>万张起 ¥88 · 对公转账 · 专票</small></span><button class="btn sm amb" data-go="G0">工会团购 ›</button></div>'+
+  '<div class="card"><div class="prod"><div class="art">文旅<br>年卡</div><div class="ptx"><b>阳泉文旅权益年卡 2027</b><span class="price"><i>¥</i>98</span> <small>市民价｜工会 ¥88 起 · 学生 ¥49</small></div></div><button class="btn" data-go="U2">立即购买</button></div>'+
+  '<div class="sec"><b>权益景区</b><span data-go="U7">全部 6 家 ›</span></div>'+
+  li('娘','娘子关景区','A 档 · 免首道门票 · 平定县','<span class="tag g">免票</span>','U8','g1')+
+  li('藏','藏山景区','A 档 · 免首道门票 · 盂县','<span class="tag g">免票</span>','U8','g2')+
+  '<div class="placeholder">更多服务（餐饮 · 住宿 · 娱乐 · 购物）｜阶段二开放</div>'})},
+ {id:'U2',n:'U2 卡产品详情',d:'phone',html:phone({title:'卡产品详情',nav:1,body:
+  '<div class="banner sm">'+DECO+'<h3>阳泉文旅权益年卡 2027</h3><p>权益凭证 · 无余额 · 无充值 · 无提现</p><div class="bchips"><span>实名激活起 365 天</span><span>一证最多 2 张</span></div></div>'+
+  '<div class="card"><div class="ttl">价格（按身份自动匹配）</div>'+
+   '<div class="row"><span class="k">市民价</span><span class="price"><i>¥</i>98</span></div>'+
+   '<div class="row"><span class="k">工会渠道价</span><span class="vbtn">¥88（≥1 万张）<button class="btn sm amb" data-go="G0">工会团购</button></span></div>'+
+   '<div class="row"><span class="k">学生价</span><span>¥49（限 3,000 张 · 需学生证审核）</span></div>'+
+   '<div class="row go" data-go="U10"><span class="k">已有兑换码</span><span style="color:var(--blue);font-weight:700">去激活 ›</span></div></div>'+
+  '<div class="card"><div class="ttl">权益景区（首批拟对接 6 家）</div>'+SCENIC_TBL+'</div>'+
+  '<div class="card"><div class="ttl">使用规则</div><ul class="bl"><li>一证最多 2 张卡，每景区每日限 1 次，年次数不限</li><li>法定节假日按景区约定，以景区详情页的不可用日期为准</li><li>入园出示 30 秒动态码，检票员核对脱敏姓名</li></ul></div>'+
+  '<div class="card"><div class="ttl">退改规则（请务必阅读）</div>'+tbl(['情形','规则'],[['开卡后','<b style="color:#C62828">不支持退款</b>（支付成功即开卡）'],['个人自购卡 · 超 90 天未实名','系统自动原路全额退款'],['学生证审核不通过','7 天内二选一：补差价转市民价 / 全额退款；逾期自动全额退'],['其他特殊情况','联系客服申请，客服受理、财务审核']])+'</div>'+
+  '<div class="row go" data-go="U12" style="padding:6px 2px"><span class="k" style="color:var(--ink);font-weight:700">常见问题</span><span class="mut">退卡 / 节假日 / 实名 ›</span></div>'+
+  '<div class="dock"><div class="btnrow"><button class="btn ghost" data-go="G0">'+ic('group')+'工会团购</button><button class="btn" data-go="U3">立即购买 ¥98</button></div></div>'})},
+ {id:'U3',n:'U3 确认订单',d:'phone',html:phone({title:'确认订单',nav:1,body:
+  '<div class="card"><div class="ttl">商品</div><div class="prod"><div class="art" style="width:52px;height:52px;font-size:10.5px">文旅<br>年卡</div><div class="ptx"><b>阳泉文旅权益年卡 2027</b><small>实名激活起 365 天 · 一证最多 2 张</small></div></div>'+
+   '<div class="row" style="margin-top:8px"><span class="k">数量</span><span><span class="qty"><span data-act="减少数量">−</span><b>1</b><span data-act="增加数量">＋</span></span></span></div></div>'+
+  '<div class="card"><div class="ttl">订单信息</div><div class="row"><span class="k">购买渠道</span><span>市民</span></div><div class="row"><span class="k">单价</span><span>¥98.00</span></div><div class="row"><span class="k">优惠</span><span>—</span></div><div class="row"><span class="k">实付</span><span class="price"><i>¥</i>98.00</span></div></div>'+
+  '<div class="card"><div class="ttl">发票信息</div><div class="field">抬头类型：<b>个人 / 单位</b></div><div class="field">税号：<b>单位抬头时按需填写</b></div></div>'+
+  '<div class="note r"><strong>退改规则：</strong>卡一经开出不支持退款。例外：个人自购卡超 90 天未实名自动全额退；学生证审核不通过可补差价或全额退。详见《退卡规则》。</div>'+
+  '<div class="ck" style="margin:2px 2px 0"><i>✓</i><span>我已阅读并知悉《用户协议》《退卡规则》：卡开出后不支持退款</span></div>'+
+  '<div class="note"><strong>流程说明：</strong>先支付、后实名。支付回调触发开卡事件，生成待实名卡实例；个人自购卡未实名超 90 天自动原路退款。</div>'+
+  '<div class="dock"><div class="btnrow"><span style="align-self:center;font-size:11px;color:var(--mut)">实付 <b class="price" style="font-size:17px"><i>¥</i>98.00</b></span><button class="btn" data-go="U4" data-msg="支付成功，进入实名认证" style="flex:0 0 150px">微信支付</button></div></div>'})},
+ {id:'U4',n:'U4 实名认证',d:'phone',html:phone({title:'实名认证',nav:4,body:
+  '<div class="note b" style="margin-top:0"><strong>待实名卡：</strong>YQ2600005678 · 2026-11-26 支付成功 · 请在 90 天内完成实名，逾期自动全额退款</div>'+
+  '<div class="card"><div class="ttl">持卡人信息（敏感信息加密存储）</div>'+
+  '<div class="field">姓名：<b>张 *</b></div><div class="field">身份证号：<b>1403 ********** 1234</b></div><div class="field">手机号：<b>138 **** 5678</b></div>'+
+  '<div class="ck"><i>✓</i><span>已单独同意《个人信息处理授权》（信息保存至卡到期后 2 年，可申请删除）</span></div>'+
+  '<div class="ck"><i>✓</i><span>已阅读并同意《用户协议》《退卡规则》</span></div></div>'+
+  '<div class="note b">同一身份证最多绑定 <strong>2 张</strong>有效卡；身份证 AES-256 加密，仅存密文 + 后 4 位明文；不向景区提供完整证件号。</div>'+
+  '<div class="note">学生卡需另上传学生证照片，人工批量审核；审核不通过转市民价补差或原路退款。</div>'+
+  '<div class="row go" data-go="U4A" style="padding:6px 2px"><span class="k" style="color:var(--ink);font-weight:700">学生卡</span><span class="mut">实名后需上传学生证 ›</span></div>'+
+  '<div class="dock"><button class="btn" data-go="U5" data-msg="实名成功，卡已激活">提交实名并激活</button></div>'})},
+ {id:'U4A',n:'U4a 学生证上传（学生卡）',d:'phone',html:phone({title:'学生证上传',nav:4,body:
+  '<div class="note b" style="margin-top:0"><strong>补充页：</strong>文档 4.2.3 要求学生卡「购卡时上传学生证照片」，接口清单也有 /cards/{id}/student-verify，但页面清单 U1~U12 没有这一页。学生卡实名提交后进入本页。</div>'+
+  steps(['实名信息','上传学生证','人工审核','激活'],1)+
+  '<div class="card"><div class="ttl">订单 DD2026112500029 · 学生卡</div><div class="row"><span class="k">持卡人</span><span>王 *（证件后 4 位 4407）</span></div><div class="row"><span class="k">实付</span><span>¥49.00（学生价 · 限 3,000 张）</span></div></div>'+
+  '<div class="card"><div class="ttl">学生证照片（须含姓名、学校、有效期）</div>'+
+   '<div class="upload">'+ic('record','width:26px;height:26px')+'<b>已选择 1 张</b><span>学生证照片.jpg · 2.1 MB</span></div>'+
+   '<div class="btnrow"><button class="btn ghost" data-act="重新拍摄">重新拍摄</button><button class="btn ghost" data-act="从相册选择">从相册选择</button></div></div>'+
+  '<div class="card"><div class="ttl">审核说明</div><ul class="bl"><li>运营后台人工批量审核，1~2 个工作日</li><li>审核期间卡为「审核中」，暂不能核销</li><li>审核不通过：转市民价补差 ¥49.00，或原路退款</li><li>学信网在线核验为 P1，本期不做</li></ul></div>'+
+  '<div class="dock"><button class="btn" data-go="U14" data-msg="学生证已提交，审核通过后自动激活">提交审核</button></div>'})},
+ {id:'U5',n:'U5 我的卡包',d:'phone',html:phone({title:'我的卡包',nav:2,body:
+  '<div class="face">'+DECO+'<div class="fnm">阳泉文旅权益年卡 <small>2027</small></div><div class="fno">YQ2600001234</div><div class="ft"><span>持卡人 张 *<br>有效期至 2027-11-09</span><span class="fst">● 有效</span></div></div>'+
+  '<div class="sw"><span data-act="切换卡片">‹</span><b>1 / 2</b><span data-act="切换卡片">›</span></div>'+
+  '<div class="mut" style="text-align:center;margin-bottom:9px">另一张：YQ2600005678（今日激活）</div>'+
+  '<div class="card"><div class="row"><span class="k">卡状态</span><span><span class="tag g">有效</span></span></div><div class="row"><span class="k">累计核销</span><span>3 次（娘子关 2 · 藏山 1）</span></div><div class="row"><span class="k">剩余权益</span><span>6 家景区 · 每景区每日 1 次 · 本年不限次</span></div><div class="row"><span class="k">余额</span><span>无（权益凭证，不设余额）</span></div></div>'+
+  '<button class="btn" data-go="U6" style="padding:12px">'+ic('qr','width:20px;height:20px;vertical-align:-5px')+'出示动态码</button>'+
+  '<div class="btnrow"><button class="btn ghost" data-go="U10">'+ic('ticket')+'兑换码激活</button><button class="btn ghost" data-go="U11">'+ic('clock')+'续费</button></div>'+
+  '<div class="placeholder">阶段二扩展位：多品类权益 / 微商城 / 私域直播 / 数智课堂</div>'})},
+ {id:'U6',n:'U6 动态码（30 秒）',d:'phone',html:phone({title:'入园动态码',nav:2,dark:true,body:
+  '<div class="dc-top"><span class="tag g">有效</span> 阳泉文旅权益年卡 · 6 家景区通用</div>'+
+  '<div class="qr" id="qrbox"></div>'+
+  '<div class="drow"><div class="dcode" id="dcode"></div><div class="cd" id="cd"><svg viewBox="0 0 64 64"><circle class="cd-bg" cx="32" cy="32" r="28"/><circle class="cd-fg" id="cdFg" cx="32" cy="32" r="28"/></svg><b id="cdNum">30</b></div></div>'+
+  '<div class="dc-hint">剩余秒数 · 最后 5 秒变红 · 到点自动刷新</div>'+
+  '<div class="dc-name">张 *　·　卡号后 4 位 1234</div>'+
+  '<div class="dc-sub">有效期至 2027-11-09　|　30 秒自动刷新</div>'+
+  '<div class="dc-chips"><span>亮度已调至最高</span><span>屏幕常亮</span><span>禁止长按保存 / 转发</span></div>'+
+  '<div class="note b" style="margin-top:14px">全屏黑底白码 · 码区占屏宽 80% 以上 · 退出后恢复原亮度<br>核销端强制显示脱敏姓名，供检票员目视核对防转卖</div>'+
+  '<div class="dock dark"><button class="btn ghost" data-go="U5">返回卡包</button></div>'}),
+  after:startCode},
+ {id:'U7',n:'U7 景区列表',d:'phone',html:phone({title:'权益景区',nav:3,body:
+  '<div class="search">'+ic('search')+'<span>搜索景区名称 / 区域</span></div>'+
+  '<div class="chips"><span class="chip on">全部 6</span><span class="chip">平定县 3</span><span class="chip">盂县 2</span><span class="chip">郊区 1</span></div>'+
+  '<div class="mut" style="margin-bottom:7px">按区域分组 · 权益以合同配置为准</div>'+
+  '<div class="card"><div class="ttl">平定县</div>'+
+   li('娘','娘子关景区','A 档 · 免首道门票 · 每日限 1 次','<span class="tag g">免票</span>','U8','g1')+
+   li('固','固关长城','B 档 · 免首道门票 · 每日限 1 次','<span class="tag g">免票</span>','U8','g3')+
+   li('冠','冠山景区','B 档 · 免首道门票 · 每日限 1 次','<span class="tag g">免票</span>','U8','g4')+'</div>'+
+  '<div class="card"><div class="ttl">盂县</div>'+
+   li('藏','藏山景区','A 档 · 免首道门票 · 每日限 1 次','<span class="tag g">免票</span>','U8','g2')+
+   li('大','大汖温泉','D 档 · 不做免票 · 持卡享协议价 8 折','<span class="tag a">折扣</span>','U8','g5')+'</div>'+
+  '<div class="card"><div class="ttl">郊区</div>'+
+   li('翠','翠枫山','B 档 · 免首道门票 · 每日限 1 次','<span class="tag g">免票</span>','U8','g6')+'</div>'+
+  '<div class="note">景区状态一律从「意向 / 拟对接」起，不写已签约；对外口径以合同与配置为准。</div>'})},
+ {id:'U8',n:'U8 景区详情',d:'phone',html:phone({title:'景区详情',nav:3,body:
+  '<div class="imgph">'+ic('scenic')+'景区实景图（后台配置）</div>'+
+  '<div class="card"><div class="ttl" style="font-size:14.5px;margin-bottom:4px">娘子关景区</div><div style="margin-bottom:6px"><span class="tag">平定县</span><span class="tag a">A 档核心景区</span><span class="tag p">首批拟对接</span></div><div class="mut" style="margin:0">长城著名关隘 · 娘子关瀑布 · 平定县娘子关镇</div></div>'+
+  '<div class="card"><div class="ttl">本卡权益</div><div class="row"><span class="k">权益类型</span><span>免首道门票</span></div><div class="row"><span class="k">每日限次</span><span>1 次</span></div><div class="row"><span class="k">年度限次</span><span>不限</span></div><div class="row"><span class="k">不可用日期</span><span>国庆 10-01~10-07（按合同配置）</span></div></div>'+
+  '<div class="card"><div class="ttl">到访信息</div><div class="mut" style="margin:0">开放时间 08:30—17:30（节假日以景区公告为准）<br>地址：阳泉市平定县娘子关镇<br>停车：景区广场</div></div>'+
+  '<div class="note b">结算单价（A 档 25 元/次）仅后台可见，持卡人端不展示商务条款。</div>'+
+  '<div class="dock"><div class="btnrow"><button class="btn ghost" data-act="拨打景区电话" style="flex:0 0 50px;padding-left:0;padding-right:0">'+ic('phone')+'</button><button class="btn" data-act="调起地图导航">'+ic('location')+'去这里（调起地图）</button></div></div>'})},
+ {id:'U9',n:'U9 核销记录',d:'phone',html:phone({title:'核销记录',nav:4,body:
+  '<div class="kpi" style="grid-template-columns:repeat(3,1fr)"><div><b>3</b><small>累计核销</small></div><div><b>2</b><small>已游景区</small></div><div><b>不限</b><small>本年剩余次数</small></div></div>'+
+  '<div class="mut" style="margin-bottom:7px">按时间倒序 · 每条记录对应一次入园</div>'+
+  li('娘','娘子关景区','2026-11-26 09:12 · 扫码核销','<span class="tag g">有效</span>',null,'g1')+
+  li('藏','藏山景区','2026-11-21 10:40 · 扫码核销','<span class="tag g">有效</span>',null,'g2')+
+  li('娘','娘子关景区','2026-11-14 14:08 · 扫码核销','<span class="tag g">有效</span>',null,'g1')+
+  '<div class="note">一条记录 = 一次结算依据（按景区单价计费）。核销只记次数，金额与单卡封顶在月度结算时处理，持卡人端不展示；撤销仅允许核销后 10 分钟内由核销员操作。</div>'})},
+ {id:'U10',n:'U10 兑换码激活',d:'phone',html:phone({title:'兑换码激活',nav:4,body:
+  '<div class="banner sm"><h3>工会福利卡 · 兑换激活</h3><p>输入单位发放的 12 位兑换码，领取并实名后即可使用</p></div>'+
+  steps(['输入兑换码','领取卡片','实名激活'],0)+
+  '<div class="card"><div class="ttl">兑换码（12 位，不含 O / 0 / I / 1 / L）</div><div class="codebox"><b>K7M2</b><b>9XQA</b><b class="cur">3BF</b></div><div class="mut">兑换截止：2027-03-31　｜　每码仅可使用 1 次</div></div>'+
+  '<div class="card"><div class="ttl">激活后</div><div class="row"><span class="k">卡产品</span><span>阳泉文旅权益年卡 2027</span></div><div class="row"><span class="k">有效期</span><span>自领取日起 365 天</span></div><div class="row"><span class="k">实名要求</span><span>姓名 + 身份证号 + 手机号，一证最多 2 张</span></div><div class="row"><span class="k">实名期限</span><span>兑换后 90 天内；逾期该码作废、不退款</span></div></div>'+
+  '<div class="note b">有效期自「领取日」起算 365 天，避免年底集中采购、次年 3 月才激活却已过掉 4 个月。</div>'+
+  '<div class="note">兑换码由本单位工会经办人分发；未领到码请联系本单位工会。个人购卡请到「购卡」。</div>'+
+  '<div class="dock"><button class="btn" data-go="U4" data-msg="兑换成功，请完成实名激活">立即兑换</button></div>'})},
+ {id:'U11',n:'U11 续费',d:'phone',html:phone({title:'续费',nav:2,body:
+  '<div class="card"><div class="prod"><div class="art">文旅<br>年卡</div><div class="ptx"><b>阳泉文旅权益年卡 2027</b><small>卡号 YQ2600001234 · 当前有效期至 2027-11-09</small></div></div></div>'+
+  '<div class="card"><div class="ttl">续费规则</div><div class="row"><span class="k">开放时间</span><span>到期前 30 天（2027-10-10 起）</span></div><div class="row"><span class="k">未过期续费</span><span>在原到期日上顺延 365 天</span></div><div class="row"><span class="k">已过期续费</span><span>自支付日重新起算 365 天</span></div><div class="row"><span class="k">续费后</span><span style="font-weight:800;color:var(--deep)">有效期至 2028-11-08</span></div><div class="row"><span class="k">续费价</span><span>按当前渠道价（市民 ¥98.00）</span></div></div>'+
+  '<div class="note">本页示意「到期前 30 天」开放时的状态。过期后仍可续费，有效期自支付日重新起算 365 天；续费须在卡已实名的前提下进行。</div>'+
+  '<div class="dock"><div class="btnrow"><span style="align-self:center;font-size:11px;color:var(--mut)">续费 <b class="price" style="font-size:17px"><i>¥</i>98.00</b></span><button class="btn" data-act="微信支付" data-msg="续费成功，有效期已顺延" style="flex:0 0 150px">一键续费</button></div></div>'})},
+ {id:'U12',n:'U12 客服与常见问题',d:'phone',html:phone({title:'客服与常见问题',nav:4,body:
+  '<div class="card"><div class="ttl">联系客服</div>'+
+   '<div class="cell" data-act="拨打客服电话"><span class="ci">'+ic('phone')+'</span><span class="ct"><b>客服电话</b><small>0353-XXXXXXX · 工作日 9:00—18:00</small></span><span class="ar">›</span></div>'+
+   '<div class="cell" data-act="在线客服"><span class="ci">'+ic('chat')+'</span><span class="ct"><b>在线客服</b><small>复用现有小程序客服</small></span><span class="ar">›</span></div></div>'+
+  '<div class="sec"><b>常见问题</b></div>'+
+  '<details class="faq" open><summary>怎么入园？需要带身份证吗？</summary><p>到检票口打开「卡包 → 出示动态码」，检票员扫码并核对脱敏姓名即可。建议随身携带身份证以备核验。</p></details>'+
+  '<details class="faq"><summary>一证可以买几张卡？</summary><p>同一身份证最多绑定 2 张有效卡。一家三口等特殊情况请联系客服人工审批。</p></details>'+
+  '<details class="faq"><summary>哪些日期不能使用？</summary><p>法定节假日是否可用以各景区合同约定为准，可在「景区详情」查看不可用日期。</p></details>'+
+  '<details class="faq"><summary>卡能退吗？</summary><p>卡一经开出不支持退款。两种情况系统会自动退：个人自购卡超过 90 天未实名，自动原路全额退款；学生证审核不通过，可在 7 天内选择补差价转市民价或全额退款，逾期自动全额退。其他特殊情况请联系客服，由客服受理、财务审核。工会发的兑换码卡不退款，超过 90 天未实名该码作废。</p></details>'+
+  '<details class="faq"><summary>工会发的兑换码怎么用？</summary><p>进入「兑换码激活」输入 12 位码，领取后完成实名即可使用，有效期自领取日起 365 天。</p></details>'+
+  '<div class="note">图文答疑 + 客服电话 + 在线会话（可用现有客服）；上线时同步准备一页 A4 版常见问题。</div>'})},
+ {id:'U13',n:'U13 我的',d:'phone',html:phone({title:'我的',nav:4,back:false,body:
+  '<div class="me"><div class="avatar">张</div><div style="flex:1;min-width:0"><b>张 *</b><div class="mut">138 **** 5678 · 已实名</div></div><span class="tag g">有效卡 1</span></div>'+
+  '<div class="card"><div class="ttl">卡与服务</div>'+
+   cell('bag','我的订单','购卡 / 续费订单、退款、发票','U14')+
+   cell('ticket','兑换码激活','工会职工入口','U10')+
+   cell('record','核销记录','按时间倒序','U9')+
+   cell('clock','续费','到期前 30 天开放','U11')+
+   cell('group','工会团购 / 企业采购','对公转账 · 支持专票 · 万张起 ¥88','G0',true)+
+   cell('chat','客服与常见问题','退卡 / 节假日 / 实名','U12')+
+   cell('shield','个人信息与隐私','授权管理 · 信息删除申请','U15')+
+  '</div>'+
+  '<div class="placeholder">阶段二扩展位｜餐饮 · 住宿 · 娱乐 · 购物 · 微商城 · 私域直播 · 数智课堂<br>本期不开放</div>'+
+  '<div class="note b">本卡为<strong>文旅权益年卡</strong>：卡表结构上不设余额字段，不设充值与提现，不做储值、不做预付卡备案口径。</div>'})},
+ {id:'U14',n:'U14 我的订单',d:'phone',html:phone({title:'我的订单',nav:4,body:
+  '<div class="chips"><span class="chip on">全部 3</span><span class="chip">待实名 1</span><span class="chip">待处理 1</span><span class="chip">已退款 1</span></div>'+
+  '<div class="card"><div class="odr"><span class="mut">DD2026112600031 · 2026-11-26</span><span class="tag a">待实名</span></div>'+
+   '<div class="prod"><div class="art" style="width:46px;height:46px;font-size:9.5px">文旅<br>年卡</div><div class="ptx"><b>阳泉文旅权益年卡 2027 × 1</b><small>实付 ¥98.00 · 微信支付</small></div></div>'+
+   '<div class="oact"><button class="btn sm ghost" data-act="联系客服退款" data-msg="已转客服受理；财务审核通过后原路退回">联系客服退款</button><button class="btn sm" data-go="U4">去实名</button></div></div>'+
+  '<div class="card"><div class="odr"><span class="mut">DD2026112500029 · 2026-11-25</span><span class="tag r">审核不通过</span></div>'+
+   '<div class="prod"><div class="art" style="width:46px;height:46px;font-size:9.5px;background:linear-gradient(135deg,#00695C,#26A69A)">学生<br>年卡</div><div class="ptx"><b>学生卡（年卡 2027）× 1</b><small>实付 ¥49.00 · 学生证照片模糊</small></div></div>'+
+   '<div class="note r" style="margin:8px 0 0">7 天内（12-02 前）二选一：补差价转市民价，或全额退款；逾期自动全额退。</div>'+
+   '<div class="oact"><button class="btn sm ghost" data-act="申请退款" data-msg="已提交全额退款申请">全额退款</button><button class="btn sm amb" data-act="补差价" data-msg="支付补差 ¥49.00 后转为市民价并激活">补差价 ¥49.00</button></div></div>'+
+  '<div class="card"><div class="odr"><span class="mut">DD2026081500011 · 2026-08-15</span><span class="tag r">已退款</span></div>'+
+   '<div class="prod"><div class="art" style="width:46px;height:46px;font-size:9.5px;filter:grayscale(1)">文旅<br>年卡</div><div class="ptx"><b>阳泉文旅权益年卡 2027 × 1</b><small>实付 ¥98.00 · 已退 ¥98.00（超 90 天未实名 · 2026-11-16 自动退款）</small></div></div>'+
+   '<div class="oact"><button class="btn sm ghost" data-act="退款进度">退款进度</button></div></div>'+
+  '<div class="note">卡订单复用现有商城订单主流程，这里只展示卡业务状态。退款规则：卡开出后不支持退款；个人自购卡超 90 天未实名、学生证审核不通过由系统自动退款；其他情况客服受理、财务审核。</div>'})},
+ {id:'U15',n:'U15 个人信息与隐私',d:'phone',html:phone({title:'个人信息与隐私',nav:4,body:
+  '<div class="card"><div class="ttl">实名信息（加密存储）</div><div class="row"><span class="k">姓名</span><span>张 *</span></div><div class="row"><span class="k">身份证号</span><span>1403 ********** 1234（AES-256 加密）</span></div><div class="row"><span class="k">手机号</span><span>138 **** 5678</span></div><div class="row"><span class="k">保存期限</span><span>卡到期后 2 年，到期自动删除</span></div></div>'+
+  '<div class="card"><div class="ttl">授权管理</div>'+
+   '<div class="cell" data-act="查看授权记录"><span class="ci">'+ic('shield')+'</span><span class="ct"><b>个人信息处理授权</b><small>2026-11-10 单独同意</small></span><span class="tag g">已同意</span></div>'+
+   '<div class="cell" data-act="查看用户协议"><span class="ci">'+ic('record')+'</span><span class="ct"><b>用户协议 / 退卡规则</b><small>2026-11-10 同意</small></span><span class="tag g">已同意</span></div>'+
+   '<div class="cell" data-act="隐私政策"><span class="ci">'+ic('record')+'</span><span class="ct"><b>隐私政策</b><small>查看全文</small></span><span class="ar">›</span></div></div>'+
+  '<div class="card"><div class="ttl">撤回与删除</div><ul class="bl"><li>撤回授权或删除信息后，名下卡无法继续核销</li><li>未核销部分按退卡规则处理；已产生的核销与结算记录依法保留</li><li>删除申请 1~3 个工作日内处理，结果以短信通知</li></ul>'+
+   '<button class="btn ghost" data-act="撤回个人信息授权" data-msg="撤回后名下卡将暂停使用，确认撤回？">撤回个人信息授权</button>'+
+   '<button class="btn ghost" data-act="申请删除个人信息" style="color:var(--red);border-color:var(--red)">申请删除个人信息</button></div>'+
+  '<div class="note b">文档 8.3 的合规要求：实名信息属敏感个人信息，须单独弹窗取得同意、告知保存期限、提供信息删除入口。</div>'})}
+]});
+/* --- 端2 景区核销 H5（文档 4.3 的 V1~V6 + 补充的 V1a / V2a / V4b / V7） --- */
+G.push({name:'景区核销 H5',mini:'本期 · 10 页',ph:false,screens:[
+ {id:'V1',n:'V1 核销员登录',d:'phone',html:phone({title:'景区核销端',nav:false,back:false,carrier:'娘子关景区 · 核销 H5',body:
+  '<div class="banner">'+DECO+'<h3>景区核销端</h3><p>免安装 · 免审核 · 一个链接即用</p><div class="bchips"><span>扫码 → 确认，两步完成</span><span>语音播报</span></div></div>'+
+  '<div class="card"><div class="ttl">账号登录</div><div class="field">账号：<b>nzguest01</b></div><div class="field">密码：<b>●●●●●●●●</b></div><div class="field">绑定景区：<b>娘子关景区（唯一）</b></div></div>'+
+  '<div class="note">账号由运营后台创建并绑定唯一商户；服务端强制校验，不信任前端传参。首次登录强制改密。</div>'+
+  '<button class="btn" data-go="V1A" data-msg="首次登录，请修改初始密码">登录核销端</button>'})},
+ {id:'V1A',n:'V1a 首次登录改密',d:'phone',html:phone({title:'修改初始密码',nav:false,carrier:'娘子关景区 · 核销 H5',body:
+  '<div class="banner sm"><h3>首次登录，请修改密码</h3><p>账号 nzguest01 · 绑定娘子关景区（唯一）</p></div>'+
+  '<div class="card"><div class="ttl">设置新密码</div><div class="field">新密码：<b>●●●●●●●●●●</b></div><div class="field">确认新密码：<b>●●●●●●●●●●</b></div><div class="mut">8~20 位，须同时包含字母和数字；修改后需重新登录</div></div>'+
+  '<div class="note">账号由运营在后台「核销员管理」创建，初始密码仅供首次登录；忘记密码由运营重置。本页对应文档 4.3 V1「首次登录强制改密」。</div>'+
+  '<button class="btn" data-go="V2" data-msg="密码已修改，登录成功">确认修改并进入核销端</button>'})},
+ {id:'V2',n:'V2 核销首页',d:'phone',html:phone({title:'扫码核销',nav:false,carrier:'娘子关 · 今日 41 笔',body:
+  '<div class="banner"><h3>娘子关景区</h3><p>检票员 张师傅｜2026-11-26 09:41<br>操作只有两步：扫码 → 确认</p></div>'+
+  '<button class="btn" style="padding:20px;font-size:15px" data-go="V3">'+ic('scan','width:22px;height:22px;vertical-align:-5px')+'扫码核销</button>'+
+  '<button class="btn ghost" data-go="V2A">'+ic('keyboard')+'手输卡号</button>'+
+  '<div class="mut" style="margin:2px 0 9px;text-align:center">游客手机无信号时使用</div>'+
+  '<div class="grid" style="grid-template-columns:repeat(3,1fr);margin:0 0 9px">'+
+   '<div class="tile" data-go="V5"><span class="ic">'+ic('record')+'</span>当日记录</div>'+
+   '<div class="tile" data-go="V6"><span class="ic">'+ic('chart')+'</span>统计</div>'+
+   '<div class="tile" data-go="V7"><span class="ic">'+ic('calc')+'</span>结算对账</div></div>'+
+  '<div class="card"><div class="ttl">今日概览</div><div class="row"><span class="k">已核销</span><span>41 笔</span></div><div class="row"><span class="k">已撤销</span><span>1 笔</span></div><div class="row"><span class="k">本月累计</span><span>812 笔</span></div></div>'+
+  '<div class="note">断网兜底：3 秒超时提示记录卡号后 4 位与时间，<strong>禁止离线放行</strong>，次日后台补录。</div>'+
+''})},
+ {id:'V2A',n:'V2a 手输卡号',d:'phone',html:phone({title:'手输卡号',nav:false,carrier:'娘子关 · 核销 H5',body:
+  '<div class="note b" style="margin-top:0"><strong>补充页：</strong>文档 4.1 / 4.3 V2 有「手输卡号入口」，但页面清单里没有输入页。游客手机无信号、无法出示动态码时使用。</div>'+
+  '<div class="card"><div class="ttl">输入卡号（共 12 位，见持卡人「卡包」）</div><div class="codebox"><b>YQ26</b><b>0000</b><b class="cur">123</b></div><div class="mut">卡号规则：YQ + 年份后 2 位 + 8 位序列</div></div>'+
+  '<div class="card"><div class="ttl">说明</div><ul class="bl"><li>手输不校验动态码，查卡后同样进入「核对持卡人 → 确认核销」</li><li>核销类型记为「手输」（verify_type=2），与扫码记录同样计入结算</li><li>卡状态、有效期、当日限次、节假日排除照常校验</li></ul></div>'+
+  '<div class="dock"><button class="btn" data-go="V3">查询并核对持卡人</button></div>'})},
+ {id:'V3',n:'V3 核对持卡人',d:'phone',html:phone({title:'核对持卡人',nav:false,carrier:'娘子关 · 核销 H5',body:
+  '<div class="okbox"><div class="avatar" style="width:52px;height:52px;font-size:20px">张</div><b>张 *</b><div class="mut">卡号后 4 位 1234 · 动态码校验通过</div><div style="margin-top:5px"><span class="tag g">有效</span><span class="tag">市民卡</span></div></div>'+
+  '<div class="card"><div class="row"><span class="k">有效期至</span><span>2027-11-09</span></div><div class="row"><span class="k">本景区权益</span><span>免首道门票 · 每日 1 次</span></div><div class="row"><span class="k">今日本景区</span><span style="color:var(--green);font-weight:800">未核销 ✓</span></div><div class="row"><span class="k">年度剩余次数</span><span>不限（累计 2 次）</span></div></div>'+
+  '<div class="note r"><strong>请目视核对：</strong>屏幕上的脱敏姓名须与游客本人一致。核销端强制显示脱敏姓名，这是防转卖最有效的一招。</div>'+
+  '<div class="note r">服务端已校验动态码时间片（±1 片）、同卡同景区当日唯一索引、节假日排除。</div>'+
+  '<div class="dock"><button class="btn" data-go="V4" style="padding:12px">确认核销</button><button class="btn ghost demo" data-go="V4A" style="margin-top:7px">演示：重复核销（失败态）</button></div>'})},
+ {id:'V4',n:'V4 核销结果',d:'phone',html:phone({title:'核销结果',nav:false,carrier:'娘子关 · 核销 H5',body:
+  '<div class="ok">✓</div><div style="text-align:center;font-size:19px;font-weight:800;color:#2E7D32">核销成功</div>'+
+  '<div style="text-align:center;color:#78909C;font-size:11px;margin-top:5px">语音播报「核销成功」· 2 秒后自动回到扫码页</div>'+
+  '<div class="auto"><i></i></div>'+
+  '<div class="card" style="margin-top:16px"><div class="row"><span class="k">核销时间</span><span>2026-11-26 09:12:33</span></div><div class="row"><span class="k">持卡人</span><span>张 * · 卡号后 4 位 1234</span></div><div class="row"><span class="k">核销景区</span><span>娘子关景区</span></div><div class="row"><span class="k">本次权益</span><span>免首道门票</span></div><div class="row"><span class="k">对账</span><span>已计入本月景区对账单</span></div></div>'+
+  '<div class="note g">核销只记次数，检票时不算钱；结算按「次数 × 景区单价」出单，单卡封顶由财务在结算时核减。<strong>游客能不能进，永远优先于结多少钱。</strong>结算金额仅在景区管理员的「结算对账」中可见，检票端不展示。</div>'+
+  '<div class="btnrow"><button class="btn ghost" data-go="V5">查看当日记录</button><button class="btn" data-go="V2">继续扫码</button></div>'}),
+  after:function(){goTimer=setTimeout(function(){if(cur().id==='V4')go('V2',false);},2800);}},
+ {id:'V4A',n:'V4b 核销失败',d:'phone',html:phone({title:'核销结果',nav:false,carrier:'娘子关 · 核销 H5',body:
+  '<div class="ng">✕</div><div style="text-align:center;font-size:19px;font-weight:800;color:#C62828">核销失败</div>'+
+  '<div style="text-align:center;color:#546E7A;font-size:12.5px;margin-top:6px">今日已在本景区核销过（09:12）</div>'+
+  '<div style="text-align:center;margin-top:5px"><span class="tag r">错误码 3007</span><span class="tag p">语音播报「核销失败」</span></div>'+
+  '<div class="card" style="margin-top:16px"><div class="ttl">给检票员的下一步</div><div class="mut" style="margin:0">同一张卡每个景区每天只能核销 1 次，请勿重复放行。如游客有异议，请在「当日记录」核对，或联系运营客服。</div></div>'+
+  '<div class="card"><div class="ttl">其他常见原因</div>'+tbl(['原因','提示'],[['动态码过期','码已过期，请让游客刷新后重试'],['卡已过期','该卡已过有效期（2027-11-09）'],['卡被冻结','该卡已冻结，请联系客服'],['非本景区权益','该卡不含本景区权益']])+'</div>'+
+  '<div class="note r">失败提示必须<strong>说清原因 + 给出下一步</strong>，不能只显示「核销失败」——检票口排队时，一句含糊的提示会直接引发投诉。</div>'+
+  '<div class="btnrow"><button class="btn" data-go="V2">重新扫码</button><button class="btn ghost" data-go="V5">查看当日记录</button></div>'})},
+ {id:'V5',n:'V5 当日记录与撤销',d:'phone',html:phone({title:'当日记录',nav:false,carrier:'娘子关 · 核销 H5',body:
+  '<div class="mut" style="margin-bottom:7px">2026-11-26 · 仅显示本人经手记录</div>'+
+  li('张','张 * · 卡号后 4 位 1234','09:12:33 · 扫码核销','<button class="btn sm" data-act="撤销核销" data-msg="请填写撤销原因（误扫 / 未入园 / 设备故障）">撤销</button>',null,'g1')+
+  li('李','李 * · 卡号后 4 位 8821','09:08:14 · 扫码核销','<span class="mut">超时</span>',null,'g3')+
+  li('王','王 * · 卡号后 4 位 4407','08:57:02 · 扫码核销','<span class="mut">超时</span>',null,'g5')+
+  li('赵','赵 * · 卡号后 4 位 9016','08:41:55 · 手输卡号','<span class="mut">超时</span>',null,'g4')+
+  '<div class="note">仅允许核销后 <strong>10 分钟内</strong>撤销本人记录；须填原因（误扫 / 未入园 / 设备故障）并写审计日志；撤销记录不物理删除、不计入结算，结算单单独列示。</div>'})},
+ {id:'V6',n:'V6 统计与异常提示',d:'phone',html:phone({title:'统计与异常',nav:false,carrier:'娘子关 · 核销 H5',body:
+  '<div class="kpi" style="grid-template-columns:repeat(2,1fr)"><div><b>41</b><small>今日核销</small></div><div><b>812</b><small>本月核销</small></div></div>'+
+  '<div class="card"><div class="ttl">失败提示必须说清原因 + 下一步（8 种情形）</div>'+
+  tbl(['情形','给检票员的提示'],[['动态码过期','码已过期，请让游客刷新后重试'],['卡已过期','该卡已过有效期（2027-11-09），可现场续费'],['今日已核销','今日已在本景区核销过（09:12）'],['年次数用尽','该卡本年次数已用完（12/12）'],['卡被冻结','该卡已冻结，请联系客服'],['非本景区权益','该卡不含本景区权益'],['节假日不可用','该卡在法定节假日不可用'],['账号已停用','账号已停用，请联系运营']])+'</div>'+
+  '<div class="note b">核销员 3 分钟内学会即可上岗；上线时配一张 A4 大字图文手册贴在检票口。</div>'})},
+ {id:'V7',n:'V7 结算对账·管理员',d:'phone',html:phone({title:'结算对账',nav:false,carrier:'娘子关 · 景区管理员',body:
+  '<div class="note b" style="margin-top:0"><strong>建议补充页：</strong>开发文档 5.6.4 要求「景区在 H5 查看明细并确认或提异议」，但页面清单 V1~V6 没有这一页。本页仅景区管理员可见，检票员不可见。</div>'+
+  '<div class="kpi" style="grid-template-columns:repeat(2,1fr)"><div><b>¥16,440.00</b><small>2026-11 应结（预览）</small></div><div><b>812</b><small>有效核销（次）</small></div></div>'+
+  '<div class="card"><div class="ttl">2026-11 结算单 · 娘子关景区</div><div class="row"><span class="k">结算单价</span><span>¥25.00 / 次（A 档 · 合同锁定）</span></div><div class="row"><span class="k">按次金额</span><span>¥20,300.00（812 次）</span></div><div class="row"><span class="k">红字冲减</span><span>¥0.00</span></div><div class="row"><span class="k">封顶核减</span><span>−¥3,860.00（财务核定 · 单卡年度上限 ¥33.30）</span></div><div class="row"><span class="k">应结金额</span><span class="price"><i>¥</i>16,440.00</span></div></div>'+
+  '<div class="card"><div class="ttl">明细（节选）</div>'+tbl(['时间','卡号后4位','持卡人','核销员','计入结算'],[['11-26 09:12','1234','张 *','张师傅','是'],['11-26 09:08','8821','李 *','张师傅','是'],['11-25 16:20','3372','孙 *','后台补录','是']],'nw')+'<div class="mut" style="margin-top:5px">不含完整身份证号与手机号；导出文件带「内部」水印</div></div>'+
+  '<div class="card"><div class="ttl">结算进度</div><div class="flow4"><span>待确认</span><span>›</span><span class="on">确认 / 提异议</span><span>›</span><span>已付款</span></div><div class="mut">每月 2 日出单，10 日前确认；<b>10 日内未确认也未提异议，视为确认</b>。有异议：运营逐笔复核 → 红字冲减重出单 → 景区 5 日内再确认。确认后 15 个工作日内付款。</div></div>'+
+  '<div class="btnrow"><button class="btn ghost" data-act="提出异议" data-msg="请选择异议记录并填写原因，运营将在 3 个工作日内复核">提异议</button><button class="btn" data-act="确认结算单" data-msg="已确认 2026-11 结算单">确认结算单</button></div>'+
+  '<button class="btn ghost" data-act="下载对账明细">下载对账明细</button>'})}
+]});
+/* --- 端3 工会团购 H5（文档 4.4 的 G1~G5 + 入口登录页） --- */
+G.push({name:'工会团购 H5',mini:'本期 · 7 页',ph:false,screens:[
+ {id:'G0',n:'G0 团购入口 / 登录',d:'phone',html:phone({title:'工会团购',nav:false,back:false,carrier:'工会经办端 · H5',body:
+  '<div class="banner">'+DECO+'<h3>工会团购 · 企业采购</h3><p>对公转账 · 支持专票 · 1 万张起 ¥88/张<br>工会干事不装 App，H5 即用</p><div class="bchips"><span>兑换码分发</span><span>名单批量开卡</span><span>进度对账</span></div></div>'+
+  steps(GSTEPS,0)+
+  '<div class="card"><div class="ttl">经办人登录</div><div class="field">手机号：<b>138 **** 5678</b></div><div class="field" style="display:flex;align-items:center;justify-content:space-between">验证码：<b>6 位数</b><button class="btn sm ghost" data-act="获取验证码">获取验证码</button></div><div class="mut">登录后仅可见本单位的团购单</div></div>'+
+  '<button class="btn" data-go="G0A" data-msg="登录成功：阳泉市总工会">登录并查看团购单</button>'+
+  '<div class="note">账号由运营在后台「工会管理」为单位建档（单位名称 + 经办人手机号）后开通；入口链接由运营发给工会经办人，也可从小程序首页「工会团购」进入。</div>'+
+  '<div style="text-align:center;margin-top:8px"><span data-go="U1" style="color:var(--blue);font-size:11px;cursor:pointer">个人购卡请返回小程序首页 ›</span></div>'})},
+ {id:'G0A',n:'G0a 团购单列表',d:'phone',html:phone({title:'我的团购单',nav:false,back:false,carrier:'工会经办端 · H5',body:
+  '<div class="card"><div class="me" style="padding:0 0 2px"><div class="avatar" style="background:linear-gradient(135deg,#FFB74D,#EF6C00)">总</div><div style="flex:1;min-width:0"><b>阳泉市总工会</b><div class="mut">经办人 李 * · 138 **** 5678</div></div><span class="tag g">已建档</span></div></div>'+
+  '<div class="sec"><b>本单位团购单</b><span>共 2 单</span></div>'+
+  '<div class="card"><div class="odr"><span class="mut">GH20261126001 · 2026-11-26</span><span class="tag g">执行中</span></div>'+
+   '<div class="row"><span class="k">卡产品</span><span>文旅权益年卡 2027 × 20,000 张</span></div><div class="row"><span class="k">金额</span><span>¥1,760,000.00 · 对公转账（已确认）</span></div><div class="row"><span class="k">发放</span><span>兑换码 20,000 个 · 已激活 12,860</span></div>'+
+   '<div class="oact"><button class="btn sm ghost" data-go="G3">名单导入</button><button class="btn sm ghost" data-go="G4">兑换码</button><button class="btn sm" data-go="G5">进度与对账</button></div></div>'+
+  '<div class="card"><div class="odr"><span class="mut">GH20260915002 · 2026-09-15</span><span class="tag p">已完成</span></div>'+
+   '<div class="row"><span class="k">卡产品</span><span>文旅权益年卡 2026 × 3,000 张</span></div><div class="row"><span class="k">金额</span><span>¥279,000.00 · 对公转账（不足 1 万张档 ¥93.00）</span></div>'+
+   '<div class="oact"><button class="btn sm ghost" data-act="下载对账单">下载对账单</button></div></div>'+
+  '<button class="btn amb" data-go="G1">'+ic('group')+'新建团购单</button>'+
+  '<div class="note">登录后只显示本单位的团购单；单位档案由运营在后台「工会管理」建立（单位名称 + 经办人手机号）。</div>'})},
+ {id:'G1',n:'G1 团购下单',d:'phone',html:phone({title:'工会团购下单',nav:false,carrier:'工会经办端 · H5',body:
+  steps(GSTEPS,0)+
+  '<div class="card"><div class="row"><span class="k">采购单位</span><span>阳泉市总工会（样板单位）</span></div><div class="row"><span class="k">卡产品</span><span>阳泉文旅权益年卡 2027</span></div><div class="row"><span class="k">卡量</span><span><span class="qty"><span data-act="减少卡量">−</span><b>20,000</b><span data-act="增加卡量">＋</span></span> 张</span></div></div>'+
+  '<div class="card"><div class="ttl">阶梯价（系统自动匹配）</div>'+
+   '<div class="qrow on"><span class="rd"></span><span>1 万张及以上</span><span class="qm">¥88.00 / 张</span></div>'+
+   '<div class="qrow"><span class="rd"></span><span>不足 1 万张</span><span class="qm">¥93.00 / 张</span></div></div>'+
+  '<div class="card"><div class="row"><span class="k">订单金额</span><span class="price"><i>¥</i>1,760,000.00</span></div><div class="row"><span class="k">收款方式</span><span>对公转账 · 后台确认</span></div><div class="row"><span class="k">发放模式</span><span>兑换码（主推）/ 名单批量开卡</span></div></div>'+
+  '<div class="note">不足 1 万张按 93 元档；系统按阶梯价自动算总价，线下确认后后台手工开卡或生成兑换码。</div>'+
+  '<div class="dock"><button class="btn" data-go="G2" data-msg="团购单已提交：GH20261126001">提交团购单</button></div>'})},
+ {id:'G2',n:'G2 合同与发票',d:'phone',html:phone({title:'合同与发票',nav:false,carrier:'工会经办端 · H5',body:
+  steps(GSTEPS,1)+
+  '<div class="card"><div class="ttl">合同</div><div class="field" style="display:flex;align-items:center;justify-content:space-between">盖章合同扫描件：<b>已上传（PDF）</b><button class="btn sm ghost" data-act="上传合同">上传</button></div><div class="mut">提审小程序「景点门票」类目时，需备齐 3~6 家景区合作意向书，第 1 周就开始收集。</div></div>'+
+  '<div class="card"><div class="ttl">开票信息</div><div class="field">抬头：<b>阳泉市总工会</b></div><div class="field">税号：<b>11140300XXXXXXXXXX</b></div><div class="field">票种：<b>增值税专用发票</b></div></div>'+
+  '<div class="note b">财务后台开票并回传，经办端可查状态；资金直接进对公账户，系统内不做资金归集。</div>'+
+  '<div class="note">款项确认由运营在后台「订单管理 → 线下收款登记」完成；确认后才进入发放环节。</div>'+
+  '<div class="dock"><div class="btnrow"><button class="btn ghost" data-go="G3">名单批量开卡</button><button class="btn" data-go="G4" data-msg="开票信息已提交">下一步：兑换码发放</button></div></div>'})},
+ {id:'G3',n:'G3 名单导入（模式 B）',d:'phone',html:phone({title:'名单导入',nav:false,carrier:'工会经办端 · H5',body:
+  steps(GSTEPS,3,'模式 B')+
+  '<div class="note b" style="margin-top:0"><strong>模式 B · 批量开卡：</strong>名单规范、人数少时使用；校验通过的行直接开卡并实名，职工用手机号登录即见卡，有效期自「开卡日」起算 365 天。</div>'+
+  '<div class="card"><div class="ttl">Excel 模板</div><div class="mut">列：姓名 / 手机号 / 身份证号</div><button class="btn sm ghost" data-act="下载模板" style="margin-top:6px">下载模板</button></div>'+
+  '<div class="card"><div class="ttl">导入结果（部分成功）</div><div class="row"><span class="k">总行数</span><span>500</span></div><div class="row"><span class="k">成功开卡</span><span style="color:#2E7D32;font-weight:800">487</span></div><div class="row"><span class="k">错误行</span><span style="color:#C62828;font-weight:800">13</span></div></div>'+
+  '<div class="card"><div class="ttl">错误行示例</div>'+tbl(['行','原因'],[['12','身份证号校验位错误'],['45','该身份证已持有 2 张卡']])+'</div>'+
+  '<button class="btn ghost" data-act="下载错误行">只下载错误行（修正后重传）</button>'+
+  '<div class="note">能开的先开，失败行单独返回、不整批回滚——500 人名单里 1 个错号就整批失败，经办人会直接放弃使用。</div>'+
+  '<div class="dock"><div class="btnrow"><button class="btn ghost" data-go="G4">改用兑换码</button><button class="btn" data-go="G5">下一步：进度对账</button></div></div>'})},
+ {id:'G4',n:'G4 兑换码导出（模式 A）',d:'phone',html:phone({title:'兑换码',nav:false,carrier:'工会经办端 · H5',body:
+  steps(GSTEPS,3,'模式 A · 主推')+
+  '<div class="card"><div class="ttl">兑换码（本期主推）</div><div class="row"><span class="k">生成数量</span><span>20,000 个</span></div><div class="row"><span class="k">码长</span><span>12 位（去 O / 0 / I / 1 / L 易混字符）</span></div><div class="row"><span class="k">兑换截止</span><span>2027-03-31</span></div><div class="row"><span class="k">已使用</span><span>12,860</span></div></div>'+
+  '<div class="card"><div class="ttl">示例</div><div class="field" style="font-family:Consolas,monospace;letter-spacing:1px;margin-bottom:0"><b>K7M2 9XQA 3BFD</b></div></div>'+
+  '<button class="btn" data-act="导出兑换码 Excel">导出 Excel（含姓名对应关系）</button>'+
+  '<div class="note b">有效期自「领取日」起算 365 天，避免年底集中采购、次年 3 月才激活却已过掉 4 个月。模式 B 批量开卡按开卡日起算。兑换后 90 天内未实名：该码作废、卡失效，不退款。</div>'+
+  '<div class="dock"><div class="btnrow"><button class="btn ghost" data-go="G3">改用名单开卡</button><button class="btn" data-go="G5">下一步：进度对账</button></div></div>'})},
+ {id:'G5',n:'G5 进度与对账',d:'phone',html:phone({title:'进度与对账',nav:false,carrier:'工会经办端 · H5',body:
+  steps(GSTEPS,4)+
+  '<div class="kpi" style="grid-template-columns:repeat(2,1fr)"><div><b>20,000</b><small>采购卡量</small></div><div><b>12,860</b><small>已激活</small></div><div><b>7,140</b><small>未激活</small></div><div><b>7,716</b><small>已核销</small></div></div>'+
+  '<div class="card"><div class="ttl">激活进度</div><div class="bar"><i style="width:64.3%"></i></div><div class="mut">64.3%｜未激活兑换码可协商转为次年卡</div></div>'+
+  '<button class="btn ghost" data-act="下载对账单">下载对账单</button>'+
+  '<div class="note">对账单仅含卡号后 4 位与脱敏姓名，不含完整身份证号；导出文件带「内部」水印。</div>'})}
+]});
+/* --- 端4 运营管理后台（文档 4.5 + 附录 B） --- */
+G.push({name:'运营管理后台',mini:'本期 · 13 屏',ph:false,screens:[
+ {id:'B1',n:'B1 工作台 / 简版看板',d:'pc',html:pc(0,
+  ph('工作台 · 试点总览','样例数据 · 截至 2026-11-26 09:41')+
+  '<div class="kpi"><div><b>26,480</b><small>累计售卡（张）</small></div><div><b>60.2%</b><small>核销率</small></div><div><b>2,650</b><small>本月核销（笔）</small></div><div><b>6</b><small>待出结算单（家）</small></div></div>'+
+  '<div class="pc2"><div class="card" style="margin-bottom:10px"><div class="ttl">渠道进度（3 万张目标）</div>'+
+   progress('工会 20,000 / 20,000','100%',100)+progress('市民 5,200 / 7,000','74%',74)+progress('学生 1,280 / 3,000','43%',43)+'</div>'+
+  '<div class="card" style="margin-bottom:10px"><div class="ttl">待办</div>'+tbl(['事项','数量','操作'],[['待审学生证','12','去审核'],['异常实名待处理','3','去处理'],['已支付未开卡','0','—'],['待生成结算单','6 家','去结算']])+'</div></div>'+
+  '<div class="card"><div class="ttl">景区核销排行（2026-11 · 月内累计）</div>'+tbl(['景区','档位','核销次数','结算单价','按次金额','封顶核减','应结金额'],[['娘子关','A','812','¥25.00','¥20,300.00','−¥3,860.00','¥16,440.00'],['藏山','A','604','¥25.00','¥15,100.00','−¥1,760.00','¥13,340.00'],['冠山','B','536','¥18.00','¥9,648.00','−¥320.00','¥9,328.00'],['固关长城','B','361','¥18.00','¥6,498.00','¥0.00','¥6,318.00'],['翠枫山','B','298','¥18.00','¥5,364.00','¥0.00','¥5,364.00'],['大汖温泉','D','39','协议价单列','¥1,170.00','—','¥1,170.00']])+'<div class="mut" style="margin-top:5px">按次金额 = 有效核销次数 × 单价；封顶核减由财务按「超封顶清单」核定后录入（固关长城另含红字冲减 ¥180.00）</div></div>'+
+  '<div class="note b">完整数据看板为 <strong>P1</strong>，本期只出简版；后台数据仅内部使用，导出带「内部」水印。</div>')},
+ {id:'B2',n:'B2 卡产品与价格规则',d:'pc',html:pc(1,
+  ph('卡产品与价格规则')+
+  tbl(['产品','渠道','单价','限量','状态','操作'],[['文旅权益年卡 2027','市民','¥98.00','不限','<span class="tag g">上架</span>','编辑'],['文旅权益年卡 2027','工会','¥88.00（≥1万张）','不限','<span class="tag g">上架</span>','编辑'],['文旅权益年卡 2027','工会','¥93.00（不足1万张）','不限','<span class="tag g">上架</span>','编辑'],['文旅权益年卡 2027','学生','¥49.00','3,000 张','<span class="tag g">上架</span>','编辑']])+
+  '<div class="note r" style="margin-top:12px">学生卡库存硬限 <strong>stock_limit=3000</strong>，售罄自动下架；后台不允许临时加量，需超管二次确认并留日志。单卡毛收益仅约 8.5 元，必须严格验真。</div>'+
+  '<div class="note b">卡产品作为特殊商品类型挂载（product_type=2），只用商品表 4 个字段，其余配置放 t_card_product 独立表；现有订单表结构一行不改。</div>'+
+  '<button class="btn sm" data-act="新增卡产品">新增卡产品</button>')},
+ {id:'B3',n:'B3 订单管理',d:'pc',html:pc(2,
+  ph('订单管理','查询 / 详情 / 线下收款登记 / 手工开卡 / 退款审核')+
+  filters(['订单号 / 手机号后 4 位','渠道：全部','卡状态：全部','支付方式：全部','2026-11-01 ~ 2026-11-26'])+
+  tbl(['订单号','渠道','卡量','金额','支付方式','卡状态','操作'],[
+   ['DD2026112600031','市民','1','¥98.00','微信支付','<span class="tag a">待实名</span>','详情'],
+   ['GH20261126001','工会团购','20,000','¥1,760,000.00','对公转账','<span class="tag a">执行中</span>','线下收款登记 / 手工开卡'],
+   ['DD2026112500029','学生','1','¥49.00','微信支付','<span class="tag a">待审核</span>','详情'],
+   ['DD2026081500011','市民','1','¥98.00','微信支付','<span class="tag r">已退款</span>','详情'],
+   ['DH2026112400018','工会兑换','1','—（兑换码）','—','<span class="tag g">有效</span>','详情']])+
+  pager('6,483')+
+  '<div class="card" style="margin-top:4px"><div class="ttl">退款审核（开卡后不退；只有系统自动退款与客服受理的例外进入本队列）</div>'+tbl(['订单','持卡人','退款类型','应退','受理时间','操作'],[
+   ['DD2026112600031','张 *（证件 1234）','客服受理 · 重复支付','¥98.00','11-26 10:02','财务审核 / 驳回'],
+   ['DD2026112500029','王 *（证件 4407）','用户选择 · 学生证不通过','¥49.00','11-26 09:40','财务审核 / 打款'],
+   ['DD2026081500011','孙 *（证件 6631）','系统 · 超 90 天未实名','¥98.00','11-16 02:00','已打款']],'nw')+'</div>'+
+  '<div class="note">支付成功但开卡失败：回调重试 3 次 + 定时任务扫描「已支付未开卡」自动补开，不影响现有微商城收款主链路。</div>')},
+ {id:'B4',n:'B4 卡管理',d:'pc',html:pc(3,
+  ph('卡管理','按卡号 / 手机号 / 证件后 4 位查卡 · 冻结 / 解冻 / 延期 / 补发 / 换绑')+
+  filters(['卡号 / 手机号 / 证件后 4 位','渠道：全部','状态：全部','激活日期：全部'])+
+  '<div class="kpi"><div><b>20,224</b><small>有效</small></div><div><b>6,160</b><small>待实名 / 未激活</small></div><div><b>12</b><small>已冻结</small></div><div><b>84</b><small>已退款</small></div></div>'+
+  tbl(['卡号','渠道','持卡人','状态','激活日','到期日','核销','操作'],[
+   ['YQ2600001234','市民','张 *（证件 1234）','<span class="tag g">有效</span>','2026-11-10','2027-11-09','3','详情 / 冻结'],
+   ['YQ2600001233','工会','李 *（证件 8821）','<span class="tag g">有效</span>','2026-11-02','2027-11-01','1','详情 / 延期'],
+   ['YQ2600001232','工会','—','<span class="tag a">待实名</span>','—','—','0','详情 / 补发'],
+   ['YQ2600001231','学生','王 *（证件 4407）','<span class="tag r">已冻结</span>','2026-10-28','2027-10-27','0','详情 / 解冻'],
+   ['YQ2600001230','市民','赵 *（证件 9016）','<span class="tag p">已退款</span>','—','—','0','详情']])+
+  pager('26,480')+
+  '<div class="card" style="margin-top:12px"><div class="ttl">卡操作（全部走乐观锁 + 审计日志）</div><div class="row"><span class="k">按卡号 / 手机号 / 证件后 4 位查卡</span><span><button class="btn sm ghost" data-act="查询卡">查询</button></span></div>'+
+  '<div class="row"><span class="k">冻结 / 解冻 / 延期 / 补发 / 换绑</span><span><button class="btn sm ghost" data-act="卡状态变更">操作</button></span></div>'+
+  '<div class="row"><span class="k">退款规则</span><span>开卡后不退｜个人卡超 90 天未实名自动退｜学生证不通过二选一｜例外走客服受理 + 财务审核</span></div></div>'+
+  '<div class="note">身份证、手机号禁止出现在列表、日志与导出文件中；查看完整信息需二次验证并留痕。</div>')},
+ {id:'B5',n:'B5 实名审核',d:'pc',html:pc(4,
+  ph('实名审核 / 学生证批量审核')+
+  '<div class="kpi" style="grid-template-columns:repeat(3,1fr)"><div><b>12</b><small>待审学生证</small></div><div><b>1,720</b><small>学生卡余量（已售 1,280 / 3,000）</small></div><div><b>3</b><small>异常实名待处理</small></div></div>'+
+  tbl(['申请人','证件后 4 位','学生证照片','状态','操作'],[['李 *','8821','已上传','<span class="tag a">待审</span>','通过 / 驳回'],['王 *','4407','已上传','<span class="tag a">待审</span>','通过 / 驳回'],['赵 *','9016','模糊不清','<span class="tag r">待补传</span>','驳回']])+
+  '<div class="note" style="margin-top:12px">审核不通过：通知用户 7 天内二选一（补差价转市民价 / 全额退款），逾期自动全额退款；学信网在线核验为 P1，本期不接第三方接口。</div>'+
+  '<div class="note b">身份证、手机号禁止出现在日志、导出文件与接口返回值中；后台查看需二次验证并留痕。</div>'+
+  '<button class="btn sm" data-act="批量通过">批量通过</button>')},
+ {id:'B6',n:'B6 商户与权益配置',d:'pc',html:pc(5,
+  ph('商户（景区）与权益配置')+
+  tbl(['商户','类型','档位','结算单价','每日限次','排除日期','状态'],[['娘子关','景区','A','¥25.00','1','10-01~10-07','<span class="tag g">启用</span>'],['藏山','景区','A','¥25.00','1','10-01~10-07','<span class="tag g">启用</span>'],['冠山','景区','B','¥18.00','1','—','<span class="tag g">启用</span>'],['固关长城','景区','B','¥18.00','1','—','<span class="tag g">启用</span>'],['翠枫山','景区','B','¥18.00','1','—','<span class="tag g">启用</span>'],['大汖温泉','景区','D','协议价 8 折','1','—','<span class="tag g">启用</span>']])+
+  '<div class="note r" style="margin-top:12px"><strong>合同约定 · 单卡年度封顶 = ¥33.30</strong>：一张卡全年为全部景区累计产生的结算费用合计不超过 33.30 元。本期口径：<strong>核销只记次数、不实时算钱</strong>，封顶在月度结算时由财务按「超封顶清单」核减；核销永远照常放行，不受封顶影响。</div>'+
+  '<div class="note b">表名用 <code>t_merchant</code> + <code>merchant_type</code>（1 景区 / 2 餐饮 / 3 住宿 / 4 娱乐 / 5 购物），本期只有景区；二期加品类只改数据，不改表结构。</div>'+
+  '<button class="btn sm" data-act="新增商户">新增商户</button>')},
+ {id:'B7',n:'B7 核销员管理',d:'pc',html:pc(6,
+  ph('核销员管理','文档 4.5 P0 模块 · 核销员账号统一由运营创建，并绑定唯一景区')+
+  '<div class="kpi"><div><b>38</b><small>核销员账号</small></div><div><b>36</b><small>启用</small></div><div><b>2</b><small>停用</small></div><div><b>6</b><small>覆盖景区</small></div></div>'+
+  filters(['账号 / 姓名','所属景区：全部','角色：全部','状态：全部'])+
+  tbl(['账号','姓名','所属景区','角色','状态','最近登录','操作'],[
+   ['nzguest01','张师傅','娘子关','检票员','<span class="tag g">启用</span>','2026-11-26 09:38','重置密码 / 停用'],
+   ['nzadmin','刘经理','娘子关','景区管理员','<span class="tag g">启用</span>','2026-11-26 08:50','重置密码 / 停用'],
+   ['csguest01','王师傅','藏山','检票员','<span class="tag g">启用</span>','2026-11-25 16:12','重置密码 / 停用'],
+   ['gsguest01','赵师傅','固关长城','检票员','<span class="tag r">停用</span>','2026-11-20 10:02','启用'],
+   ['dkguest01','孙师傅','大汖温泉','检票员','<span class="tag g">启用</span>','2026-11-25 15:40','重置密码 / 停用']])+
+  pager('38')+
+  '<div class="note b">账号规则：由运营后台创建并绑定<strong>唯一景区</strong>，服务端用账号绑定关系强制校验，不信任前端传参；首次登录强制改密。检票员只能「扫码 / 手输 / 撤销本人 10 分钟内记录」，景区管理员另有「结算对账」权限。</div>'+
+  '<button class="btn sm" data-act="新增核销员">新增核销员</button>')},
+ {id:'B8',n:'B8 核销记录与撤销',d:'pc',html:pc(7,
+  ph('核销记录（结算依据 · 永不物理删除）','核销只记次数，写入时不算金额；结算按有效次数 × 景区单价')+
+  filters(['时间：2026-11-26','景区：娘子关','卡号后 4 位','类型：全部','状态：全部'])+
+  tbl(['时间','卡号后4位','持卡人','商户','类型','计入结算','标记','操作'],[
+   ['11-26 09:12:33','1234','张 *','娘子关','扫码','是','<span class="tag g">有效</span>','—'],
+   ['11-26 09:08:14','8821','李 *','娘子关','扫码','是','<span class="tag g">有效</span>','—'],
+   ['11-26 08:57:02','4407','王 *','娘子关','扫码','是','<span class="tag g">有效</span>','—'],
+   ['11-26 08:41:55','9016','赵 *','娘子关','手输','是','<span class="tag g">有效</span>','—'],
+   ['11-25 16:20:07','3372','孙 *','冠山','后台补录','是','<span class="tag b">有效 · 断网补录</span>','—'],
+   ['11-25 15:02:41','5520','周 *','固关长城','扫码','待复核','<span class="tag a">异常 · 同设备短时多笔</span>','标记不计费'],
+   ['11-25 11:30:12','6631','吴 *','翠枫山','扫码','否','<span class="tag r">已撤销（误扫）</span>','—']])+
+  pager('2,650')+
+  '<div class="pc2" style="margin-top:12px"><div class="card" style="margin-bottom:0"><div class="ttl">防重复核销三重保障</div><div class="row"><span class="k">唯一索引</span><span>uk_card_merchant_date(card_id, merchant_id, verify_date)</span></div><div class="row"><span class="k">幂等键</span><span>request_id 唯一索引，网络重试不双计</span></div><div class="row"><span class="k">权益计数</span><span>limit_per_day / limit_per_year 校验</span></div></div>'+
+  '<div class="card" style="margin-bottom:0"><div class="ttl">后台补录核销（断网登记 · verify_type=3）</div>'+
+   '<div class="row"><span class="k">景区</span><span class="fin">冠山</span></div><div class="row"><span class="k">卡号</span><span class="fin">YQ2600003372</span></div><div class="row"><span class="k">实际核销时间</span><span class="fin">2026-11-25 16:20</span></div><div class="row"><span class="k">原因</span><span class="fin">景区断网 · 纸质登记表 #037</span></div>'+
+   '<button class="btn sm" data-act="补录核销" data-msg="已补录：计入冠山 11-25 结算，写审计日志">补录并计入结算</button></div></div>'+
+  '<div class="note">撤销不删记录，改 status=2 并释放唯一索引占位（文档写法：verify_date 置 NULL）。<strong>建议：</strong>新增 active_date 列参与唯一索引、置 NULL 释放占位，verify_date 保留原值，避免按日统计与对账追溯丢失核销日期。跨月撤销不回改上月结算单，当月红字冲减。</div>')},
+ {id:'B9',n:'B9 结算管理',d:'pc',html:pc(8,
+  ph('结算管理 · 2026-11 结算预览','核销只记次数 · 每月 2 日 02:00 汇总上月「有效次数 × 单价」出单')+
+  tbl(['景区','有效核销','单价','按次金额','红字冲减','封顶核减','应结金额','状态'],[
+   ['娘子关','812','¥25.00','¥20,300.00','¥0.00','−¥3,860.00','¥16,440.00','<span class="tag a">待确认</span>'],
+   ['藏山','604','¥25.00','¥15,100.00','¥0.00','−¥1,760.00','¥13,340.00','<span class="tag a">待确认</span>'],
+   ['冠山','536','¥18.00','¥9,648.00','¥0.00','−¥320.00','¥9,328.00','<span class="tag g">已确认</span>'],
+   ['固关长城','361','¥18.00','¥6,498.00','−¥180.00','¥0.00','¥6,318.00','<span class="tag r">有异议 · 复核中</span>'],
+   ['翠枫山','298','¥18.00','¥5,364.00','¥0.00','¥0.00','¥5,364.00','<span class="tag a">待确认</span>'],
+   ['大汖温泉','39','协议价单列','¥1,170.00','¥0.00','—','¥1,170.00','<span class="tag a">待确认</span>']],'nw')+
+  '<div class="row" style="margin-top:8px;font-weight:700"><span class="k">合计</span><span>按次 ¥58,080.00　− 红字冲减 ¥180.00　− 封顶核减 ¥5,940.00　= <span style="color:var(--red)">应结 ¥51,960.00（6 家）</span></span></div>'+
+  '<div class="pc2" style="margin-top:10px"><div class="card" style="margin-bottom:0"><div class="ttl">超封顶清单（单卡累计金额 &gt; ¥33.30 · 节选）</div>'+tbl(['卡号后4位','持卡人','累计核销','累计金额','超出封顶'],[['1234','张 *','3 次（2 家）','¥75.00','¥41.70'],['8821','李 *','3 次（2 家）','¥54.00','¥20.70'],['5520','周 *','2 次（1 家）','¥50.00','¥16.60']])+'<div class="mut" style="margin-top:5px">本月共 171 张，系统按核销时间顺序给出建议核减额，合计 ¥5,940.00；财务确认后写入上方「封顶核减」。</div></div>'+
+  '<div class="card" style="margin-bottom:0"><div class="ttl">流转与异议处理</div><div class="mut" style="line-height:1.9">① 每月 2 日出单、财务确认封顶核减 → 景区 10 日内确认或提异议，<b>逾期未提异议视为确认</b><br>② 有异议：运营逐笔复核（记录不删，标「不计费」）→ 红字冲减重出单 → 景区 5 日内再确认<br>③ 确认后 15 个工作日内付款 → 已付款</div></div></div>'+
+  '<div class="note r"><strong>谈单价，不谈总额。</strong>100 万预算只在「3 万张全部核销满 2 次」时才花得完，实际大概率 50~80 万；不能对景区承诺「今年给你 100 万」。保底补差属商务条款，不进系统，年末财务人工补差留档。</div>'+
+  '<button class="btn sm" data-act="生成结算单">生成结算单</button>　<button class="btn sm ghost" data-act="导出明细">导出明细</button>')},
+ {id:'B10',n:'B10 工会管理',d:'pc',html:pc(9,
+  ph('工会单位与团购单')+
+  tbl(['单位','卡量','单价','已激活','未激活','兑换码','状态'],[['阳泉市总工会','20,000','¥88.00','12,860','7,140','已导出','<span class="tag g">执行中</span>'],['高新区工会（拟对接）','3,000','¥93.00','—','—','未生成','<span class="tag a">待下单</span>'],['某国企工会（拟对接）','1,200','¥93.00','—','—','未生成','<span class="tag p">意向</span>']])+
+  '<div class="pc2" style="margin-top:12px"><div class="card" style="margin-bottom:0"><div class="ttl">两种发放模式并存</div><div class="row"><span class="k">模式 A · 兑换码（主推）</span><span>名单不全、人数多；有效期自领取日起算</span></div><div class="row"><span class="k">模式 B · 批量开卡</span><span>名单规范、人数少；有效期自开卡日起算</span></div>'+
+  '<div class="note b" style="margin-bottom:0">市总工会为样板单位：建单位档案（单位名称 + 经办人手机号）→ 把入口链接发给经办人 → 经办人用手机号验证码登录后自助下单、上传合同与发票、导入名单 / 导出兑换码。<br><strong>上线前已线下签约收款的首批团购单：</strong>由运营在后台代下单、登记线下收款，再批量开卡或生成兑换码。</div></div>'+
+  '<div class="card" style="margin-bottom:0"><div class="ttl">工会团购入口（发给工会经办人）</div><div class="entry"><div class="eqr">'+qrSvg(88)+'</div><div style="flex:1;min-width:0"><div class="mut">H5 链接</div><div class="lnk">https://card.xxx.com/gh/YQGH001</div><div class="mut" style="margin:5px 0 7px">经办人手机号验证码登录，仅可见本单位团购单</div><button class="btn sm ghost" data-act="复制链接">复制链接</button>　<button class="btn sm ghost" data-act="下载二维码">下载二维码</button></div></div></div></div>'+
+  '<div style="margin-top:10px"><button class="btn sm" data-go="G0" data-msg="打开工会团购 H5（演示）">打开工会团购 H5</button>　<button class="btn sm ghost" data-act="新增工会单位">新增工会单位</button>　<button class="btn sm ghost" data-act="代下单">代下单</button>　<button class="btn sm ghost" data-act="名单导入">名单导入</button>　<button class="btn sm ghost" data-act="生成兑换码">生成兑换码</button></div>')},
+ {id:'B11',n:'B11 全局参数与审计日志',d:'pc',html:pc(10,
+  ph('全局参数与审计日志','附录 B 列出的后台页 · 仅超级管理员可改，修改需二次确认并留痕')+
+  '<div class="card"><div class="ttl">全局参数</div>'+tbl(['参数','当前值','说明'],[
+   ['单卡年度封顶','¥33.30（结算时核减）','本期核销不自动判断；结算单附「超封顶清单」与建议核减额，财务确认后写入'],
+   ['有效期起算','实名激活日 / 兑换领取日 + 365 天','自购买日不起算；批量开卡（模式 B）开卡即实名，按开卡日'],
+   ['动态码周期','30 秒（±1 时间片）','服务端重算校验；SECRET 每季度轮换，新旧并行 24 小时'],
+   ['撤销时限','10 分钟','仅核销员本人、核销后 10 分钟内；须填原因'],
+   ['退款规则','开卡后不退','例外：个人自购卡超 90 天未实名自动退；学生证不通过 7 天二选一；其他由客服受理、财务审核'],
+   ['学生证处理期','7 天','审核不通过后 7 天内未选补差价或退款，自动全额退款'],
+   ['续费有效期','顺延 / 重算','未过期续费自原到期日顺延 365 天；已过期续费自支付日重新起算'],
+   ['未实名处理','提醒 30 天 / 处理 90 天','个人自购卡超 90 天未实名自动全额退；兑换码卡超 90 天未实名，该码作废、不退款'],
+   ['学生卡库存','3,000 张（锁定）','售罄自动下架；加量须超管二次确认并留日志'],
+   ['结算出单','每月 2 日 02:00','按上月有效次数 × 单价出单，财务 3 日前确认封顶核减；景区 10 日内确认或提异议，逾期视为确认'],
+   ['兑换码默认截止','次年 3 月 31 日','有效期自领取日起算 365 天']])+'</div>'+
+  '<div class="card"><div class="ttl">审计日志（关键操作 · 不可编辑）</div>'+tbl(['时间','操作人','操作','对象','结果'],[
+   ['11-26 09:20','财务 · 陈 *','生成结算单','2026-11 / 娘子关','成功'],
+   ['11-25 16:45','运营 · 王 *','后台补录核销','卡 3372 @ 冠山','成功'],
+   ['11-25 14:02','超管 · 刘 *','延期卡','YQ2600001232 +30 天','成功'],
+   ['11-24 11:30','运营 · 王 *','冻结卡','YQ2600001231','成功'],
+   ['11-23 10:12','运营 · 王 *','批量通过学生证','12 条','成功']],'nw')+'</div>'+
+  '<div class="note r">封顶阈值、撤销时限、学生卡限量在文档里都要求「可配置 + 留痕」，但 4.5 的 P0 模块表没有列「参数 / 审计日志」，建议在本期后台范围内明确。</div>')},
+ {id:'B12',n:'B12 账号与权限',d:'pc',html:pc(11,
+  ph('账号与权限','对应文档 3.4 角色权限矩阵 · 景区侧账号统一由运营创建')+
+  tbl(['角色','使用端','核心权限','数据范围'],[
+   ['持卡人','小程序','购卡、实名、出示码、查记录、续费、申请退款（客服受理）、个人信息授权管理','仅本人卡'],
+   ['检票员','核销 H5','扫码 / 手输核销、撤销本人 10 分钟内的记录、查当日记录','仅所属景区'],
+   ['景区管理员','核销 H5','查看本景区统计、确认结算单 / 提异议、下载对账明细','仅所属景区'],
+   ['工会经办人','工会 H5','团购下单、合同发票、导入名单、导出兑换码、查对账','仅本单位订单'],
+   ['运营专员','后台','卡产品、订单、卡管理、实名审核、商户与权益、核销员账号、工会管理、补录核销、退款受理（客服）、结算异议复核','全量（除财务）'],
+   ['财务','后台','结算单与封顶核减、发票、退款审核与打款、导出','全量财务数据'],
+   ['超级管理员','后台','全部 + 参数配置 + 后台账号与角色','全量']])+
+  '<div class="card" style="margin-top:12px"><div class="ttl">后台账号</div>'+tbl(['姓名','账号','角色','状态','最近登录','操作'],[
+   ['刘 *','admin','超级管理员','<span class="tag g">启用</span>','2026-11-26 08:50','重置密码'],
+   ['王 *','ops01','运营专员','<span class="tag g">启用</span>','2026-11-26 09:30','重置密码 / 停用'],
+   ['陈 *','fin01','财务','<span class="tag g">启用</span>','2026-11-26 09:18','重置密码 / 停用'],
+   ['周 *','ops02','运营专员（只读）','<span class="tag p">停用</span>','2026-10-30 17:02','启用']])+'</div>'+
+  '<div class="note b">景区侧账号（检票员、景区管理员）统一由运营在「核销员管理」创建；景区管理员不管理账号，只负责结算对账。后台账号与角色复用现有后台框架的权限体系。</div>'+
+  '<button class="btn sm" data-go="B7" data-msg="前往核销员管理">管理核销员账号</button>　<button class="btn sm ghost" data-act="新增后台账号">新增后台账号</button>')},
+ {id:'B13',n:'B13 分期路线与扩展预留',d:'pc',html:pc(12,
+  ph('分阶段开发路线 · 本期边界与扩展预留')+
+  '<div class="phases3"><div class="ph3 on"><b>阶段一 · 本期开发</b><small>文旅卡四端 P0 闭环<br>10 万 / 75 人天 / D60 上线</small></div><div class="ph3"><b>阶段二 · 预留</b><small>餐饮→住宿→娱乐购物<br>微商城 · 私域直播 · 数智课堂 · 仓配 ERP</small></div><div class="ph3"><b>阶段三 · 预留</b><small>全市一盘棋<br>多方分账 · 城市大脑 · 六件套复制</small></div></div>'+
+  '<div class="card"><div class="ttl">阶段一里程碑（D28 内测 · D60 上线）</div>'+tbl(['节点','时间','交付','验收标志'],[['M0 启动','D1','需求确认书、原型、库表设计','双方签字确认范围'],['M1 后端可用','D15','核心接口可通','购卡—开卡—实名跑通'],['M2 内测版','D28','四端全部可运行','完整闭环演示通过'],['M3 提审','D35','小程序提交审核','类目通过、审核通过'],['M4 试运营','D45','样板单位 200 张实卡','核销零故障、结算单可出'],['M5 正式上线','D60','对外开放售卖','首月售卡 ≥1,000 张']])+'</div>'+
+  '<div class="card"><div class="ttl">六个扩展预留点（本期做法 → 二期收益）</div>'+tbl(['预留点','本期做法','二期收益'],[['商户表通用化','t_merchant + merchant_type','加品类只改数据，不改表结构'],['权益通用化','t_benefit.benefit_type 与商户类型解耦','满减 / 协议价直接配'],['核销通用化','记录只记 merchant_id，不写景区专有逻辑','餐饮 / 酒店核销复用同一套'],['结算通用化','按 merchant_id + 月份出单','多品类结算零改造'],['卡产品分层','支持文旅卡 / 惠民卡多产品并存','可同时卖 98 元与 198 元卡'],['渠道表扩展','t_channel 支持工会/企业/学校/社区','企业福利、社区团购无需改表']])+'</div>'+
+  '<div class="note r"><strong>范围纪律：</strong>P0 本期必做；P1（看板、风控、人脸核身、实体卡、闸机、分销）与 P2 本期<strong>不开发、不设计、不排期</strong>，仅在数据结构上预留。D28 出内测版没有缓冲，新增需求一律走变更单，工期与费用另计。</div>'+
+  '<div class="note b"><strong>启用条件：</strong>文旅卡跑通 6 个月、核销数据稳定后，按「餐饮 → 住宿 → 娱乐购物」逐品类扩展，每品类先 10 家商户试点、验证核销率再放量；全市复制靠「一卡通用、一个权益池、一套看板」，一次只开一个区。</div>')}
+]});
+/* --- 端5~7 扩展占位 --- */
+G.push({name:'微商城 · 私域直播',mini:'阶段二 · 占位',ph:true,screens:[
+ {id:'X1',n:'扩展位 A',d:'ext',html:extCard({stamp:'阶段二 / 本期不开发',title:'微商城 · 私域直播 · 多品类商户',sub:'对应惠民卡「文旅为切口、餐饮住宿娱乐购物全方位带动」的业务扩展，本期仅占位。',
+  mods:[['微商城','生鲜 / 本地特产 / 便民商品上架、预售、自提'],['私域直播','每日三场直播、秒杀轮次、自播矩阵'],['多品类商户','餐饮 / 住宿 / 娱乐 / 购物到店核销'],['社区便民','便民服务角、自提点、社群运营']],
+  hooks:[['商户表','t_merchant.merchant_type 已预留 2~5 类'],['权益表','t_benefit.benefit_type 已区分免单 / 折扣 / 体验'],['核销记录','只记 merchant_id，无景区专有逻辑'],['卡产品','支持多产品并存、权益范围不同'],['渠道表','t_channel 已支持企业 / 学校 / 社区类型']],
+  cond:'文旅卡跑通 6 个月、核销率稳定 ≥60% 后启用；先谈 10 家商户试点，验证核销率再放量，不一次上全品类。'})}
+]});
+G.push({name:'数智课堂 · 仓配 ERP',mini:'阶段二 · 占位',ph:true,screens:[
+ {id:'X2',n:'扩展位 B',d:'ext',html:extCard({stamp:'阶段二 / 本期不开发',title:'数智课堂 · 预售仓配 ERP · 自提网络',sub:'公益课堂与商品履约两条线，本期均不开发；课堂不计入 GMV 的口径已在前置设计里明确。',
+  mods:[['数智课堂','课程预约、签到、反诈 / 农技 / 健康类直播课'],['仓配 ERP','14:00 截单、批次效期、分拣、损耗'],['自提点','自提码核销、21:00 后取货时段'],['数据上报','核销 / 人数 / 带动消费统计口径']],
+  hooks:[['核销类型','verify_type 预留 3 自提码 / 4 后台补录'],['订单扩展','t_order_ext 可扩展预售与批次字段'],['权益隔离','课堂独立表域、不挂商品、不产生订单与分账流水'],['GMV 口径','课堂 inGmv 由服务端强制覆写为 false']],
+  cond:'阶段二与微商城一并评估；课堂作为公益服务单独计量，不与消费 GMV 混算，法务财务口径须书面确认后再开发。'})}
+]});
+G.push({name:'分账 · 城市大脑 · 全市复制',mini:'阶段三 · 占位',ph:true,screens:[
+ {id:'X3',n:'扩展位 C',d:'ext',html:extCard({stamp:'阶段三 / 本期不开发',title:'多方分账 · 城市大脑 · 全市权益池',sub:'从「一区先转」到「全市一盘棋」，此阶段才引入结算复杂度与对外数据接口。',
+  mods:[['多方分账','平台 / 商户 / 达人 / 渠道 / 景区复式记账'],['城市大脑','核销与带动消费数据按接口推送'],['全市权益池','一卡通用、一个权益池、一套看板'],['可复制六件套','选址标准、选品名录、直播脚本、社群手册、培训课程、数据看板']],
+  hooks:[['结算单','按 merchant_id + 月份生成，与商户类型无关'],['分账流水','本期不建表，二期规则表与归因快照先留字段'],['数据看板','一期出简版，二期补口径与按月按区出表'],['配置开关','扩展模块统一走功能开关，默认关闭']],
+  cond:'试点验收后按「城区 → 矿区 → 郊区 → 县域」逐区启用，一次只开一个区，每区先看核销率与撬动比再放量；各县区不重复建系统。'})}
+]});
+/* ============ 交互渲染 ============ */
+let gi=0,si=0,hist=[],cdTimer=null,goTimer=null;
+const IDX={};G.forEach((g,i)=>g.screens.forEach((s,j)=>IDX[s.id]=[i,j]));
+function cur(){return G[gi].screens[si];}
+function go(id,push){const p=IDX[id];if(!p)return;if(push!==false)hist.push([gi,si]);gi=p[0];si=p[1];render();}
+function back(){const p=hist.pop();if(p){gi=p[0];si=p[1];}else{si=0;}render();}
+function toast(t){const e=$('toast');e.textContent=t;e.style.opacity='1';clearTimeout(window._tt);window._tt=setTimeout(()=>e.style.opacity='0',1800);}
+/* 动态码页：30 秒倒计时环 + 到点换码（仅演示） */
+function startCode(){
+  const cd=$('cd'),fg=$('cdFg'),num=$('cdNum'),box=$('qrbox'),code=$('dcode');
+  if(!cd)return;
+  const C=2*Math.PI*28;fg.style.strokeDasharray=C;
+  let n=30,seed=20261126;
+  const draw=function(){
+    n--;
+    if(n<0){n=30;seed=(Math.imul(seed,7919)+104729)>>>0;}
+    box.innerHTML=qrSvg(seed);code.textContent=genCode(seed);
+    num.textContent=n;fg.style.strokeDashoffset=(C*(1-n/30)).toFixed(2);cd.classList.toggle('low',n<=5);
+  };
+  draw();cdTimer=setInterval(draw,1000);
+}
+function render(){
+  if(cdTimer){clearInterval(cdTimer);cdTimer=null;}
+  if(goTimer){clearTimeout(goTimer);goTimer=null;}
+  const g=G[gi],s=g.screens[si];
+  let html='',sep=false;
+  G.forEach((x,i)=>{
+    if(x.ph&&!sep){html+='<div class="grp">以下为扩展预留位 · 本期不开发</div>';sep=true;}
+    html+='<div class="tab '+(x.ph?'ph ':'')+(i===gi?'on':'')+'" data-g="'+i+'"><span>'+x.name+'</span><span class="mini">'+(x.ph?'占位':'本期')+'</span></div>';
+  });
+  $('tabs').innerHTML=html;
+  $('navbox').innerHTML='<div class="nh">'+g.name+' · '+g.screens.length+' 屏</div>'+g.screens.map((x,i)=>'<div class="nav '+(i===si?'on':'')+'" data-s="'+i+'">'+x.n+'</div>').join('');
+  $('crumb').innerHTML='当前位置：<b>'+g.name+'</b> / '+s.n+'　·　'+(g.ph?'<span style="color:#EF6C00">扩展预留位（阶段二 / 三）</span>':'<span style="color:#2E7D32">阶段一 · 本期开发</span>');
+  const dev=$('device');dev.className=s.d;dev.innerHTML=s.html;
+  if(s.after)s.after();
+  if(location.hash.slice(1)!==s.id)location.hash=s.id;
+  $('hint').textContent=g.ph
+    ? '灰显端为扩展预留位：本期不开发、不设计、不排期，只在数据层留好锚点；点击左侧「本期」四端可查看阶段一可开工的原型。'
+    : '主流程已串联：购卡 → 确认订单 → 实名 → 卡包 → 动态码；核销端 登录 → 改密 → 扫码 / 手输 → 确认 → 结果；工会团购 入口 → 下单 → 合同发票 → 发放 → 对账。← / → 键切换页面；其余按钮点击显示演示提示。';
+}
+$('phasebar').innerHTML=PHASES.map(p=>'<div class="phase '+(p.on?'on':'')+' '+(p.future?'future':'')+'"><div class="pn">'+p.pn+'</div><div class="pt">'+p.pt+'</div><small>'+p.sub+'</small>'+(p.on?'<span class="flag">已开工</span>':'<span class="flag" style="color:#90A4AE">占位</span>')+'</div>').join('');
+document.addEventListener('click',function(e){
+  const g=e.target.closest('[data-go]');
+  if(g){go(g.dataset.go);if(g.dataset.msg)toast(g.dataset.msg);return;}
+  if(e.target.closest('[data-back]')){back();return;}
+  const tab=e.target.closest('.tab');
+  if(tab){gi=+tab.dataset.g;si=0;hist=[];render();return;}
+  const nv=e.target.closest('.nav');
+  if(nv){si=+nv.dataset.s;hist=[];render();return;}
+  const act=e.target.closest('[data-act]');
+  if(act){toast(act.dataset.msg||('演示交互：'+act.dataset.act+'（原型可点，不产生真实数据）'));}
+});
+document.addEventListener('keydown',function(e){
+  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  const n=G[gi].screens.length;
+  if(e.key==='ArrowRight'){si=(si+1)%n;render();}
+  else if(e.key==='ArrowLeft'){si=(si-1+n)%n;render();}
+});
+window.addEventListener('hashchange',function(){
+  const id=location.hash.slice(1);
+  if(IDX[id]&&cur().id!==id)go(id,false);
+});
+$('cleanMode').addEventListener('change',function(e){document.body.classList.toggle('clean',e.target.checked);});
+(function(){
+  const h=IDX[location.hash.slice(1)];
+  if(h){gi=h[0];si=h[1];}
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+/* 运营后台全局样式：PC 端，表格与表单为主。页面组件统一用 .page 容器。 */
+:root {
+  --yq-blue: #1565c0;
+  --yq-deep: #0d47a1;
+  --yq-green: #2e7d32;
+  --yq-red: #c62828;
+  --yq-amber: #ef6c00;
+  --yq-bg: #f5f7fa;
+  --yq-text: #263238;
+  --yq-muted: #78909c;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+  background: var(--yq-bg);
+  color: var(--yq-text);
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.page {
+  padding: 0 0 24px;
+}
+
+.page-title {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--yq-deep);
+  margin: 4px 0 12px;
+}
+
+.card {
+  background: #fff;
+  border: 1px solid #e4eaf0;
+  border-radius: 9px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+}
+
+.muted {
+  color: var(--yq-muted);
+  font-size: 12px;
+}
+
+.text-ok {
+  color: var(--yq-green);
+}
+.text-danger {
+  color: var(--yq-red);
+}

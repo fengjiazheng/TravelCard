@@ -1,0 +1,19 @@
+{
+  "name": "yq-card-workspace",
+  "private": true,
+  "version": "0.1.0",
+  "description": "阳泉文旅卡：核销 H5、工会 H5、运营后台 三个 Web 前端的 monorepo 根（pnpm workspace）",
+  "packageManager": "pnpm@12.3.4",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev:h5-verify": "pnpm --filter yq-h5-verify dev",
+    "dev:h5-union": "pnpm --filter yq-h5-union dev",
+    "dev:admin": "pnpm --filter yq-admin dev",
+    "build": "pnpm -r build",
+    "type-check": "pnpm -r type-check",
+    "test:unit": "pnpm -r test:unit",
+    "verify": "pnpm type-check && pnpm test:unit && pnpm build"
+  }
+}

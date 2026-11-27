@@ -1,0 +1,45 @@
+{
+  "desc": "阳泉文旅卡用户端小程序的页面注册。pages 的顺序与开发文档 4.1 的页面编号一一对应（注释里的 U1~U15）。",
+  "pages": [
+    "pages/home/index",
+    "pages/product/detail",
+    "pages/order/confirm",
+    "pages/realname/index",
+    "pages/realname/student",
+    "pages/wallet/index",
+    "pages/wallet/code",
+    "pages/scenic/list",
+    "pages/scenic/detail",
+    "pages/records/index",
+    "pages/redeem/index",
+    "pages/renew/index",
+    "pages/faq/index",
+    "pages/mine/index",
+    "pages/order/list",
+    "pages/privacy/index"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#1565C0",
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "阳泉文旅卡",
+    "backgroundColor": "#F5F7FA",
+    "backgroundTextStyle": "dark",
+    "enablePullDownRefresh": false
+  },
+  "tabBar": {
+    "color": "#90A4AE",
+    "selectedColor": "#1565C0",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "black",
+    "list": [
+      { "pagePath": "pages/home/index", "text": "首页" },
+      { "pagePath": "pages/product/detail", "text": "购卡" },
+      { "pagePath": "pages/wallet/index", "text": "卡包" },
+      { "pagePath": "pages/scenic/list", "text": "景区" },
+      { "pagePath": "pages/mine/index", "text": "我的" }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

@@ -1,0 +1,34 @@
+# ---- 便携工具与运行期产物（JDK / Maven / MySQL / 本地仓库 / 上传文件）----
+tools/
+var/
+.fangyang/
+
+# ---- Java / Maven ----
+target/
+*.class
+*.log
+.m2/
+.hs_err_pid*
+
+# ---- Node / 前端 ----
+node_modules/
+dist/
+dist-*/
+dist-ssr/
+coverage/
+*.local
+.vite/
+.vue-tsc/
+*.tsbuildinfo
+
+# ---- 微信开发者工具 / 小程序 ----
+miniprogram/miniprogram_npm/
+miniprogram/node_modules/
+.project.private.config.json
+
+# ---- IDE / 系统 ----
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

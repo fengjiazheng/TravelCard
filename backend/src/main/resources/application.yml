@@ -1,0 +1,79 @@
+spring:
+  application:
+    name: yq-card
+  profiles:
+    active: ${APP_PROFILE:dev}
+  datasource:
+    url: jdbc:mysql://${DB_HOST:127.0.0.1}:${DB_PORT:3307}/${DB_NAME:yq_card}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false&createDatabaseIfNotExist=true
+    username: ${DB_USER:yqcard}
+    password: ${DB_PASSWORD:yqcard}
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 2
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: false
+    validate-on-migrate: true
+  jackson:
+    time-zone: Asia/Shanghai
+    date-format: yyyy-MM-dd HH:mm:ss
+    default-property-inclusion: non_null
+    deserialization:
+      fail-on-unknown-properties: false
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 21MB
+
+server:
+  port: ${SERVER_PORT:8080}
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+  error:
+    include-message: never
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    default-enum-type-handler: org.apache.ibatis.type.EnumOrdinalTypeHandler
+  global-config:
+    banner: false
+    db-config:
+      id-type: auto
+    sql-parser-cache: true
+
+yq:
+  jwt:
+    # 四类登录态的有效期；密钥来自环境变量，生产必须更换
+    secret: ${JWT_SECRET:yq-card-dev-secret-change-me-0123456789abcdef}
+    user-ttl-hours: 720
+    verify-ttl-hours: 12
+    channel-ttl-hours: 168
+    admin-ttl-hours: 12
+  crypto:
+    # 实名信息加密口令（任意长度字符串，代码内取 SHA-256 得到 32 字节 AES-256 密钥）；生产从环境变量注入
+    secret: ${CARD_CRYPTO_SECRET:yq-card-dev-crypto-secret}
+  code:
+    # 动态码 HMAC 密钥，逗号分隔可同时配两把（轮换期新旧并行），第一把为当前签发密钥
+    hmac-keys: ${CARD_HMAC_KEYS:yq-card-dynamic-code-dev-secret}
+  sms:
+    mock: true
+    mock-fixed-code: "123456"
+  notify:
+    # 微信订阅消息 / 短信 / 告警均为 mock：只写 t_notify_log，不真实发送
+    mock: true
+  admin:
+    # 首次启动自动建三个后台账号（admin / ops01 / fin01），密码见下方；仅 dev 生效
+    bootstrap-enabled: true
+    bootstrap-password: yqcard123
+  upload:
+    dir: ${UPLOAD_DIR:./var/uploads}
+
+logging:
+  level:
+    root: INFO
+    cn.yqcard: DEBUG
+    org.springframework.web: INFO
