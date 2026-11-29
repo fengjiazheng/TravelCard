@@ -25,6 +25,9 @@ case "$cmd" in
     fi
     ;;
   run)
+    # 本地开发：工会 H5 跑在 5175（pnpm --filter yq-h5-union dev），和后端不同源，
+    # 后台建档给出的入口链接要指向它；生产不设这个变量，按请求地址拼
+    export CHANNEL_ENTRY_BASE="${CHANNEL_ENTRY_BASE:-http://localhost:5175}"
     mvn -q spring-boot:run
     ;;
   clean)

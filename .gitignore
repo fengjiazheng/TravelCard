@@ -1,7 +1,8 @@
-# ---- 便携工具与运行期产物（JDK / Maven / MySQL / 本地仓库 / 上传文件）----
+# ---- 便携工具与运行期产物（JDK / Maven / MySQL / 本地仓库 / 上传文件 / 放羊现场）----
 tools/
 var/
 .fangyang/
+.worktrees/
 
 # ---- Java / Maven ----
 target/
@@ -24,7 +25,10 @@ coverage/
 # ---- 微信开发者工具 / 小程序 ----
 miniprogram/miniprogram_npm/
 miniprogram/node_modules/
-.project.private.config.json
+# 开发者工具的个人设置（基础库版本、编译选项等），小程序项目在 miniprogram/
+project.private.config.json
+# 把仓库根目录当项目导入时开发者工具顺手生成的文件，不是小程序项目配置
+/project.config.json
 
 # ---- IDE / 系统 ----
 .idea/

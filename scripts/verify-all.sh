@@ -19,8 +19,8 @@ echo "===== 3/4 Web 前端：单测 + 构建 ====="
 pnpm -r test:unit
 pnpm -r exec vite build --outDir dist-verify --emptyOutDir
 
-echo "===== 4/4 小程序骨架 ====="
+echo "===== 4/4 小程序 ====="
 node scripts/check-miniprogram.js
-node miniprogram/tests/format.test.js
+for t in miniprogram/tests/*.test.js; do node "$t"; done
 
 echo "ALL GREEN"
