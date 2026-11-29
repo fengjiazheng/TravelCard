@@ -1,4 +1,6 @@
 {
   "navigationBarTitleText": "续费",
-  "usingComponents": {}
+  "usingComponents": {
+    "card-face": "/components/card-face/index"
+  }
 }

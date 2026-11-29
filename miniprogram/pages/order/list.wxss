@@ -1,4 +1,98 @@
-/* U14 我的订单 我的订单 */
-.container {
-  padding: 12px;
+/* U14 我的订单 */
+.container-tabs {
+  padding-top: 0;
+}
+
+/* 状态筛选 */
+.tabs {
+  display: flex;
+  gap: 8rpx;
+  margin: 0 -32rpx 24rpx;
+  padding: 16rpx 32rpx;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--yq-paper);
+}
+
+.tab {
+  flex: 1;
+  min-height: 88rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-body);
+  color: var(--yq-text-2);
+}
+
+.tab-on {
+  background: var(--yq-ink);
+  color: var(--yq-white);
+  font-weight: 600;
+}
+
+.sk-order {
+  height: 280rpx;
+}
+
+/* 订单行 */
+.order-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  padding-top: 24rpx;
+}
+
+.order-no {
+  color: var(--yq-text-3);
+  word-break: break-all;
+}
+
+.order-name {
+  margin-top: 16rpx;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--yq-text);
+  word-break: break-all;
+}
+
+.order-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16rpx;
+  margin-top: 8rpx;
+}
+
+.order-amount {
+  font-size: var(--fs-h2);
+  font-weight: 600;
+  color: var(--yq-text);
+}
+
+.order-deadline {
+  margin-top: 8rpx;
+}
+
+/* 进度 / 退款详情 */
+.progress {
+  margin: 16rpx -32rpx 0;
+  padding: 0 32rpx;
+  background: var(--yq-paper);
+}
+
+/* 操作 */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 16rpx;
+  padding: 24rpx 0;
+}
+
+.list-foot {
+  padding: 16rpx 0 32rpx;
 }

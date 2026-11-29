@@ -1,4 +1,49 @@
-/* U4 实名认证 实名认证 */
-.container {
-  padding: 12px;
+/* U4 实名认证 */
+.lead {
+  padding: 16rpx 0 24rpx;
+}
+
+.lead-title {
+  font-size: var(--fs-h2);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--yq-text);
+}
+
+.lead .muted {
+  margin-top: 8rpx;
+}
+
+/* 获取验证码 */
+.sms-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  height: 88rpx;
+  line-height: 1;
+  margin: 0 0 0 16rpx;
+  padding: 0 24rpx;
+  border-radius: var(--r-sm);
+  border: 1rpx solid var(--yq-line);
+  background: var(--yq-white);
+  color: var(--yq-ink);
+  font-size: var(--fs-small);
+  font-weight: 600;
+}
+
+.sms-btn::after {
+  border: none;
+}
+
+.sms-btn[disabled] {
+  color: var(--yq-placeholder);
+  background: var(--yq-fill);
+}
+
+.phone-btn {
+  margin: 16rpx 0;
+}
+
+.field-msg-plain {
+  padding-left: 0;
 }

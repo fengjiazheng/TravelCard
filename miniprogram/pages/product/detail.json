@@ -1,4 +1,6 @@
 {
   "navigationBarTitleText": "卡产品详情",
-  "usingComponents": {}
+  "usingComponents": {
+    "union-sheet": "/components/union-sheet/index"
+  }
 }

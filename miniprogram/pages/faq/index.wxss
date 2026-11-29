@@ -1,4 +1,103 @@
-/* U12 客服与常见问题 客服与常见问题 */
-.container {
-  padding: 12px;
+/* U12 客服与常见问题 */
+.li-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.li-name {
+  font-size: var(--fs-body);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--yq-text);
+}
+
+.li-body .muted {
+  margin-top: 4rpx;
+}
+
+.li-val {
+  flex-shrink: 0;
+  margin-right: 16rpx;
+  font-size: var(--fs-body);
+  color: var(--yq-text-2);
+}
+
+/* 用 button 做的入口行（在线客服需要 open-type） */
+.row-btn {
+  width: calc(100% + 64rpx);
+  margin: 0 -32rpx 0 -32rpx;
+  padding: 12rpx 32rpx;
+  text-align: left;
+  font-size: var(--fs-body);
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--yq-text);
+  background: transparent;
+  border-radius: 0;
+}
+
+.row-btn::after {
+  border: none;
+}
+
+.row-btn.button-hover {
+  background: var(--yq-fill);
+}
+
+/* 手风琴 */
+.faq {
+  border-bottom: 1rpx solid var(--yq-line-2);
+}
+
+.faq:last-child {
+  border-bottom: none;
+}
+
+.faq-q {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  min-height: 104rpx;
+  margin: 0 -32rpx;
+  padding: 24rpx 32rpx;
+}
+
+.faq-title {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--yq-text);
+}
+
+.faq-arrow {
+  flex-shrink: 0;
+  font-size: var(--fs-h2);
+  line-height: 1;
+  color: var(--yq-placeholder);
+  transition: transform 0.2s;
+}
+
+.faq-arrow-open {
+  transform: rotate(90deg);
+  color: var(--yq-ink);
+}
+
+.faq-a {
+  padding: 0 0 24rpx;
+}
+
+.faq-text {
+  font-size: var(--fs-body);
+  line-height: 1.7;
+  color: var(--yq-text-2);
+  white-space: pre-line;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faq-arrow {
+    transition: none;
+  }
 }

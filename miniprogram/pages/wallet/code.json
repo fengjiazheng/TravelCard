@@ -1,4 +1,12 @@
 {
-  "navigationBarTitleText": "入园动态码",
-  "usingComponents": {}
+  "navigationStyle": "custom",
+  "navigationBarTextStyle": "white",
+  "backgroundColor": "#0D1416",
+  "backgroundColorTop": "#0D1416",
+  "backgroundColorBottom": "#0D1416",
+  "disableScroll": true,
+  "usingComponents": {
+    "qrcode": "/components/qrcode/index",
+    "countdown-ring": "/components/countdown-ring/index"
+  }
 }

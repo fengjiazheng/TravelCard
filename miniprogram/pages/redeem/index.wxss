@@ -1,4 +1,68 @@
-/* U10 兑换码激活 兑换码激活 */
-.container {
-  padding: 12px;
+/* U10 兑换码激活 */
+.codebox {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8rpx;
+}
+
+.code-input {
+  flex: 1;
+  min-width: 0;
+  height: 120rpx;
+  text-align: center;
+  font-size: var(--fs-h1);
+  font-weight: 600;
+  letter-spacing: 6rpx;
+  color: var(--yq-text);
+  background: var(--yq-paper);
+  border-radius: var(--r-sm);
+}
+
+.code-dash {
+  flex-shrink: 0;
+  font-size: var(--fs-h2);
+  color: var(--yq-placeholder);
+}
+
+.code-preview {
+  margin-top: 16rpx;
+  font-size: var(--fs-body);
+  color: var(--yq-ink);
+}
+
+.code-hint {
+  margin-top: 8rpx;
+  font-size: var(--fs-small);
+  color: var(--yq-text-3);
+}
+
+.code-hint-bad {
+  color: var(--yq-danger);
+}
+
+.codebox + .muted,
+.code-preview + .muted,
+.code-hint + .muted {
+  margin-top: 8rpx;
+}
+
+.rule-line {
+  padding: 16rpx 0;
+  border-bottom: 1rpx solid var(--yq-line-2);
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  color: var(--yq-text-2);
+}
+
+.rule-line:last-child {
+  border-bottom: none;
+}
+
+.done {
+  padding: 48rpx 0 32rpx;
+}
+
+.done .muted {
+  margin-top: 8rpx;
 }

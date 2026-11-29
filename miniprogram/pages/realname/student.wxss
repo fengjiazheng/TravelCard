@@ -1,4 +1,115 @@
-/* U4a 学生证上传 学生证上传 */
-.container {
-  padding: 12px;
+/* U4a 学生证上传 */
+/* 照片 */
+.thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16rpx;
+}
+
+.thumb-item {
+  display: flex;
+  flex-direction: column;
+  width: 200rpx;
+}
+
+.thumb {
+  position: relative;
+  overflow: hidden;
+  width: 200rpx;
+  height: 150rpx;
+  box-sizing: border-box;
+  border: 1rpx solid var(--yq-line);
+  border-radius: var(--r-sm);
+  background: var(--yq-paper);
+}
+
+.thumb-img {
+  width: 100%;
+  height: 100%;
+}
+
+.thumb-mask {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 4rpx 0;
+  background: rgba(28, 47, 54, 0.75);
+  color: var(--yq-white);
+  font-size: var(--fs-caption);
+  text-align: center;
+}
+
+.thumb-fail {
+  background: var(--yq-danger);
+}
+
+.thumb-del {
+  justify-content: center;
+  width: 100%;
+  color: var(--yq-danger);
+}
+
+.thumb-add {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 2rpx dashed var(--yq-line);
+  color: var(--yq-text-3);
+}
+
+.thumb-plus {
+  font-size: var(--fs-h2);
+  line-height: 1;
+}
+
+.thumb-text {
+  margin-top: 8rpx;
+  font-size: var(--fs-small);
+}
+
+.btn-row {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 24rpx;
+}
+
+.half {
+  flex: 1;
+  min-width: 0;
+}
+
+.thumb-tip {
+  margin-top: 16rpx;
+}
+
+.review-line {
+  padding: 8rpx 0;
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  color: var(--yq-text-2);
+}
+
+/* 上传中遮罩 */
+.overlay {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(28, 47, 54, 0.35);
+}
+
+.overlay-box {
+  padding: 24rpx 40rpx;
+  border-radius: var(--r-sm);
+  background: var(--yq-ink);
+  color: var(--yq-white);
+  font-size: var(--fs-body);
 }

@@ -1,0 +1,4 @@
+<view class="ring-wrap" style="width: {{size}}px; height: {{size}}px;">
+  <canvas type="2d" id="ring" class="ring-canvas" style="width: {{size}}px; height: {{size}}px;"></canvas>
+  <view class="ring-center" style="color: {{remain <= warnAt ? warnColor : textColor}}; font-size: {{textSize}}rpx;">{{remain}}</view>
+</view>

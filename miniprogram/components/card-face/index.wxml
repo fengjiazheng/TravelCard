@@ -1,0 +1,19 @@
+<view class="face {{compact ? 'face-compact' : ''}}">
+  <view class="gate"></view>
+  <view class="face-name">{{productName}}</view>
+  <view class="face-benefit" wx:if="{{benefitText}}">{{benefitText}}</view>
+  <view class="face-line" wx:if="{{price}}">
+    <text class="face-symbol">¥</text>
+    <text class="face-value num face-value-lg">{{price}}</text>
+    <text class="face-unit">{{unit}}</text>
+  </view>
+  <view class="face-line" wx:elif="{{lineValue}}">
+    <text class="face-label" wx:if="{{lineLabel}}">{{lineLabel}}</text>
+    <text class="face-value num">{{lineValue}}</text>
+  </view>
+  <view class="face-no" wx:if="{{cardNo}}">
+    <text class="face-label">卡号</text>
+    <text class="face-no-text num">{{cardNo}}</text>
+  </view>
+  <view class="ridge"></view>
+</view>

@@ -1,6 +1,63 @@
-<view class="container">
-  <view class="card">
-    <view class="card-title">{{ title }}</view>
-    <view class="muted">页面待实现（{{ pageId }}）</view>
+<view class="container container-dock">
+  <block wx:if="{{step === 0}}">
+    <!-- 步骤：输入 → 领卡 → 实名 -->
+    <view class="steps">
+      <view class="step">
+        <view class="step-dot current">1</view>
+        <view class="step-name current">输入兑换码</view>
+      </view>
+      <view class="step-line"></view>
+      <view class="step">
+        <view class="step-dot">2</view>
+        <view class="step-name">领卡</view>
+      </view>
+      <view class="step-line"></view>
+      <view class="step">
+        <view class="step-dot">3</view>
+        <view class="step-name">实名</view>
+      </view>
+    </view>
+
+    <!-- 兑换码输入：3 组 × 4 位，大号、字距拉开 -->
+    <view class="surface">
+      <view class="surface-title">兑换码</view>
+      <view class="codebox">
+        <input class="code-input num" value="{{parts[0]}}" maxlength="4" focus="{{focusIdx === 0}}" data-idx="0" bindinput="onPartInput" bindpaste="onPaste" bindkeydown="onKeydown" />
+        <text class="code-dash">-</text>
+        <input class="code-input num" value="{{parts[1]}}" maxlength="4" focus="{{focusIdx === 1}}" data-idx="1" bindinput="onPartInput" bindpaste="onPaste" bindkeydown="onKeydown" />
+        <text class="code-dash">-</text>
+        <input class="code-input num" value="{{parts[2]}}" maxlength="4" focus="{{focusIdx === 2}}" data-idx="2" bindinput="onPartInput" bindpaste="onPaste" bindkeydown="onKeydown" />
+      </view>
+      <view class="code-preview num" wx:if="{{preview}}">{{preview}}</view>
+      <view class="code-hint {{hint.indexOf('不含') >= 0 ? 'code-hint-bad' : ''}}" wx:if="{{hint}}">{{hint}}</view>
+      <view class="muted">12 位，工会或单位发放，不含 O、0、I、1、L</view>
+    </view>
+
+    <view class="rule-line">每个兑换码只能用一次</view>
+    <view class="rule-line">每张身份证最多 2 张卡</view>
+    <view class="rule-line">兑换后 90 天内要完成实名，逾期兑换码作废，不退款</view>
+  </block>
+
+  <!-- 兑换成功 -->
+  <block wx:else>
+    <view class="done">
+      <view class="h1">兑换成功</view>
+      <view class="muted">完成实名后就能用</view>
+    </view>
+    <view class="surface-flush surface" wx:if="{{result}}">
+      <view class="row"><text class="row-key">卡</text><text class="row-val">{{result.productName}}</text></view>
+      <view class="row"><text class="row-key">有效期</text><text class="row-val num">{{result.expireText}}</text></view>
+      <view class="row"><text class="row-key">实名</text><text class="row-val">{{result.realnameDeadline}}</text></view>
+      <view class="row" wx:if="{{result.redeemExpireTime}}"><text class="row-key">兑换截止</text><text class="row-val num">{{result.redeemExpireTime}}</text></view>
+    </view>
+  </block>
+
+  <!-- 底部操作 -->
+  <view class="dock">
+    <button class="btn-primary dock-btn {{valid ? '' : 'btn-locked'}}" wx:if="{{step === 0}}" bindtap="submit" hover-class="button-hover" loading="{{submitting}}" disabled="{{submitting}}">兑换</button>
+    <block wx:else>
+      <button class="btn-ghost dock-ghost" bindtap="later" hover-class="button-hover">稍后</button>
+      <button class="btn-primary dock-btn" bindtap="goRealname" hover-class="button-hover">去实名</button>
+    </block>
   </view>
 </view>

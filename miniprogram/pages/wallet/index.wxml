@@ -1,6 +1,69 @@
-<view class="container">
-  <view class="card">
-    <view class="card-title">{{ title }}</view>
-    <view class="muted">页面待实现（{{ pageId }}）</view>
+<view class="container container-dock">
+  <view class="sk sk-face" wx:if="{{loading}}"></view>
+
+  <!-- 空态 -->
+  <view class="empty" wx:elif="{{!card}}">
+    <view class="empty-title">名下还没有卡</view>
+    <view class="empty-text">购卡后在这里查看</view>
+    <view class="empty-btns">
+      <button class="btn-primary" bindtap="goBuy" hover-class="button-hover">去购卡</button>
+      <button class="btn-ghost" bindtap="goRedeem" hover-class="button-hover">兑换码激活</button>
+    </view>
+  </view>
+
+  <block wx:else>
+    <!-- 卡面：多张卡可左右滑 -->
+    <swiper class="faces" current="{{index}}" bindchange="onSwiperChange">
+      <swiper-item wx:for="{{cards}}" wx:key="cardId">
+        <view class="face-item">
+          <card-face
+            product-name="{{item.productName}}"
+            benefit-text="{{faceBenefit}}"
+            line-label="{{item.expireDate ? '有效期至' : ''}}"
+            line-value="{{item.expireDate || '实名后起算 365 天'}}"
+            card-no="{{item.cardNo}}"
+          ></card-face>
+        </view>
+      </swiper-item>
+    </swiper>
+    <view class="sw" wx:if="{{total > 1}}">
+      <view class="sw-btn {{index <= 0 ? 'sw-off' : ''}}" bindtap="prevCard" hover-class="pressed">‹</view>
+      <text class="sw-text num">{{index + 1}} / {{total}}</text>
+      <view class="sw-btn {{index >= total - 1 ? 'sw-off' : ''}}" bindtap="nextCard" hover-class="pressed">›</view>
+    </view>
+
+    <!-- 状态行 -->
+    <view class="status-line">
+      <text class="tag {{card.statusTag}}">{{card.statusLabel}}</text>
+    </view>
+    <view class="note {{card.noteDanger ? 'note-red' : ''}}" wx:if="{{card.note}}">{{card.note}}</view>
+
+    <!-- 行式信息 -->
+    <view class="surface-flush surface">
+      <view class="row"><text class="row-key">卡号</text><text class="row-val num">{{card.cardNoTail}}</text></view>
+      <view class="row" wx:if="{{card.holderMask}}"><text class="row-key">持卡人</text><text class="row-val">{{card.holderMask}}</text></view>
+      <view class="row" wx:if="{{card.startDate}}"><text class="row-key">激活日</text><text class="row-val num">{{card.startDate}}</text></view>
+      <view class="row" wx:if="{{card.expireDate}}"><text class="row-key">到期日</text><text class="row-val num">{{card.expireDate}}</text></view>
+      <view class="row" wx:if="{{detail}}"><text class="row-key">已核销</text><text class="row-val num">{{detail.verifyCount}} 次</text></view>
+      <view class="row" wx:if="{{detail && detail.merchantCount}}"><text class="row-key">权益</text><text class="row-val">{{detail.merchantCount}} 家景区，{{detail.perDay}}</text></view>
+    </view>
+
+    <!-- 次要动作（主按钮固定在底部操作栏） -->
+    <view class="actions">
+      <button
+        wx:for="{{card.actions}}"
+        wx:key="idx"
+        wx:if="{{item.type !== 'primary'}}"
+        class="btn-ghost action-btn"
+        data-key="{{item.key}}"
+        bindtap="onAction"
+        hover-class="button-hover"
+      >{{item.text}}</button>
+    </view>
+  </block>
+
+  <!-- 底部操作栏：一个主按钮 -->
+  <view class="dock" wx:if="{{!loading && card && card.primaryAction}}">
+    <button class="btn-primary dock-btn" data-key="{{card.primaryAction.key}}" bindtap="onAction" hover-class="button-hover">{{card.primaryAction.text}}</button>
   </view>
 </view>

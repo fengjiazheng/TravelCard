@@ -1,6 +1,57 @@
-<view class="container">
-  <view class="card">
-    <view class="card-title">{{ title }}</view>
-    <view class="muted">页面待实现（{{ pageId }}）</view>
+<view class="container container-dock">
+  <view class="sk sk-rows" wx:if="{{loading}}"></view>
+
+  <block wx:else>
+    <!-- 步骤：这是一个真实的先后流程 -->
+    <view class="steps">
+      <block wx:for="{{steps}}" wx:key="name">
+        <view class="step">
+          <view class="step-dot {{item.state}}">{{item.state === 'done' ? '✓' : index + 1}}</view>
+          <view class="step-name {{item.state}}">{{item.name}}</view>
+        </view>
+        <view class="step-line {{index < steps.length - 1 && steps[index + 1].state === 'current' ? 'step-line-on' : ''}}" wx:if="{{index < steps.length - 1}}"></view>
+      </block>
+    </view>
+
+    <view class="surface-flush surface" wx:if="{{order}}">
+      <view class="row"><text class="row-key">订单</text><text class="row-val num">{{order.orderNo}}</text></view>
+      <view class="row" wx:if="{{order.holder}}"><text class="row-key">持卡人</text><text class="row-val">{{order.holder}}</text></view>
+      <view class="row" wx:if="{{order.payAmountText}}"><text class="row-key">实付</text><text class="row-val num">{{order.payAmountText}}</text></view>
+    </view>
+
+    <!-- 学生证照片 -->
+    <view class="surface">
+      <view class="surface-title">学生证照片</view>
+      <view class="thumbs">
+        <view class="thumb-item" wx:for="{{images}}" wx:key="path">
+          <view class="thumb" bindtap="previewImage" data-index="{{index}}" hover-class="pressed">
+            <image class="thumb-img" src="{{item.path}}" mode="aspectFill"></image>
+            <view class="thumb-mask" wx:if="{{item.status === 'uploading'}}">上传中</view>
+            <view class="thumb-mask thumb-fail" wx:if="{{item.status === 'failed'}}">上传失败</view>
+          </view>
+          <view class="btn-text thumb-del" catchtap="removeImage" data-index="{{index}}" hover-class="button-hover">删除</view>
+        </view>
+        <view class="thumb thumb-add" wx:if="{{images.length < 2}}" bindtap="chooseAlbum" hover-class="pressed">
+          <view class="thumb-plus">＋</view>
+          <view class="thumb-text">添加照片</view>
+        </view>
+      </view>
+      <view class="btn-row">
+        <button class="btn-ghost half" bindtap="chooseCamera" hover-class="button-hover" disabled="{{uploading}}">拍照</button>
+        <button class="btn-ghost half" bindtap="chooseAlbum" hover-class="button-hover" disabled="{{uploading}}">从相册选择</button>
+      </view>
+      <view class="muted thumb-tip">照片要能看清姓名、学校和有效期，1~2 张</view>
+    </view>
+
+    <view class="review-line">审核要 1~2 个工作日，通过后才能核销</view>
+  </block>
+
+  <!-- 上传中遮罩 -->
+  <view class="overlay" wx:if="{{uploading}}">
+    <view class="overlay-box">上传中</view>
+  </view>
+
+  <view class="dock" wx:if="{{!loading}}">
+    <button class="btn-primary dock-btn" bindtap="submit" hover-class="button-hover" loading="{{submitting}}" disabled="{{submitting || uploading}}">完成上传</button>
   </view>
 </view>

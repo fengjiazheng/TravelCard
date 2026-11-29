@@ -1,6 +1,60 @@
-<view class="container">
-  <view class="card">
-    <view class="card-title">{{ title }}</view>
-    <view class="muted">页面待实现（{{ pageId }}）</view>
+<view class="container container-dock">
+  <view class="sk sk-hero" wx:if="{{loading}}"></view>
+
+  <view class="surface empty" wx:elif="{{error}}">
+    <view class="empty-title">加载失败</view>
+    <view class="empty-text">网络异常，请检查网络</view>
+    <button class="btn-ghost" bindtap="onRetry" hover-class="button-hover">重试</button>
+  </view>
+
+  <block wx:elif="{{m}}">
+    <!-- 头图：有图片用轮播，否则色块 -->
+    <swiper class="hero" wx:if="{{m.images.length}}" circular interval="5000" bindchange="onImageChange">
+      <swiper-item wx:for="{{m.images}}" wx:key="*this">
+        <image class="hero-img" src="{{item}}" mode="aspectFill"></image>
+      </swiper-item>
+    </swiper>
+    <view class="hero hero-ph" wx:else>
+      <view class="hero-initial">{{m.initial}}</view>
+    </view>
+    <view class="dots" wx:if="{{m.images.length > 1}}">
+      <view wx:for="{{m.images}}" wx:key="*this" class="dot {{imageIndex === index ? 'dot-on' : ''}}"></view>
+    </view>
+
+    <!-- 标题 -->
+    <view class="head">
+      <view class="h1">{{m.name}}</view>
+      <view class="head-line">
+        <text class="tag" wx:if="{{m.regionName}}">{{m.regionName}}</text>
+        <text class="tag" wx:if="{{m.tierText}}">{{m.tierText}}</text>
+        <text class="caption">拟对接</text>
+      </view>
+      <view class="muted intro" wx:if="{{m.intro}}">{{m.intro}}</view>
+    </view>
+
+    <!-- 本卡权益：一句话 -->
+    <view class="surface">
+      <view class="surface-title">本卡权益</view>
+      <view class="benefit h2">{{m.benefitLine}}</view>
+      <view class="row" wx:if="{{m.yearLine}}"><text class="row-key">年度限次</text><text class="row-val num">{{m.yearLine}}</text></view>
+      <view class="row" wx:if="{{m.excludeLine}}"><text class="row-key">不可用日期</text><text class="row-val">{{m.excludeLine}}</text></view>
+    </view>
+
+    <!-- 到访信息 -->
+    <view class="surface-flush surface">
+      <view class="surface-title">到访</view>
+      <view class="row" wx:if="{{m.openTime}}"><text class="row-key">开放时间</text><text class="row-val">{{m.openTime}}</text></view>
+      <view class="row row-top" wx:if="{{m.address}}"><text class="row-key">地址</text><text class="row-val">{{m.address}}</text></view>
+      <view class="row" wx:if="{{m.parking}}"><text class="row-key">停车</text><text class="row-val">{{m.parking}}</text></view>
+      <view class="row" wx:if="{{m.phone}}"><text class="row-key">电话</text><text class="row-val num">{{m.phone}}</text></view>
+    </view>
+  </block>
+
+  <!-- 底部操作 -->
+  <view class="dock" wx:if="{{m}}">
+    <button class="btn-ghost dock-ghost" bindtap="call" hover-class="button-hover" disabled="{{!m.phone}}">打电话</button>
+    <button class="btn-ghost dock-ghost" bindtap="openMap" hover-class="button-hover">去这里</button>
+    <button class="btn-primary dock-btn" wx:if="{{hasCard}}" bindtap="showCode" hover-class="button-hover">出示动态码</button>
+    <button class="btn-primary dock-btn" wx:else bindtap="goBuy" hover-class="button-hover">去购卡</button>
   </view>
 </view>

@@ -1,6 +1,34 @@
 <view class="container">
-  <view class="card">
-    <view class="card-title">{{ title }}</view>
-    <view class="muted">页面待实现（{{ pageId }}）</view>
+  <!-- 联系客服 -->
+  <view class="surface-flush surface">
+    <view class="row row-tap" bindtap="call" hover-class="pressed">
+      <view class="li-body">
+        <view class="li-name">客服电话</view>
+        <view class="muted">{{serviceHours}}</view>
+      </view>
+      <text class="li-val num">{{servicePhone}}</text>
+      <text class="chev">›</text>
+    </view>
+    <button class="row row-btn" open-type="contact" session-from="faq" bindcontact="onContact" hover-class="button-hover">
+      <view class="li-body">
+        <view class="li-name">在线客服</view>
+        <view class="muted">工作时间内在线</view>
+      </view>
+      <text class="chev">›</text>
+    </button>
+  </view>
+
+  <!-- 常见问题：一问一答 -->
+  <view class="sec"><text>常见问题</text></view>
+  <view class="surface-flush surface">
+    <view class="faq" wx:for="{{faqs}}" wx:key="idx">
+      <view class="faq-q" bindtap="toggle" data-idx="{{item.idx}}" hover-class="pressed">
+        <text class="faq-title">{{item.q}}</text>
+        <text class="faq-arrow {{openIndex === item.idx ? 'faq-arrow-open' : ''}}">›</text>
+      </view>
+      <view class="faq-a" wx:if="{{openIndex === item.idx}}">
+        <text class="faq-text">{{item.a}}</text>
+      </view>
+    </view>
   </view>
 </view>

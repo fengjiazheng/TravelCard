@@ -1,6 +1,103 @@
-<view class="container">
-  <view class="card">
-    <view class="card-title">{{ title }}</view>
-    <view class="muted">页面待实现（{{ pageId }}）</view>
+<view class="container container-dock">
+  <block wx:if="{{loading}}">
+    <view class="sk sk-face"></view>
+    <view class="sk sk-rows"></view>
+    <view class="sk sk-rows"></view>
+  </block>
+
+  <view class="surface empty" wx:elif="{{error}}">
+    <view class="empty-title">加载失败</view>
+    <view class="empty-text">网络异常，请检查网络</view>
+    <button class="btn-ghost" bindtap="onRetry">重试</button>
   </view>
+
+  <view class="surface empty" wx:elif="{{empty || !product}}">
+    <view class="empty-title">暂未开放售卖</view>
+    <button class="btn-ghost" bindtap="goHome">回首页</button>
+  </view>
+
+  <block wx:else>
+    <view class="page-head">
+      <view class="h1">{{product.productName}}</view>
+      <view class="muted head-sub">实名激活起 {{product.validDays}} 天，每张身份证最多 2 张</view>
+    </view>
+
+    <!-- 卡种：可选行 -->
+    <view class="surface-flush surface">
+      <view class="opt {{selectedChannel === 2 ? 'opt-on' : ''}}" bindtap="onSelectChannel" data-channel="2" hover-class="pressed">
+        <view class="opt-body">
+          <view class="opt-name">市民卡</view>
+          <view class="opt-note">{{product.citizen.soldOut ? '已售罄' : '凭身份证实名激活'}}</view>
+        </view>
+        <view class="opt-price" wx:if="{{product.citizen}}">
+          <text class="price-symbol">¥</text>
+          <text class="opt-num num">{{product.citizen.priceNum}}</text>
+          <text class="opt-unit">/ 年</text>
+        </view>
+        <view class="opt-check {{selectedChannel === 2 ? 'opt-check-on' : ''}}">✓</view>
+      </view>
+
+      <view class="opt {{selectedChannel === 3 ? 'opt-on' : ''}}" wx:if="{{product.student}}" bindtap="onSelectChannel" data-channel="3" hover-class="pressed">
+        <view class="opt-body">
+          <view class="opt-name">学生卡</view>
+          <view class="opt-note">{{product.student.soldOut ? '已售罄' : '需上传学生证，审核通过后生效'}}</view>
+        </view>
+        <view class="opt-price">
+          <text class="price-symbol">¥</text>
+          <text class="opt-num num">{{product.student.priceNum}}</text>
+          <text class="opt-unit">/ 年</text>
+        </view>
+        <view class="opt-check {{selectedChannel === 3 ? 'opt-check-on' : ''}}">✓</view>
+      </view>
+
+      <view class="opt opt-union" wx:if="{{product.union}}" bindtap="openUnion" hover-class="pressed">
+        <view class="opt-body">
+          <view class="opt-name">工会团购</view>
+          <view class="opt-note">对公转账，支持专票</view>
+        </view>
+        <view class="opt-price">
+          <text class="price-symbol">¥</text>
+          <text class="opt-num num">{{product.union.priceNum}}</text>
+          <text class="opt-unit">起</text>
+        </view>
+        <text class="chev">›</text>
+      </view>
+    </view>
+
+    <!-- 权益与退改 -->
+    <view class="surface">
+      <view class="rule-line" wx:for="{{product.usageRules}}" wx:key="*this">{{item}}</view>
+      <view class="rule-line rule-strong">开卡后不支持退款</view>
+    </view>
+
+    <!-- 入口与权益景区 -->
+    <view class="surface-flush surface">
+      <view class="row row-tap" bindtap="goRedeem" hover-class="pressed">
+        <text class="row-key-strong">已有兑换码</text>
+        <text class="row-val muted">去激活</text>
+        <text class="chev">›</text>
+      </view>
+      <view class="row row-tap" bindtap="goFaq" hover-class="pressed">
+        <text class="row-key-strong">常见问题</text>
+        <text class="chev">›</text>
+      </view>
+      <block wx:if="{{product.merchants.length}}">
+        <view class="surface-title">权益景区</view>
+        <view class="row row-tap" wx:for="{{product.merchants}}" wx:key="id" bindtap="goMerchant" data-id="{{item.id}}" hover-class="pressed">
+          <text class="row-key-strong">{{item.name}}</text>
+          <text class="row-val muted">{{item.benefitDesc}}</text>
+          <text class="chev">›</text>
+        </view>
+      </block>
+    </view>
+  </block>
+
+  <!-- 底部操作栏 -->
+  <view class="dock" wx:if="{{product}}">
+    <button class="btn-primary dock-btn" bindtap="onBuy" hover-class="button-hover" disabled="{{selectedSoldOut}}">
+      {{selectedSoldOut ? '已售罄' : '立即购卡 ' + selectedPrice}}
+    </button>
+  </view>
+
+  <union-sheet show="{{unionSheet}}" bind:close="closeUnion"></union-sheet>
 </view>

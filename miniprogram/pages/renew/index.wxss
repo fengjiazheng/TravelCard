@@ -1,4 +1,11 @@
-/* U11 续费 续费 */
-.container {
-  padding: 12px;
+/* U11 续费 */
+.status-line {
+  display: flex;
+  align-items: center;
+  min-height: 88rpx;
+  margin-top: 8rpx;
+}
+
+.renew-btn {
+  margin-top: 24rpx;
 }

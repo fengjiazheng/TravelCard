@@ -1,6 +1,45 @@
 <view class="container">
-  <view class="card">
-    <view class="card-title">{{ title }}</view>
-    <view class="muted">页面待实现（{{ pageId }}）</view>
+  <!-- 搜索 -->
+  <view class="search">
+    <view class="search-icon"></view>
+    <input class="search-input" value="{{keyword}}" confirm-type="search" placeholder="搜索景区" placeholder-class="ph" bindinput="onSearchInput" />
+    <view class="search-clear" wx:if="{{keyword}}" bindtap="onSearchClear" hover-class="pressed">×</view>
   </view>
+
+  <!-- 区域筛选 -->
+  <scroll-view scroll-x class="chips-scroll" enhanced show-scrollbar="{{false}}">
+    <view class="chips">
+      <view class="chip {{region === '' ? 'chip-on' : ''}}" bindtap="onRegion" data-name="" hover-class="pressed">全部 {{total}}</view>
+      <view wx:for="{{regions}}" wx:key="name" class="chip {{region === item.name ? 'chip-on' : ''}}" bindtap="onRegion" data-name="{{item.name}}" hover-class="pressed">{{item.name}} {{item.count}}</view>
+    </view>
+  </scroll-view>
+
+  <block wx:if="{{loading}}">
+    <view class="sk sk-rows"></view>
+    <view class="sk sk-rows"></view>
+  </block>
+
+  <view class="surface empty" wx:elif="{{error}}">
+    <view class="empty-title">加载失败</view>
+    <view class="empty-text">网络异常，请检查网络</view>
+    <button class="btn-ghost" bindtap="onRetry" hover-class="button-hover">重试</button>
+  </view>
+
+  <view class="empty" wx:elif="{{!groups.length}}">
+    <view class="empty-title">{{emptyText}}</view>
+  </view>
+
+  <!-- 按县区分组 -->
+  <block wx:for="{{groups}}" wx:key="name" wx:for-item="grp">
+    <view class="sec"><text>{{grp.name}}</text></view>
+    <view class="surface-flush surface">
+      <view class="row row-tap" wx:for="{{grp.items}}" wx:key="idx" bindtap="goDetail" data-id="{{item.id}}" hover-class="pressed">
+        <view class="li-body">
+          <view class="li-name">{{item.name}}<text class="caption li-status">拟对接</text></view>
+          <view class="li-sub muted">{{item.benefitDesc}}</view>
+        </view>
+        <text class="chev">›</text>
+      </view>
+    </view>
+  </block>
 </view>

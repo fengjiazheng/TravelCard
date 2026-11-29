@@ -1,0 +1,4 @@
+<view class="qr-wrap" style="width: {{size}}px; height: {{size}}px;">
+  <canvas type="2d" id="qr" class="qr-canvas" style="width: {{size}}px; height: {{size}}px;"></canvas>
+  <view wx:if="{{error}}" class="qr-error">{{error}}</view>
+</view>

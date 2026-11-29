@@ -1,4 +1,76 @@
-/* U13 我的 我的 */
-.container {
-  padding: 12px;
+/* U13 我的 */
+.me {
+  display: flex;
+  align-items: center;
+  padding: 32rpx 0 40rpx;
+}
+
+.avatar-btn {
+  flex-shrink: 0;
+  width: 120rpx;
+  height: 120rpx;
+  margin: 0 24rpx 0 0;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  line-height: 1;
+}
+
+.avatar-btn::after {
+  border: none;
+}
+
+.avatar-img,
+.avatar {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 50%;
+  background: var(--yq-ink);
+}
+
+.avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--yq-white);
+  font-size: var(--fs-h1);
+  font-weight: 600;
+}
+
+.me-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.nickname {
+  height: 64rpx;
+  min-height: 64rpx;
+  font-size: var(--fs-h1);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--yq-text);
+}
+
+.me-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8rpx 16rpx;
+  min-height: 44rpx;
+  margin-top: 8rpx;
+}
+
+.me-mobile {
+  font-size: var(--fs-body);
+  color: var(--yq-text-2);
+}
+
+/* 实名状态标签可点（去卡包）：标签本身 44rpx，外面包一层 88rpx 的可点区域 */
+.me-tag-wrap {
+  display: inline-flex;
+  align-items: center;
+  min-height: 88rpx;
+  margin: -22rpx 0;
+  padding: 0 8rpx;
+  margin-left: -8rpx;
 }

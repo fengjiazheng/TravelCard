@@ -19,16 +19,16 @@
     "pages/privacy/index"
   ],
   "window": {
-    "navigationBarBackgroundColor": "#1565C0",
+    "navigationBarBackgroundColor": "#1C2F36",
     "navigationBarTextStyle": "white",
     "navigationBarTitleText": "阳泉文旅卡",
-    "backgroundColor": "#F5F7FA",
+    "backgroundColor": "#F3F5F4",
     "backgroundTextStyle": "dark",
     "enablePullDownRefresh": false
   },
   "tabBar": {
-    "color": "#90A4AE",
-    "selectedColor": "#1565C0",
+    "color": "#7A8A90",
+    "selectedColor": "#1C2F36",
     "backgroundColor": "#ffffff",
     "borderStyle": "black",
     "list": [

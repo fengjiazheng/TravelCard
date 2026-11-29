@@ -11,6 +11,8 @@ class ApiError extends Error {
     this.name = 'ApiError'
     this.code = code
     this.traceId = traceId
+    // 后端原始 msg（可能为空）；页面需要「msg 为空时用指定文案」时用它判断
+    this.rawMsg = typeof msg === 'string' ? msg : ''
   }
 }
 
@@ -54,8 +56,8 @@ function request(options, retried) {
   })
 }
 
-function get(url, data) {
-  return request({ url, method: 'GET', data })
+function get(url, data, extra) {
+  return request(Object.assign({ url, method: 'GET', data }, extra || {}))
 }
 function post(url, data, extra) {
   return request(Object.assign({ url, method: 'POST', data }, extra || {}))

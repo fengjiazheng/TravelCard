@@ -1,4 +1,84 @@
-/* U3 确认订单 确认订单 */
-.container {
-  padding: 12px;
+/* U3 确认订单 */
+.prod {
+  display: flex;
+  align-items: center;
+  padding: 24rpx 0;
+}
+
+.prod-art {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 120rpx;
+  height: 120rpx;
+  margin-right: 24rpx;
+  border-radius: var(--r-sm);
+  background: var(--yq-ink);
+  color: var(--yq-white);
+  font-size: var(--fs-h2);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+image.prod-art {
+  background: var(--yq-fill);
+}
+
+.prod-art text:last-child {
+  font-size: var(--fs-small);
+  font-weight: 400;
+}
+
+.prod-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.prod-body .muted {
+  margin-top: 4rpx;
+}
+
+/* 数量步进器：点击区 88rpx */
+.stepper {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  border: 1rpx solid var(--yq-line);
+  border-radius: var(--r-sm);
+  overflow: hidden;
+}
+
+.step-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 88rpx;
+  height: 88rpx;
+  font-size: var(--fs-h2);
+  line-height: 1;
+  color: var(--yq-ink);
+}
+
+.step-off {
+  color: var(--yq-placeholder);
+}
+
+.step-num {
+  width: 64rpx;
+  text-align: center;
+  font-size: var(--fs-body);
+  font-weight: 600;
+}
+
+.radio-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  min-height: 88rpx;
+}
+
+.chev-up {
+  transform: rotate(-90deg);
 }

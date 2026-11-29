@@ -16,7 +16,8 @@ const ENV = {
   },
 }
 
-const info = wx.getAccountInfoSync ? wx.getAccountInfoSync() : { miniProgram: { envVersion: 'develop' } }
+// typeof wx 判断是为了 node 单测也能 require 本文件（没有 wx 时按开发环境处理）
+const info = typeof wx !== 'undefined' && wx.getAccountInfoSync ? wx.getAccountInfoSync() : { miniProgram: { envVersion: 'develop' } }
 const envVersion = (info && info.miniProgram && info.miniProgram.envVersion) || 'develop'
 
 module.exports = {

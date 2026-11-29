@@ -1,6 +1,43 @@
-<view class="container">
-  <view class="card">
-    <view class="card-title">{{ title }}</view>
-    <view class="muted">页面待实现（{{ pageId }}）</view>
+<view class="container container-dock">
+  <view class="sk sk-face" wx:if="{{loading}}"></view>
+
+  <view class="surface empty" wx:elif="{{error}}">
+    <view class="empty-title">加载失败</view>
+    <view class="empty-text">网络异常，请检查网络</view>
+    <button class="btn-ghost" bindtap="onRetry" hover-class="button-hover">重试</button>
+  </view>
+
+  <view class="empty" wx:elif="{{!card}}">
+    <view class="empty-title">没有可续费的卡</view>
+    <view class="empty-btns">
+      <button class="btn-ghost" bindtap="goBuy" hover-class="button-hover">去购卡</button>
+    </view>
+  </view>
+
+  <block wx:else>
+    <!-- 小卡面 -->
+    <card-face
+      compact="{{true}}"
+      product-name="{{card.productName}}"
+      line-label="有效期至"
+      line-value="{{card.expireDate || ''}}"
+      card-no="{{card.cardNo}}"
+    ></card-face>
+    <view class="status-line" wx:if="{{card.expired}}"><text class="tag tag-orange">已过期</text></view>
+
+    <view class="surface-flush surface" wx:if="{{canRenew}}">
+      <view class="row"><text class="row-key">续费价</text><text class="row-val price">{{priceText || '按市民价'}}</text></view>
+      <view class="row"><text class="row-key">续费后</text><text class="row-val">有效期至 <text class="num">{{previewText}}</text></text></view>
+      <view class="row" wx:if="{{openDateText}}"><text class="row-key">开放时间</text><text class="row-val num">{{openDateText}} 起</text></view>
+    </view>
+
+    <view class="surface" wx:else>
+      <view class="muted">这张卡不能续费，请重新购卡</view>
+      <button class="btn-primary renew-btn" bindtap="goBuy" hover-class="button-hover">去购卡</button>
+    </view>
+  </block>
+
+  <view class="dock" wx:if="{{card && canRenew}}">
+    <button class="btn-primary dock-btn" bindtap="renew" hover-class="button-hover" loading="{{renewing}}" disabled="{{renewing}}">确认续费 {{priceText || ''}}</button>
   </view>
 </view>

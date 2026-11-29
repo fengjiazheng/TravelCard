@@ -1,6 +1,83 @@
 <view class="container">
-  <view class="card">
-    <view class="card-title">{{ title }}</view>
-    <view class="muted">页面待实现（{{ pageId }}）</view>
+  <view class="sk sk-rows" wx:if="{{loading}}"></view>
+  <view class="sk sk-rows" wx:if="{{loading}}"></view>
+
+  <view class="surface empty" wx:elif="{{error}}">
+    <view class="empty-title">加载失败</view>
+    <view class="empty-text">网络异常，请检查网络</view>
+    <button class="btn-ghost" bindtap="load" hover-class="button-hover">重试</button>
   </view>
+
+  <block wx:elif="{{privacy}}">
+    <!-- 实名信息 -->
+    <view class="surface-flush surface">
+      <view class="surface-title">实名信息</view>
+      <block wx:if="{{privacy.realnamed}}">
+        <view class="row"><text class="row-key">姓名</text><text class="row-val">{{privacy.realName}}</text></view>
+        <view class="row"><text class="row-key">身份证号</text><text class="row-val">{{privacy.idCard}}</text></view>
+      </block>
+      <view class="row" wx:else>
+        <text class="row-key">实名状态</text>
+        <text class="tag tag-orange">未实名</text>
+        <text class="row-link" bindtap="goRealname" hover-class="pressed">去实名</text>
+      </view>
+      <view class="row" wx:if="{{privacy.mobile}}"><text class="row-key">手机号</text><text class="row-val">{{privacy.mobile}}</text></view>
+      <view class="row"><text class="row-key">保存期限</text><text class="row-val">卡到期后 2 年，到期自动删除</text></view>
+    </view>
+
+    <!-- 授权 -->
+    <view class="surface-flush surface">
+      <view class="surface-title">授权</view>
+      <view class="row row-tap" bindtap="openDoc" data-type="auth" hover-class="pressed">
+        <text class="row-key-strong">个人信息处理授权</text>
+        <text class="row-val muted">{{privacy.authTime ? privacy.authTime + ' 同意' : '未授权'}}</text>
+        <text class="chev">›</text>
+      </view>
+      <view class="row row-tap" bindtap="openDoc" data-type="user" hover-class="pressed">
+        <text class="row-key-strong">用户协议和退卡规则</text>
+        <text class="row-val muted">{{privacy.agreementTime ? privacy.agreementTime + ' 同意' : '未同意'}}</text>
+        <text class="chev">›</text>
+      </view>
+      <view class="row row-tap" bindtap="openDoc" data-type="policy" hover-class="pressed">
+        <text class="row-key-strong">隐私政策</text>
+        <text class="row-val muted">查看全文</text>
+        <text class="chev">›</text>
+      </view>
+    </view>
+
+    <!-- 撤回与删除 -->
+    <view class="surface">
+      <view class="surface-title">撤回与删除</view>
+      <view class="muted">撤回或删除后，名下卡片不能核销。</view>
+      <button class="btn-ghost revoke-btn" bindtap="revoke" hover-class="button-hover" disabled="{{privacy.revokeDisabled}}">{{privacy.revokeText}}</button>
+      <button class="btn-danger delete-btn" bindtap="openDelete" hover-class="button-hover" disabled="{{privacy.deleteDisabled}}">{{privacy.deleteText}}</button>
+    </view>
+  </block>
+
+  <!-- 删除验证码弹层 -->
+  <block wx:if="{{smsSheet.show}}">
+    <view class="mask" catchtap="closeDelete"></view>
+    <view class="sheet" catchtap="noop">
+      <view class="sheet-title">删除个人信息</view>
+      <view class="sheet-sub">验证码会发到实名时填写的手机号</view>
+      <view class="code-row">
+        <input class="code-input" value="{{smsSheet.code}}" maxlength="6" type="number" placeholder="{{smsPlaceholder}}" placeholder-class="ph" bindinput="onCodeInput" />
+        <button class="sms-btn" bindtap="sendSms" hover-class="button-hover" disabled="{{smsSheet.countdown > 0}}">{{smsSheet.countdown > 0 ? smsSheet.countdown + ' 秒后重发' : '获取验证码'}}</button>
+      </view>
+      <button class="btn-primary sheet-btn {{smsSheet.code.length === 6 ? '' : 'btn-locked'}}" bindtap="submitDelete" hover-class="button-hover" loading="{{smsSheet.submitting}}" disabled="{{smsSheet.submitting}}">删除个人信息</button>
+      <view class="sheet-cancel" bindtap="closeDelete">取消</view>
+    </view>
+  </block>
+
+  <!-- 文档弹层 -->
+  <block wx:if="{{popup}}">
+    <view class="mask" catchtap="closeDoc"></view>
+    <view class="popup" catchtap="noop">
+      <view class="popup-title">{{docTitle}}</view>
+      <scroll-view scroll-y class="popup-body">
+        <view class="popup-p" wx:for="{{popup === 'policy' ? docs.policy : popup === 'auth' ? docs.auth : popup === 'user' ? docs.user : docs.refund}}" wx:key="*this">{{item}}</view>
+      </scroll-view>
+      <button class="btn-primary" bindtap="closeDoc" hover-class="button-hover">关闭</button>
+    </view>
+  </block>
 </view>

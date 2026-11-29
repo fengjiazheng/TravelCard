@@ -1,6 +1,33 @@
 <view class="container">
-  <view class="card">
-    <view class="card-title">{{ title }}</view>
-    <view class="muted">页面待实现（{{ pageId }}）</view>
+  <!-- 顶部：头像昵称、手机号、实名状态、持卡数 -->
+  <view class="me">
+    <button class="avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar" hover-class="button-hover">
+      <image wx:if="{{avatar}}" class="avatar-img" src="{{avatar}}" mode="aspectFill"></image>
+      <view wx:else class="avatar">{{avatarChar}}</view>
+    </button>
+    <view class="me-body">
+      <input class="nickname" type="nickname" value="{{nickname}}" placeholder="填写昵称" placeholder-class="ph" bindblur="onNicknameBlur" />
+      <view class="me-line">
+        <text class="me-mobile num" wx:if="{{mobileText}}">{{mobileText}}</text>
+        <view class="me-tag-wrap" wx:if="{{authTag}}" bindtap="goWallet" hover-class="pressed">
+          <text class="tag {{authTag}}">{{authText}}</text>
+        </view>
+        <text class="muted" wx:if="{{cardCountText}}">{{cardCountText}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 菜单行 -->
+  <view class="surface-flush surface">
+    <view class="row row-tap" wx:for="{{menu}}" wx:key="key" bindtap="onMenu" data-key="{{item.key}}" hover-class="pressed">
+      <text class="row-key-strong">{{item.title}}</text>
+      <text class="row-val muted">{{item.sub}}</text>
+      <text class="chev">›</text>
+    </view>
+    <view class="row row-tap" bindtap="onCall" hover-class="pressed">
+      <text class="row-key-strong">客服电话</text>
+      <text class="row-val num">{{servicePhone}}</text>
+      <text class="chev">›</text>
+    </view>
   </view>
 </view>

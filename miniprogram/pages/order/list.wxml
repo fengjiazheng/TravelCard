@@ -1,6 +1,85 @@
-<view class="container">
-  <view class="card">
-    <view class="card-title">{{ title }}</view>
-    <view class="muted">页面待实现（{{ pageId }}）</view>
+<view class="container container-tabs">
+  <!-- 状态筛选 -->
+  <view class="tabs">
+    <view wx:for="{{tabs}}" wx:key="key" class="tab {{status === item.key ? 'tab-on' : ''}}" bindtap="onTab" data-key="{{item.key}}" hover-class="pressed">{{item.label}}</view>
   </view>
+
+  <block wx:if="{{loading && !list.length}}">
+    <view class="sk sk-order"></view>
+    <view class="sk sk-order"></view>
+  </block>
+
+  <view class="empty" wx:elif="{{loaded && !list.length}}">
+    <view class="empty-title">还没有订单</view>
+    <view class="empty-btns">
+      <button class="btn-ghost" bindtap="goBuy" hover-class="button-hover">去购卡</button>
+    </view>
+  </view>
+
+  <!-- 订单行 -->
+  <view class="surface order" wx:for="{{list}}" wx:key="orderNo">
+    <view class="order-top" bindlongpress="copyOrderNo" data-orderno="{{item.orderNo}}">
+      <text class="order-no num caption">{{item.orderNo}}</text>
+      <text class="tag {{item.statusTag}}">{{item.statusText}}</text>
+    </view>
+    <view class="order-name">{{item.productName}}<text wx:if="{{item.qty > 1}}"> × {{item.qty}}</text></view>
+    <view class="order-foot">
+      <text class="order-amount num">{{item.payAmountText}}</text>
+      <text class="caption">{{item.createTimeText}}</text>
+    </view>
+    <view class="note note-red" wx:if="{{item.rejected}}">{{item.deadlineText}}</view>
+    <view class="muted order-deadline" wx:elif="{{item.deadlineText}}">{{item.deadlineText}}</view>
+
+    <!-- 进度 / 退款详情（页内展开） -->
+    <view class="progress" wx:if="{{expanded[item.orderNo]}}">
+      <view class="muted" wx:if="{{expanded[item.orderNo].loading}}">加载中</view>
+      <view class="muted" wx:elif="{{expanded[item.orderNo].error}}">{{expanded[item.orderNo].error}}</view>
+      <block wx:else>
+        <view class="row"><text class="row-key">提交时间</text><text class="row-val">{{expanded[item.orderNo].submitTime}}</text></view>
+        <view class="row" wx:if="{{expanded[item.orderNo].reviewing}}"><text class="row-key">预计时长</text><text class="row-val">1~2 个工作日</text></view>
+        <block wx:if="{{expanded[item.orderNo].refund}}">
+          <view class="row"><text class="row-key">退款金额</text><text class="row-val num">{{expanded[item.orderNo].refundAmount}}</text></view>
+          <view class="row"><text class="row-key">退款类型</text><text class="row-val">{{expanded[item.orderNo].refundType}}</text></view>
+          <view class="row"><text class="row-key">退款状态</text><text class="row-val">{{expanded[item.orderNo].refundStatus}}</text></view>
+          <view class="row" wx:if="{{expanded[item.orderNo].refundReason}}"><text class="row-key">原因</text><text class="row-val">{{expanded[item.orderNo].refundReason}}</text></view>
+          <view class="row" wx:if="{{expanded[item.orderNo].refundTime}}"><text class="row-key">完成时间</text><text class="row-val">{{expanded[item.orderNo].refundTime}}</text></view>
+        </block>
+        <view class="row" wx:for="{{expanded[item.orderNo].cards}}" wx:for-item="card" wx:for-index="ci" wx:key="idx">
+          <text class="row-key">卡 {{ci + 1}}</text>
+          <text class="row-val">{{card.cardNoText}}　{{card.statusText}}</text>
+        </view>
+      </block>
+    </view>
+
+    <!-- 操作：接口返回的第一个动作是主动作 -->
+    <view class="actions" wx:if="{{item.actions.length}}">
+      <button
+        wx:for="{{item.actions}}"
+        wx:for-item="action"
+        wx:key="idx"
+        class="btn-sm {{index > 0 ? 'btn-ghost' : ''}}"
+        data-key="{{action.key}}"
+        data-label="{{action.label}}"
+        data-index="{{item.index}}"
+        bindtap="onAction"
+        hover-class="button-hover"
+      >{{action.label}}</button>
+    </view>
+  </view>
+
+  <view class="caption list-foot" wx:if="{{list.length && loadingMore}}">加载中</view>
+  <view class="caption list-foot" wx:elif="{{list.length && !hasMore}}">没有更多了</view>
+
+  <!-- 申请退款弹层 -->
+  <block wx:if="{{refundSheet.show}}">
+    <view class="mask" catchtap="closeRefund"></view>
+    <view class="sheet" catchtap="noop">
+      <view class="sheet-title">申请退款</view>
+      <view class="sheet-sub">客服受理、财务审核后原路退回</view>
+      <textarea class="sheet-textarea" value="{{refundSheet.reason}}" maxlength="{{reasonMax}}" placeholder="请写下退款原因" placeholder-class="ph" bindinput="onReasonInput"></textarea>
+      <view class="sheet-count">{{refundSheet.reason.length}} / {{reasonMax}}</view>
+      <button class="btn-primary {{refundSheet.reason.length < reasonMin ? 'btn-locked' : ''}}" bindtap="submitRefund" hover-class="button-hover" loading="{{refundSheet.submitting}}" disabled="{{refundSheet.submitting}}">申请退款</button>
+      <view class="sheet-cancel" bindtap="closeRefund">取消</view>
+    </view>
+  </block>
 </view>

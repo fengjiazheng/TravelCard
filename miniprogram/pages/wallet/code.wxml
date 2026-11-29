@@ -1,6 +1,41 @@
-<view class="container">
-  <view class="card">
-    <view class="card-title">{{ title }}</view>
-    <view class="muted">页面待实现（{{ pageId }}）</view>
+<view class="page" catchlongpress="noop">
+  <!-- 自绘导航栏：状态栏高度 + 44px，返回键始终可见 -->
+  <view class="nav" style="padding-top: {{statusBarHeight}}px;">
+    <view class="nav-back" bindtap="goBack" hover-class="pressed">‹</view>
+    <view class="nav-title">动态码</view>
+    <view class="nav-side"></view>
+  </view>
+
+  <view class="net-flag" wx:if="{{netError}}">网络异常，正在重连</view>
+
+  <view class="content">
+    <!-- 加载中 -->
+    <view class="state" wx:if="{{loading}}">
+      <view class="state-spinner"></view>
+      <view class="state-text">正在获取动态码</view>
+    </view>
+
+    <!-- 卡非有效 / 网络异常：只显示原因和下一步 -->
+    <view class="state" wx:elif="{{fatal}}">
+      <view class="state-title">{{fatal.title}}</view>
+      <view class="state-btn" bindtap="onFatalAction" hover-class="pressed">{{fatal.actionText}}</view>
+      <view class="state-sub" wx:if="{{fatal.action === 'call'}}">{{servicePhone}}</view>
+    </view>
+
+    <block wx:else>
+      <view class="qr-wrap" wx:if="{{code}}">
+        <qrcode value="{{code.qrValue}}" size="{{qrSize}}" dark="#FFFFFF" light="#0D1416" margin="{{2}}"></qrcode>
+      </view>
+      <view class="retrying" wx:else>正在重新获取</view>
+
+      <view class="code-row" wx:if="{{code}}">
+        <view class="holder">
+          <view class="holder-name">{{code.holderMask}}</view>
+          <view class="holder-no num">卡号 …{{code.cardNoTail}}</view>
+          <view class="code-text num">{{code.codeText}}</view>
+        </view>
+        <countdown-ring total="{{total}}" remain="{{remain}}" warn-at="{{warnAt}}" size="{{88}}" text-size="{{64}}" color="#FFFFFF" warn-color="#B3261E" track-color="rgba(255,255,255,0.18)" text-color="#FFFFFF"></countdown-ring>
+      </view>
+    </block>
   </view>
 </view>

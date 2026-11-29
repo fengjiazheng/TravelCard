@@ -1,6 +1,6 @@
 {
   "description": "阳泉文旅卡用户端小程序（原生）。文档：docs/DEV-DOC-V2.0.html 第四章 4.1；页面编号 U1~U15",
-  "appid": "touristappid",
+  "appid": "wx0a0947cf6773e0cb",
   "compileType": "miniprogram",
   "libVersion": "3.4.5",
   "miniprogramRoot": "./",
@@ -27,7 +27,11 @@
       "ignore": [],
       "disablePlugins": [],
       "outputPath": ""
-    }
+    },
+    "compileWorklet": false,
+    "localPlugins": false,
+    "disableUseStrict": false,
+    "condition": false
   },
   "packOptions": {
     "ignore": [],
@@ -36,5 +40,6 @@
   "editorSetting": {
     "tabIndent": "insertSpaces",
     "tabSize": 2
-  }
+  },
+  "simulatorPluginLibVersion": {}
 }

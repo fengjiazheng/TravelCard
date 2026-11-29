@@ -1,6 +1,112 @@
-<view class="container">
-  <view class="card">
-    <view class="card-title">{{ title }}</view>
-    <view class="muted">页面待实现（{{ pageId }}）</view>
+<view class="container container-dock">
+  <block wx:if="{{loading}}">
+    <view class="sk sk-rows"></view>
+    <view class="sk sk-rows"></view>
+    <view class="sk sk-rows"></view>
+  </block>
+
+  <view class="surface empty" wx:elif="{{error}}">
+    <view class="empty-title">加载失败</view>
+    <view class="empty-text">网络异常，请检查网络</view>
+    <button class="btn-ghost" bindtap="onRetry">重试</button>
   </view>
+
+  <block wx:else>
+    <!-- 商品与数量 -->
+    <view class="surface-flush surface">
+      <view class="prod">
+        <image wx:if="{{product.cover}}" class="prod-art" src="{{product.cover}}" mode="aspectFill"></image>
+        <view wx:else class="prod-art"><text>{{product.validDays}}</text><text>天</text></view>
+        <view class="prod-body">
+          <view class="h2">{{product.productName}}</view>
+          <view class="muted">实名激活起 {{product.validDays}} 天</view>
+        </view>
+      </view>
+      <view class="row">
+        <text class="row-key">数量</text>
+        <view class="row-val muted">每张身份证最多 2 张</view>
+        <view class="stepper">
+          <view class="step-btn {{qty <= 1 ? 'step-off' : ''}}" bindtap="decQty" hover-class="pressed">−</view>
+          <text class="step-num num">{{qty}}</text>
+          <view class="step-btn {{qty >= 2 ? 'step-off' : ''}}" bindtap="incQty" hover-class="pressed">＋</view>
+        </view>
+      </view>
+      <view class="row" wx:if="{{channelType === 3}}">
+        <text class="row-key">学生卡</text>
+        <view class="row-val">实名后需上传学生证，审核通过后才能核销</view>
+      </view>
+    </view>
+
+    <!-- 金额 -->
+    <view class="surface-flush surface">
+      <view class="row">
+        <text class="row-key">单价</text>
+        <text class="row-val num">{{unitPrice}}</text>
+      </view>
+      <view class="row row-strong">
+        <text class="row-key">实付</text>
+        <text class="row-val price">{{payAmount}}</text>
+      </view>
+    </view>
+
+    <!-- 发票：默认收起 -->
+    <view class="surface-flush surface">
+      <view class="row row-tap" bindtap="toggleInvoice" hover-class="pressed">
+        <text class="row-key-strong">发票（选填）</text>
+        <text class="row-val muted">{{invoiceOpen ? '收起' : '不开发票'}}</text>
+        <text class="chev {{invoiceOpen ? 'chev-up' : ''}}">›</text>
+      </view>
+      <block wx:if="{{invoiceOpen}}">
+        <radio-group class="radio-row" bindchange="onInvoiceType">
+          <label class="radio-item"><radio value="personal" checked="{{invoiceType === 'personal'}}" color="#1C2F36" />个人</label>
+          <label class="radio-item"><radio value="company" checked="{{invoiceType === 'company'}}" color="#1C2F36" />单位</label>
+        </radio-group>
+        <view class="field">
+          <view class="field-row">
+            <text class="field-label">抬头</text>
+            <input class="field-input" value="{{invoiceTitle}}" placeholder="{{invoiceType === 'company' ? '单位名称' : '姓名（选填）'}}" placeholder-class="ph" maxlength="60" bindinput="onInvoiceTitle" />
+          </view>
+        </view>
+        <view class="field" wx:if="{{invoiceType === 'company'}}">
+          <view class="field-row">
+            <text class="field-label">税号</text>
+            <input class="field-input" value="{{invoiceTaxNo}}" placeholder="单位纳税人识别号" placeholder-class="ph" maxlength="32" bindinput="onInvoiceTaxNo" />
+          </view>
+        </view>
+      </block>
+    </view>
+
+    <!-- 必选勾选：一句话 + 两个可点开的协议名 -->
+    <view class="agree-row">
+      <checkbox-group bindchange="onAgreeChange" class="agree-group">
+        <label class="agree-label">
+          <checkbox value="ok" checked="{{agreed}}" color="#1C2F36" />
+          <text class="agree-strong">开卡后不支持退款。</text>
+          <text>我已阅读并同意</text>
+        </label>
+      </checkbox-group>
+      <text class="agree-link" catchtap="openPopup" data-type="user">《用户协议》</text>
+      <text>和</text>
+      <text class="agree-link" catchtap="openPopup" data-type="refund">《退卡规则》</text>
+    </view>
+  </block>
+
+  <!-- 底部操作栏 -->
+  <view class="dock" wx:if="{{!loading && !error}}">
+    <button class="btn-primary dock-btn {{agreed && !(rule && rule.soldOut) ? '' : 'btn-locked'}}" bindtap="pay" hover-class="button-hover" disabled="{{paying || polling}}" loading="{{paying}}">
+      {{polling ? pollText : (rule && rule.soldOut ? '已售罄' : '微信支付 ' + payAmount)}}
+    </button>
+  </view>
+
+  <!-- 协议弹层 -->
+  <block wx:if="{{popup}}">
+    <view class="mask" catchtap="closePopup"></view>
+    <view class="popup" catchtap="noop">
+      <view class="popup-title">{{popup === 'user' ? '用户协议' : '退卡规则'}}</view>
+      <scroll-view scroll-y class="popup-body">
+        <view class="popup-p" wx:for="{{popup === 'user' ? agreements.user : agreements.refund}}" wx:key="*this">{{item}}</view>
+      </scroll-view>
+      <button class="btn-primary" bindtap="closePopup" hover-class="button-hover">我知道了</button>
+    </view>
+  </block>
 </view>

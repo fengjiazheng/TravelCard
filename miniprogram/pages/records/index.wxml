@@ -1,6 +1,59 @@
 <view class="container">
-  <view class="card">
-    <view class="card-title">{{ title }}</view>
-    <view class="muted">页面待实现（{{ pageId }}）</view>
+  <view class="sk sk-rows" wx:if="{{loading && !list.length}}"></view>
+
+  <block wx:elif="{{current}}">
+    <!-- 统计条 -->
+    <view class="stats">
+      <view class="stat">
+        <text class="stat-num num">{{summary.totalCount}}</text>
+        <text class="stat-label">累计核销</text>
+      </view>
+      <view class="stat">
+        <text class="stat-num num">{{summary.merchantCount}}</text>
+        <text class="stat-label">已游景区</text>
+      </view>
+      <view class="stat">
+        <text class="stat-num num">{{summary.remainThisYear}}</text>
+        <text class="stat-label">本年剩余</text>
+      </view>
+    </view>
+
+    <view class="surface-flush surface">
+      <!-- 当前卡，多卡可切换 -->
+      <picker mode="selector" range="{{cardNames}}" value="{{cardIndex < 0 ? 0 : cardIndex}}" bindchange="onCardChange">
+        <view class="row row-tap" hover-class="pressed">
+          <text class="row-key-strong">{{current.productName}}</text>
+          <text class="row-val muted">卡号 {{current.cardNoText}}</text>
+          <text class="chev" wx:if="{{cards.length > 1}}">›</text>
+        </view>
+      </picker>
+
+      <!-- 空态 -->
+      <view class="empty empty-inline" wx:if="{{loaded && !list.length}}">
+        <view class="empty-title">还没有核销记录</view>
+        <view class="empty-btns">
+          <button class="btn-ghost" bindtap="goScenic" hover-class="button-hover">去看景区</button>
+        </view>
+      </view>
+
+      <!-- 记录行：景区名 + 日期时间 + 结果 -->
+      <view class="row {{item.cancelled ? 'row-cancelled' : ''}}" wx:for="{{list}}" wx:key="idx">
+        <view class="rec">
+          <view class="rec-name">{{item.merchantName}}</view>
+          <view class="caption">{{item.timeText}}，{{item.typeText}}</view>
+        </view>
+        <text class="tag {{item.cancelled ? 'tag-red' : 'tag-green'}}">{{item.statusText}}</text>
+      </view>
+    </view>
+
+    <view class="caption list-foot" wx:if="{{list.length && loadingMore}}">加载中</view>
+    <view class="caption list-foot" wx:elif="{{list.length && !hasMore}}">没有更多了</view>
+  </block>
+
+  <view class="empty" wx:elif="{{loaded}}">
+    <view class="empty-title">名下还没有卡</view>
+    <view class="empty-btns">
+      <button class="btn-ghost" bindtap="goWallet" hover-class="button-hover">去卡包</button>
+    </view>
   </view>
 </view>

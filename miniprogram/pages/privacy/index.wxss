@@ -1,4 +1,55 @@
-/* U15 个人信息与隐私 个人信息与隐私 */
-.container {
-  padding: 12px;
+/* U15 个人信息与隐私 */
+.revoke-btn {
+  margin-top: 24rpx;
+}
+
+.delete-btn {
+  margin-top: 16rpx;
+}
+
+/* 删除验证码弹层 */
+.code-row {
+  display: flex;
+  align-items: center;
+  height: 96rpx;
+  border: 1rpx solid var(--yq-line);
+  border-radius: var(--r-sm);
+  padding: 0 8rpx 0 24rpx;
+}
+
+.code-input {
+  flex: 1;
+  min-width: 0;
+  height: 94rpx;
+  font-size: var(--fs-input);
+  color: var(--yq-text);
+}
+
+.sms-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  height: 88rpx;
+  line-height: 1;
+  margin: 0;
+  padding: 0 24rpx;
+  border-radius: var(--r-sm);
+  border: 1rpx solid var(--yq-line);
+  background: var(--yq-white);
+  color: var(--yq-ink);
+  font-size: var(--fs-small);
+  font-weight: 600;
+}
+
+.sms-btn::after {
+  border: none;
+}
+
+.sms-btn[disabled] {
+  color: var(--yq-placeholder);
+  background: var(--yq-fill);
+}
+
+.sheet-btn {
+  margin-top: 24rpx;
 }

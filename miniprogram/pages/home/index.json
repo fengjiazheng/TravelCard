@@ -1,4 +1,9 @@
 {
   "navigationBarTitleText": "阳泉文旅卡",
-  "usingComponents": {}
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "dark",
+  "usingComponents": {
+    "card-face": "/components/card-face/index",
+    "union-sheet": "/components/union-sheet/index"
+  }
 }

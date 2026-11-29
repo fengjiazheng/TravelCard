@@ -1,4 +1,56 @@
-/* U5 我的卡包 我的卡包 */
-.container {
-  padding: 12px;
+/* U5 我的卡包 */
+/* 卡面最高两行产品名 + 四行文字，给 swiper 一个装得下的固定高度 */
+.faces {
+  height: 488rpx;
+}
+
+.face-item {
+  padding: 8rpx 0;
+}
+
+.sw {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24rpx;
+}
+
+.sw-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: 50%;
+  font-size: var(--fs-h2);
+  line-height: 1;
+  color: var(--yq-ink);
+}
+
+.sw-off {
+  color: var(--yq-placeholder);
+}
+
+.sw-text {
+  font-size: var(--fs-body);
+  color: var(--yq-text-2);
+}
+
+.status-line {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  min-height: 88rpx;
+  margin-top: 8rpx;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+  margin-top: 8rpx;
+}
+
+.action-btn {
+  flex: 0 0 auto;
 }

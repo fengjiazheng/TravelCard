@@ -1,0 +1,13 @@
+<block wx:if="{{show}}">
+  <view class="mask" catchtap="close"></view>
+  <view class="sheet" catchtap="noop">
+    <view class="sheet-title">工会团购</view>
+    <view class="sheet-sub">对公转账，支持专票</view>
+    <view class="sheet-qr">
+      <qrcode value="{{url}}" size="{{180}}" dark="#1C2F36" light="#FFFFFF" margin="{{2}}"></qrcode>
+    </view>
+    <view class="sheet-tip">长按识别二维码，或复制链接到浏览器打开</view>
+    <button class="btn-ghost" bindtap="copy" hover-class="button-hover">复制链接</button>
+    <view class="sheet-cancel" bindtap="close">关闭</view>
+  </view>
+</block>

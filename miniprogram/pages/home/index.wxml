@@ -1,6 +1,62 @@
 <view class="container">
-  <view class="card">
-    <view class="card-title">{{ title }}</view>
-    <view class="muted">页面待实现（{{ pageId }}）</view>
-  </view>
+  <block wx:if="{{loading && !product}}">
+    <view class="sk sk-face"></view>
+    <view class="sk sk-btn"></view>
+    <view class="sk sk-rows"></view>
+  </block>
+
+  <block wx:else>
+    <!-- 卡面：未购卡显示价格，已持卡显示有效期 -->
+    <card-face
+      product-name="{{product ? product.productName : '阳泉文旅权益年卡'}}"
+      benefit-text="{{product ? benefitText : '首批拟对接景区的权益年卡'}}"
+      price="{{cardNo || !product ? '' : product.price}}"
+      unit="/ 年"
+      line-label="{{cardNo ? '有效期至' : ''}}"
+      line-value="{{cardNo ? cardLine : (product ? '' : '暂未开放售卖')}}"
+      card-no="{{cardNo}}"
+    ></card-face>
+
+    <!-- 唯一的主按钮：立即购卡 / 去实名 / 出示动态码 -->
+    <button class="btn-primary main-btn" bindtap="onPrimary" hover-class="button-hover">{{primary.text}}</button>
+
+    <!-- 轮播：有内容才显示，安静地放在卡面下方 -->
+    <block wx:if="{{banners.length}}">
+      <swiper class="banner" interval="5000" duration="300" circular bindchange="onBannerChange">
+        <swiper-item wx:for="{{banners}}" wx:key="id">
+          <view class="banner-item" bindtap="onBannerTap" data-index="{{index}}" hover-class="pressed">
+            <view class="banner-title">{{item.title}}</view>
+            <view class="banner-sub">{{item.subtitle}}</view>
+          </view>
+        </swiper-item>
+      </swiper>
+      <view class="dots" wx:if="{{banners.length > 1}}">
+        <view wx:for="{{banners}}" wx:key="id" class="dot {{bannerIndex === index ? 'dot-on' : ''}}"></view>
+      </view>
+    </block>
+
+    <!-- 权益景区：两列 -->
+    <view class="sec" wx:if="{{merchants.length}}">
+      <text>权益景区</text>
+      <text class="sec-link" bindtap="goScenic" hover-class="pressed">全部 {{merchantTotal}} 家</text>
+    </view>
+    <view class="surface-flush surface grid" wx:if="{{merchants.length}}">
+      <view class="grid-item" wx:for="{{merchants}}" wx:key="id" bindtap="goMerchant" data-id="{{item.id}}" hover-class="pressed">
+        <view class="grid-name">{{item.name}}</view>
+        <view class="grid-region">{{item.regionName}}</view>
+        <view class="grid-benefit">{{item.benefitText}}</view>
+      </view>
+    </view>
+
+    <!-- 工会团购入口 -->
+    <view class="surface-flush surface" wx:if="{{product}}">
+      <view class="row row-tap" bindtap="openUnion" hover-class="pressed">
+        <text class="row-key-strong">工会团购</text>
+        <text class="row-val muted">对公转账，支持专票</text>
+        <text class="chev">›</text>
+      </view>
+    </view>
+  </block>
+
+  <union-sheet show="{{unionSheet}}" bind:close="closeUnion"></union-sheet>
 </view>

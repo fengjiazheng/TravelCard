@@ -1,0 +1,21 @@
+.qr-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.qr-canvas {
+  display: block;
+}
+
+.qr-error {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 0 16rpx;
+  text-align: center;
+  font-size: var(--fs-caption);
+  line-height: 1.5;
+  color: var(--yq-danger);
+}
