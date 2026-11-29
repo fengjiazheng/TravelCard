@@ -24,6 +24,10 @@ public class OrderService {
     public static final int STATUS_PAID = 1;
     public static final int STATUS_CLOSED = 2;
     public static final int STATUS_REFUNDED = 3;
+    /** t_order.pay_channel：支付替身（回调 / 开发支付）。接入微信支付后真支付记 wechat。 */
+    public static final String PAY_CHANNEL_MOCK = "mock";
+    /** t_order.pay_channel：后台登记的线下收款（对公转账）。 */
+    public static final String PAY_CHANNEL_OFFLINE = "offline";
 
     private final OrderMapper mapper;
 
@@ -66,9 +70,19 @@ public class OrderService {
     /**
      * 支付成功：待支付 → 已支付。重复回调返回 false（幂等）。
      * 已关闭订单收到支付成功是异常情况，抛 1001，由调用方记录并人工处理。
+     * 支付方式记 mock（支付替身的回调 / 开发支付）；后台登记的线下收款走带 payChannel 的重载。
      */
     @Transactional
     public boolean markPaid(String orderNo, String transactionId, LocalDateTime payTime) {
+        return markPaid(orderNo, transactionId, payTime, PAY_CHANNEL_MOCK);
+    }
+
+    /**
+     * 同上，并记录支付方式：{@value #PAY_CHANNEL_MOCK} 或 {@value #PAY_CHANNEL_OFFLINE}（线下收款）。
+     * 后台订单列表按它区分「微信支付」和「对公转账」，不能一律记成 mock。
+     */
+    @Transactional
+    public boolean markPaid(String orderNo, String transactionId, LocalDateTime payTime, String payChannel) {
         OrderEntity order = requireByNo(orderNo);
         if (order.getStatus() == STATUS_PAID) {
             return false;
@@ -78,7 +92,7 @@ public class OrderService {
                     "订单状态为 " + order.getStatus() + "，不能标记支付");
         }
         order.setStatus(STATUS_PAID);
-        order.setPayChannel("mock");
+        order.setPayChannel(payChannel == null || payChannel.isBlank() ? PAY_CHANNEL_MOCK : payChannel);
         order.setTransactionId(transactionId);
         order.setPayTime(payTime == null ? LocalDateTime.now() : payTime);
         mapper.updateById(order);

@@ -26,6 +26,8 @@ public class AuditLogService {
     public static final int OPERATOR_ADMIN = 1;
     public static final int OPERATOR_VERIFY = 2;
     public static final int OPERATOR_SYSTEM = 3;
+    /** 工会经办人（库表注释只有 1/2/3；channel 归入「系统」之外的第四类，B11 审计页按名称展示）。 */
+    public static final int OPERATOR_CHANNEL = 4;
 
     private final AuditLogMapper mapper;
     private final ObjectMapper objectMapper;
@@ -49,6 +51,10 @@ public class AuditLogService {
             type = OPERATOR_VERIFY;
             operatorId = verify.accountId();
             operatorName = verify.realName() == null ? verify.account() : verify.realName();
+        } else if (p instanceof cn.yqcard.framework.security.ChannelPrincipal channel) {
+            type = OPERATOR_CHANNEL;
+            operatorId = channel.channelId();
+            operatorName = "channel:" + channel.channelId();
         }
         write(type, operatorId, operatorName, action, targetType, targetId, before, after, summary);
     }

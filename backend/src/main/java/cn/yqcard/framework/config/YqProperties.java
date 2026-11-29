@@ -18,6 +18,7 @@ public class YqProperties {
     private Notify notify = new Notify();
     private Admin admin = new Admin();
     private Upload upload = new Upload();
+    private Channel channel = new Channel();
 
     @Getter
     @Setter
@@ -81,5 +82,16 @@ public class YqProperties {
     public static class Upload {
         /** 上传文件落盘目录。 */
         private String dir = "./var/uploads";
+    }
+
+    @Getter
+    @Setter
+    public static class Channel {
+        /**
+         * 工会 H5 入口链接的协议 + 主机（如 https://card.xxx.com），后台建档时拼成 {entryBase}/gh/{邀请码}。
+         * 为空时按当前请求的地址拼（生产走反向代理、前端与接口同源时适用）；
+         * 开发环境工会 H5 跑在另一个端口（5175），由 scripts/backend.sh run 注入 http://localhost:5175。
+         */
+        private String entryBase = "";
     }
 }

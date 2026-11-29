@@ -53,6 +53,8 @@ public class PayController {
         params.put("package", "prepay_id=mock_" + orderNo);
         params.put("signType", "RSA");
         params.put("paySign", "mock-sign");
+        // 替身标记：小程序开发环境见到它就不再调 wx.requestPayment（假参数过不了微信校验），直接走 dev 支付
+        params.put("mock", true);
         return ApiResponse.ok(params);
     }
 

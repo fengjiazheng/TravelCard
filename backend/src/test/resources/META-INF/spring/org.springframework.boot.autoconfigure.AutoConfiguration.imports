@@ -1,0 +1,4 @@
+cn.yqcard.channel.ChannelSpiFallbackAutoConfig
+cn.yqcard.settle.SettleSpiFallbackAutoConfig
+cn.yqcard.trade.TradeCardSpiFallbackAutoConfig
+cn.yqcard.verify.VerifySpiFallbackAutoConfig

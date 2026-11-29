@@ -24,6 +24,7 @@ import java.util.List;
  * /api/v1/verify/**  /api/v1/settle/**   核销端 token（检票员 / 景区管理员）
  * /api/v1/channel/**          工会经办人 token（/channel/sms、/channel/login 除外）
  * 其余 /api/v1/**              持卡人 token；产品与景区的 GET、支付回调、健康检查、dev 接口为公开
+ * /api/v1/upload               四类登录态任一即可（文档 #98：学生证、合同、付款凭证、商户图片都走这里）
  * </pre>
  * 缺 token / token 无效统一返回 HTTP 200 + code 2001。
  */
@@ -32,6 +33,7 @@ import java.util.List;
 public class AuthFilter extends OncePerRequestFilter {
     private static final List<String> PUBLIC_EXACT = List.of(
             "/api/v1/auth/login",
+            "/api/v1/verify/login",
             "/api/v1/channel/sms",
             "/api/v1/channel/login",
             "/api/v1/pay/notify",
@@ -40,6 +42,10 @@ public class AuthFilter extends OncePerRequestFilter {
     private static final List<String> PUBLIC_PREFIX = List.of("/api/v1/dev/", "/files/");
     /** 持卡人端可匿名浏览的 GET 接口（产品、景区）。 */
     private static final List<String> PUBLIC_GET_PREFIX = List.of("/api/v1/products", "/api/v1/merchants");
+    /** 四类登录态任一即可访问的接口：按 token 自身的 audience 解析。 */
+    private static final List<String> ANY_AUTH_EXACT = List.of("/api/v1/upload");
+    private static final List<String> AUDIENCES = List.of(
+            JwtSupport.AUD_USER, JwtSupport.AUD_VERIFY, JwtSupport.AUD_CHANNEL, JwtSupport.AUD_ADMIN);
 
     private final JwtSupport jwtSupport;
     private final TokenRevocationRegistry revocations;
@@ -64,8 +70,10 @@ public class AuthFilter extends OncePerRequestFilter {
             return;
         }
         try {
-            Claims claims = jwtSupport.parse(audience, token);
-            AuthContext.set(toPrincipal(audience, claims));
+            Parsed parsed = audience == null
+                    ? parseAnyAudience(token)
+                    : new Parsed(audience, jwtSupport.parse(audience, token));
+            AuthContext.set(toPrincipal(parsed.audience(), parsed.claims()));
         } catch (BizException e) {
             reject(response);
             return;
@@ -77,11 +85,31 @@ public class AuthFilter extends OncePerRequestFilter {
         }
     }
 
+    /** 逐类登录态试解；四类都不符抛 2001（与单一 audience 解析失败的口径一致）。 */
+    private Parsed parseAnyAudience(String token) {
+        for (String audience : AUDIENCES) {
+            try {
+                return new Parsed(audience, jwtSupport.parse(audience, token));
+            } catch (BizException e) {
+                // 换下一类登录态再试
+            }
+        }
+        throw new BizException(ErrorCode.UNAUTHORIZED);
+    }
+
+    private record Parsed(String audience, Claims claims) {
+    }
+
     static String audienceFor(String path) {
+        if (ANY_AUTH_EXACT.contains(path)) {
+            return null;
+        }
         if (path.startsWith("/api/v1/admin/")) {
             return JwtSupport.AUD_ADMIN;
         }
-        if (path.startsWith("/api/v1/verify/") || path.startsWith("/api/v1/settle/")) {
+        // 提交核销是 POST /api/v1/verify（#27），路径本身不带尾斜杠
+        if (path.equals("/api/v1/verify") || path.startsWith("/api/v1/verify/")
+                || path.startsWith("/api/v1/settle/")) {
             return JwtSupport.AUD_VERIFY;
         }
         if (path.startsWith("/api/v1/channel/")) {

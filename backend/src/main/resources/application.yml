@@ -71,6 +71,11 @@ yq:
     bootstrap-password: yqcard123
   upload:
     dir: ${UPLOAD_DIR:./var/uploads}
+  channel:
+    # 工会 H5 入口链接的协议 + 主机（后台建档时拼成 {入口}/gh/{邀请码}）。
+    # 留空 = 按当前请求的地址拼（生产走反向代理、前端与接口同源时用）；
+    # 开发环境工会 H5 在另一个端口，scripts/backend.sh run 会注入 http://localhost:5175
+    entry-base: ${CHANNEL_ENTRY_BASE:}
 
 logging:
   level:

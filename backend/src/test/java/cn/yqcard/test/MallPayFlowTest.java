@@ -50,6 +50,8 @@ class MallPayFlowTest extends IntegrationTestBase {
 
         JsonNode payParams = data(post("/api/v1/orders/" + order.getOrderNo() + "/pay", null, token));
         assertThat(payParams.get("package").asText()).isEqualTo("prepay_id=mock_" + order.getOrderNo());
+        // 替身参数带 mock 标记：小程序开发环境据此跳过 wx.requestPayment
+        assertThat(payParams.get("mock").asBoolean()).isTrue();
 
         JsonNode notify = inNewTransaction(() -> post("/api/v1/pay/notify",
                 Map.of("orderNo", order.getOrderNo(), "transactionId", "mock-tx-1", "requestId", "req-1"), null));

@@ -96,6 +96,25 @@ class SecurityFlowTest extends IntegrationTestBase {
     }
 
     @Test
+    void uploadAcceptsAnyLoggedInAudienceButNotAnonymous() throws Exception {
+        // 上传统一入口：四类登录态都能过鉴权过滤器（脚手架里还没有上传接口，过了鉴权表现为 404）
+        int unauthorized = ErrorCode.UNAUTHORIZED.code();
+        assertCode(post("/api/v1/upload", null, null), ErrorCode.UNAUTHORIZED);
+        assertCode(post("/api/v1/upload", null, "not-a-jwt"), ErrorCode.UNAUTHORIZED);
+        assertThat(code(post("/api/v1/upload", null, userToken("upload-user")))).isNotEqualTo(unauthorized);
+        assertThat(code(post("/api/v1/upload", null, verifyToken(7, 3, 1)))).isNotEqualTo(unauthorized);
+        assertThat(code(post("/api/v1/upload", null, channelToken(11)))).isNotEqualTo(unauthorized);
+        assertThat(code(post("/api/v1/upload", null, adminLogin("ops01")))).isNotEqualTo(unauthorized);
+
+        // 核销端登录是公开接口
+        assertThat(code(post("/api/v1/verify/login", java.util.Map.of("account", "x", "password", "y"), null)))
+                .isNotEqualTo(unauthorized);
+
+        // 其它路径不受影响：工会 token 仍然进不了持卡人接口
+        assertCode(get("/api/v1/no/such/route", channelToken(11)), ErrorCode.UNAUTHORIZED);
+    }
+
+    @Test
     void roleAnnotationsAreEnforced() throws Exception {
         // 财务专属：运营 2002，财务通过，超管恒通过
         assertCode(get("/api/v1/admin/test/finance-only", adminLogin("ops01")), ErrorCode.FORBIDDEN);
