@@ -1,14 +1,17 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { TOKEN_KEY } from '../api/http'
 
-/**
- * 路由与开发文档 4.4 的页面编号一一对应（B1~B12）。
- * 入口链接形如 https://card.xxx.com/gh/{inviteCode}（部署 base 为 /gh/），
- * 所以 /:inviteCode 就是登录页，登录页从路径参数里读取邀请码。
- * 页面组件在 ../views/<name>.vue，由各 Worker 填充实现。
- */
-export const TOKEN_KEY = 'yq.channel.token'
+/** 邀请码的 localStorage key（入口链接 /gh/{inviteCode} → 登录页写入） */
 export const INVITE_KEY = 'yq.channel.inviteCode'
 
+export { TOKEN_KEY }
+
+/**
+ * 路由与开发文档 4.3 的页面编号一一对应（G0~G5）。
+ * 入口链接形如 https://card.xxx.com/gh/{inviteCode}（部署 base 为 /gh/），
+ * 所以 /:inviteCode 就是登录页，登录页从路径参数里读取邀请码并存入 localStorage['yq.channel.inviteCode']。
+ * 页面组件在 ../views/<name>.vue。
+ */
 export const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
@@ -24,12 +27,13 @@ export const router = createRouter({
   ],
 })
 
-// 路由守卫：未登录跳回登录页（优先带邀请码的入口链接）
+// 路由守卫：未登录跳回登录页（优先带邀请码的入口链接）；已登录访问登录页直接进列表
 router.beforeEach((to) => {
   const token = localStorage.getItem(TOKEN_KEY)
   const invite = localStorage.getItem(INVITE_KEY)
   if (!to.meta.public && !token) {
     return { path: invite ? '/' + invite : '/login', query: { redirect: to.fullPath } }
   }
+  if (to.meta.public && token) return '/'
   return true
 })

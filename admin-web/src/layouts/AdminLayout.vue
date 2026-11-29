@@ -1,7 +1,7 @@
 <script setup lang="ts">
-// 后台布局：左侧菜单（开发文档 4.4 的 12 个页面）+ 顶栏。菜单项的权限过滤见 router 里的 canAccess。
+// 后台布局：石青侧栏（品牌 + 菜单）+ 顶栏（页面标题 + 账号）+ 内容区。菜单按角色过滤见 router 的 canAccess。
 import { useRoute, useRouter } from 'vue-router'
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { canAccess } from '../router'
 
 const route = useRoute()
@@ -32,76 +32,263 @@ const roleCode = computed(() => localStorage.getItem('yq.admin.roleCode'))
 const visibleMenus = computed(() => MENUS.filter((m) => canAccess(m.roles, roleCode.value)))
 const activeKey = computed(() => (route.meta.key as string) ?? 'dashboard')
 const adminName = computed(() => localStorage.getItem('yq.admin.name'))
+const adminAccount = computed(() => localStorage.getItem('yq.admin.account'))
 const roleNames: Record<string, string> = { SUPER_ADMIN: '超级管理员', OPERATOR: '运营专员', FINANCE: '财务' }
+const roleLabel = computed(() => roleNames[roleCode.value ?? ''] ?? roleCode.value ?? '')
+/** 顶栏显示的账号：没有账号时用姓名；姓名和角色名相同（如「超级管理员」）时不再重复 */
+const displayName = computed(() => {
+  const n = adminAccount.value || adminName.value || ''
+  return n && n !== roleLabel.value ? n : ''
+})
+
+// 窄于 900px 时侧栏收起，顶栏出现菜单按钮
+const isNarrow = ref(false)
+const menuOpen = ref(false)
+let mq: MediaQueryList | null = null
+
+function onMedia(e: MediaQueryList | MediaQueryListEvent): void {
+  isNarrow.value = e.matches
+  if (!e.matches) menuOpen.value = false
+}
+
+onMounted(() => {
+  mq = window.matchMedia('(max-width: 899px)')
+  onMedia(mq)
+  mq.addEventListener('change', onMedia)
+})
+
+onBeforeUnmount(() => {
+  mq?.removeEventListener('change', onMedia)
+})
+
+watch(
+  () => route.fullPath,
+  () => {
+    menuOpen.value = false
+  },
+)
 
 function logout() {
   localStorage.removeItem('yq.admin.token')
   localStorage.removeItem('yq.admin.roleCode')
   localStorage.removeItem('yq.admin.name')
+  localStorage.removeItem('yq.admin.account')
   router.push('/login')
 }
 </script>
 
 <template>
-  <el-container class="layout">
-    <el-aside width="200px" class="aside">
-      <div class="brand">阳泉文旅卡 · 后台</div>
-      <el-menu :default-active="activeKey" router background-color="#0d47a1" text-color="#cfe2f9" active-text-color="#ffffff">
-        <el-menu-item v-for="m in visibleMenus" :key="m.key" :index="'/' + m.key">{{ m.title }}</el-menu-item>
-      </el-menu>
-    </el-aside>
-    <el-container>
-      <el-header class="header">
-        <span class="title">{{ route.meta.title }}</span>
-        <span class="spacer" />
-        <span class="muted">{{ adminName }} · {{ roleNames[roleCode ?? ''] ?? roleCode }}</span>
-        <el-button link type="primary" @click="logout">退出</el-button>
-      </el-header>
-      <el-main class="main">
+  <div class="layout" :class="{ 'is-narrow': isNarrow, 'menu-open': menuOpen }" @keydown.esc="menuOpen = false">
+    <!-- 窄屏收起时侧栏在屏幕外：用 inert 让键盘焦点和读屏都跳过它，否则 Tab 会落到看不见的菜单项上 -->
+    <aside class="aside on-ink" :inert="isNarrow && !menuOpen" :aria-hidden="isNarrow && !menuOpen">
+      <div class="brand">
+        <span class="gate" aria-hidden="true" />
+        <span class="brand-name">阳泉文旅卡</span>
+      </div>
+      <nav class="menu" aria-label="后台菜单">
+        <router-link v-for="m in visibleMenus" :key="m.key" :to="'/' + m.key" class="menu-item" :class="{ 'is-active': activeKey === m.key }">
+          {{ m.title }}
+        </router-link>
+      </nav>
+    </aside>
+    <div v-if="isNarrow && menuOpen" class="menu-mask" @click="menuOpen = false" />
+    <div class="body">
+      <header class="topbar">
+        <button v-if="isNarrow" type="button" class="menu-toggle" aria-label="打开菜单" :aria-expanded="menuOpen" @click="menuOpen = !menuOpen">
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
+        </button>
+        <h1 class="page-title">{{ route.meta.title }}</h1>
+        <div class="account">
+          <span v-if="displayName" class="account-name">{{ displayName }}</span>
+          <span class="account-role">{{ roleLabel }}</span>
+          <button type="button" class="logout" @click="logout">退出</button>
+        </div>
+      </header>
+      <main class="main">
         <router-view />
-      </el-main>
-    </el-container>
-  </el-container>
+      </main>
+    </div>
+  </div>
 </template>
 
 <style scoped>
 .layout {
-  height: 100vh;
+  display: flex;
+  min-height: 100vh;
 }
+
+/* ---------- 侧栏 ---------- */
 .aside {
-  background: #0d47a1;
-  color: #fff;
+  position: sticky;
+  top: 0;
+  flex: none;
+  width: var(--aside-width);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--yq-ink);
+  color: var(--yq-on-ink);
+  z-index: 20;
 }
 .brand {
-  height: 56px;
-  line-height: 56px;
-  padding: 0 18px;
-  font-weight: 800;
-  font-size: 15px;
-  color: #fff;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-}
-.aside :deep(.el-menu) {
-  border-right: none;
-}
-.aside :deep(.el-menu-item.is-active) {
-  background: #1565c0;
-}
-.header {
   display: flex;
   align-items: center;
-  gap: 12px;
-  border-bottom: 1px solid #e4eaf0;
-  background: #fff;
+  gap: 10px;
+  height: var(--topbar-height);
+  padding: 0 20px;
+  flex: none;
 }
-.title {
-  font-weight: 800;
-  color: #0d47a1;
+.gate {
+  flex: none;
+  width: 16px;
+  height: 24px;
+  border: 2px solid var(--yq-cinnabar);
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
 }
-.spacer {
+.brand-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--yq-white);
+}
+.menu {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 0;
+  overflow-y: auto;
+}
+.menu-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 20px;
+  font-size: 14px;
+  color: var(--yq-on-ink);
+  text-decoration: none;
+}
+.menu-item:hover {
+  background: var(--yq-ink-2);
+  color: var(--yq-white);
+}
+.menu-item.is-active {
+  background: var(--yq-ink-2);
+  color: var(--yq-white);
+}
+.menu-item.is-active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--yq-white);
+}
+
+/* ---------- 主体 ---------- */
+.body {
   flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: var(--topbar-height);
+  padding: 0 24px;
+  background: var(--yq-white);
+  border-bottom: 1px solid var(--yq-line-2);
+}
+.page-title {
+  margin: 0;
+  font-size: var(--fs-title);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--yq-text);
+}
+.account {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+.account-name {
+  color: var(--yq-text);
+}
+.account-role {
+  color: var(--yq-text-3);
+}
+.logout {
+  height: 32px;
+  padding: 0 10px;
+  margin-left: 4px;
+  border: 1px solid var(--yq-line);
+  border-radius: 4px;
+  background: var(--yq-white);
+  color: var(--yq-text-2);
+  font: inherit;
+  cursor: pointer;
+}
+.logout:hover {
+  border-color: var(--yq-stone);
+  color: var(--yq-ink);
 }
 .main {
-  background: #f5f7fa;
+  flex: 1;
+  padding: 16px 24px 32px;
+}
+.menu-toggle {
+  display: none;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--yq-line);
+  border-radius: 4px;
+  background: var(--yq-white);
+  color: var(--yq-text);
+  cursor: pointer;
+}
+.menu-mask {
+  display: none;
+}
+
+/* ---------- 窄于 900px：侧栏收起，菜单按钮打开 ---------- */
+@media (max-width: 899px) {
+  .aside {
+    position: fixed;
+    left: 0;
+    top: 0;
+    transform: translateX(-100%);
+    transition: transform 0.2s ease;
+  }
+  .layout.menu-open .aside {
+    transform: none;
+  }
+  .menu-toggle {
+    display: inline-flex;
+  }
+  .menu-mask {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 15;
+    background: rgba(28, 47, 54, 0.45);
+  }
+  .topbar,
+  .main {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .account-name,
+  .account-role {
+    display: none;
+  }
 }
 </style>
