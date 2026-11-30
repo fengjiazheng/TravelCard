@@ -7,11 +7,14 @@ vi.mock('../../utils/feedback', async (importOriginal) => ({
   confirmDialog: vi.fn(),
   alertDialog: vi.fn(),
 }))
+// 小程序环境判断全部 mock：默认按「不在小程序里」处理
+vi.mock('../../utils/miniprogram', () => ({ whenMiniprogramEnv: vi.fn(), backToMiniprogram: vi.fn() }))
 
 import { ApiError } from '../../api/http'
 import { login, sendSms } from '../../api/auth'
 import { toast } from '../../utils/feedback'
 import { saveInviteCode } from '../../utils/session'
+import { backToMiniprogram, whenMiniprogramEnv } from '../../utils/miniprogram'
 import { TOKEN_KEY } from '../../api/http'
 import LoginView from '../LoginView.vue'
 import { cleanUp, createRouterMock, flush, mountView } from '../../test/helpers'
@@ -19,6 +22,8 @@ import { cleanUp, createRouterMock, flush, mountView } from '../../test/helpers'
 const mockedSend = vi.mocked(sendSms)
 const mockedLogin = vi.mocked(login)
 const mockedToast = vi.mocked(toast)
+const mockedEnv = vi.mocked(whenMiniprogramEnv)
+const mockedBack = vi.mocked(backToMiniprogram)
 
 type VM = {
   submit: () => Promise<void>
@@ -42,6 +47,8 @@ describe('LoginView（G0 入口 / 登录）', () => {
     mockedSend.mockReset().mockResolvedValue({ resendAfter: 60 })
     mockedLogin.mockReset()
     mockedToast.mockReset()
+    mockedEnv.mockReset().mockResolvedValue(false)
+    mockedBack.mockReset().mockResolvedValue(true)
   })
   afterEach(cleanUp)
 
@@ -142,5 +149,44 @@ describe('LoginView（G0 入口 / 登录）', () => {
     await vm.submit()
     await flush()
     expect(localStorage.getItem(TOKEN_KEY)).toBe('tok2')
+  })
+
+  describe('返回小程序首页（只在微信小程序的 web-view 里显示）', () => {
+    it('在小程序环境里：渲染「个人购卡请返回小程序首页 ›」，点击后调用 backToMiniprogram', async () => {
+      mockedEnv.mockResolvedValue(true)
+      saveInviteCode('YQGH001')
+      mountView(LoginView)
+      await flush()
+      expect(mockedEnv).toHaveBeenCalledTimes(1)
+      const row = document.querySelector('.mp-back') as HTMLElement | null
+      expect(row).not.toBeNull()
+      expect(row?.textContent).toContain('个人购卡请返回小程序首页')
+      expect(row?.querySelector('.chev')?.textContent).toBe('›')
+      expect(row?.tagName).toBe('BUTTON')
+      row?.click()
+      await flush()
+      expect(mockedBack).toHaveBeenCalledTimes(1)
+      expect(mockedToast).not.toHaveBeenCalled()
+    })
+
+    it('跳不回小程序（backToMiniprogram 返回 false）时 toast「请点击左上角返回小程序」', async () => {
+      mockedEnv.mockResolvedValue(true)
+      mockedBack.mockResolvedValue(false)
+      mountView(LoginView)
+      await flush()
+      ;(document.querySelector('.mp-back') as HTMLElement).click()
+      await flush()
+      expect(mockedBack).toHaveBeenCalledTimes(1)
+      expect(mockedToast).toHaveBeenCalledWith('请点击左上角返回小程序')
+    })
+
+    it('不在小程序里（普通浏览器、微信内置浏览器）：不渲染那一行', async () => {
+      mountView(LoginView)
+      await flush()
+      expect(mockedEnv).toHaveBeenCalledTimes(1)
+      expect(document.querySelector('.mp-back')).toBeNull()
+      expect(document.body.textContent).not.toContain('返回小程序首页')
+      expect(mockedBack).not.toHaveBeenCalled()
+    })
   })
 })

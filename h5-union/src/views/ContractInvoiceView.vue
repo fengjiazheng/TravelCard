@@ -8,6 +8,7 @@ import FilePicker from '../components/FilePicker.vue'
 import { fetchOrder, saveContract, saveInvoice, submitOrder, type ChannelOrder, type PayAccount } from '../api/order'
 import { uploadFile } from '../api/upload'
 import { channelInfo } from '../utils/session'
+import { orderStatusTagClass, orderStatusText } from '../utils/status'
 import { isValidTaxNo } from '../utils/validate'
 import { uuid } from '../utils/uuid'
 import { apiErrorCode, apiErrorMessage } from '../utils/errors'
@@ -22,9 +23,17 @@ const order = ref<ChannelOrder | null>(null)
 const loadingOrder = ref(false)
 
 const payAccount = computed<PayAccount | null>(() => order.value?.payAccount ?? order.value?.bankAccount ?? null)
+/** 后端字段名容错：accountName|name|accountNameMask / bankName|bank / accountNo|account */
+const payName = computed(() => payAccount.value?.accountName || payAccount.value?.name || payAccount.value?.accountNameMask || '')
+const payBank = computed(() => payAccount.value?.bankName || payAccount.value?.bank || '')
+const payNo = computed(() => payAccount.value?.accountNo || payAccount.value?.account || '')
 const canReplaceContract = computed(() => order.value?.status === 0 || order.value?.status === 1)
 const isPaid = computed(() => order.value?.status === 2 || order.value?.payStatus === 1)
+const isSubmitted = computed(() => order.value?.status === 1)
 const defaultTitle = computed(() => channelInfo().channelName || '')
+const statusText = computed(() => orderStatusText(order.value?.status, order.value?.statusName))
+/** '¥1,760,000.00' → '1,760,000.00'（¥ 用小号单独渲染） */
+const amountNum = computed(() => formatMoney(order.value?.totalAmount).replace('¥', ''))
 
 // ---- 合同 ----
 const uploading = ref(false)
@@ -68,7 +77,7 @@ async function submitInvoice(): Promise<void> {
   try {
     await saveInvoice(orderId.value, { invoiceTitle: invoice.invoiceTitle.trim(), invoiceTaxNo: invoice.invoiceTaxNo.trim().toUpperCase(), invoiceType: invoice.invoiceType })
     invoiceDone.value = true
-    toast('开票信息已提交')
+    toast('开票信息已保存')
   } catch (e) {
     invoiceErrors.invoiceTaxNo = apiErrorMessage(e)
   } finally {
@@ -76,12 +85,28 @@ async function submitInvoice(): Promise<void> {
   }
 }
 
+// ---- 收款账户逐项复制 ----
+async function copyText(text: string | undefined): Promise<void> {
+  const value = (text ?? '').trim()
+  if (!value) return
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(value)
+      toast('已复制')
+      return
+    }
+  } catch {
+    /* 走下面的失败提示 */
+  }
+  toast('复制失败，请长按选中后复制')
+}
+
 // ---- 正式提交 ----
 const submitting = ref(false)
 
 async function onSubmitOrder(): Promise<void> {
   if (submitting.value) return
-  const ok = await confirmDialog('提交团购单', '提交后进入「待付款」，请按收款信息对公转账并备注团购单号；款项由运营在后台确认后进入发放环节。', '提交')
+  const ok = await confirmDialog('提交团购单', '提交后请按收款账户对公转账，并备注团购单号。运营确认收款后进入下一步。', '提交')
   if (!ok) return
   submitting.value = true
   try {
@@ -101,7 +126,7 @@ function nextStep(): void {
   const o = order.value
   if (!o) return
   if (o.status !== 2) {
-    toast('款项由运营在后台确认后才能发放')
+    toast('运营确认收款后才能进入下一步')
     return
   }
   router.push(o.deliverMode === 2 ? `/orders/${o.id}/import` : `/orders/${o.id}/codes`)
@@ -142,26 +167,44 @@ defineExpose({ load, onContractFile, submitInvoice, onSubmitOrder, nextStep, inv
     <PageHeader title="合同与发票" />
     <StepBar :current="1" />
 
-    <div class="card">
-      <div class="row"><span class="k">团购单号</span><span class="v">{{ order?.orderNo || '—' }}</span></div>
-      <div class="row"><span class="k">卡量</span><span class="v">{{ order?.cardQty?.toLocaleString() ?? '—' }} 张 · {{ formatMoney(order?.unitPrice) }}</span></div>
-      <div class="row"><span class="k">订单金额</span><span class="v" style="color: var(--yq-red)">{{ formatMoney(order?.totalAmount) }}</span></div>
-      <div class="row"><span class="k">状态</span><span class="v">{{ order?.statusName || (order?.status === 2 ? '执行中' : order?.status === 1 ? '待付款' : '待提交') }}</span></div>
-    </div>
+    <!-- 这张单 -->
+    <section class="card">
+      <div v-if="loadingOrder && !order" class="muted" aria-busy="true">加载中…</div>
+      <template v-else-if="order">
+        <div class="order-line">
+          <span class="num order-no">{{ order.orderNo }}</span>
+          <span class="tag" :class="orderStatusTagClass(order.status)">{{ statusText }}</span>
+        </div>
+        <span class="amount"><span class="cur">¥</span>{{ amountNum }}</span>
+        <div class="muted">
+          <span class="num">{{ order.cardQty?.toLocaleString() }}</span> 张，单价 <span class="num">{{ formatMoney(order.unitPrice) }}</span>
+        </div>
+      </template>
+    </section>
 
-    <!-- ① 盖章合同 -->
-    <div class="card">
-      <div class="ttl">① 盖章合同</div>
-      <div v-if="contractUrl" class="muted" style="margin-bottom: 6px">已上传：<a :href="contractUrl" target="_blank" class="link">查看文件</a><span v-if="canReplaceContract">（付款确认前可替换）</span><span v-else class="text-danger">（付款确认后不可替换）</span></div>
-      <FilePicker v-if="canReplaceContract" accept=".pdf,.png,.jpg,.jpeg" :max-size="20 * 1024 * 1024" text="上传 / 替换合同" hint="PDF / 图片，≤ 20MB；付款确认前可替换" @file="onContractFile" />
-      <div v-else-if="!contractUrl" class="muted">未上传合同（付款确认后不可替换，请联系运营）</div>
-      <div v-if="contractError" class="form-error">{{ contractError }}</div>
+    <!-- 合同 -->
+    <section class="card">
+      <h2 class="ttl">合同</h2>
+      <div v-if="contractUrl" class="contract-line">
+        <a :href="contractUrl" target="_blank" rel="noopener">查看已上传的合同</a>
+        <span class="muted">{{ canReplaceContract ? '付款确认前可替换' : '付款确认后不可替换' }}</span>
+      </div>
+      <FilePicker
+        v-if="canReplaceContract"
+        accept=".pdf,.png,.jpg,.jpeg"
+        :max-size="20 * 1024 * 1024"
+        :text="contractUrl ? '替换合同' : '上传合同'"
+        hint="PDF 或图片，不超过 20MB"
+        @file="onContractFile"
+      />
+      <div v-else-if="!contractUrl" class="muted">还没有上传合同。付款确认后不可替换，请联系运营</div>
+      <div v-if="contractError" class="form-error" role="alert">{{ contractError }}</div>
       <div v-if="uploading" class="muted">上传中…</div>
-    </div>
+    </section>
 
-    <!-- ② 开票信息 -->
-    <div class="card">
-      <div class="ttl">② 开票信息</div>
+    <!-- 开票信息 -->
+    <section class="card">
+      <h2 class="ttl">开票信息</h2>
       <div class="field">
         <label for="invoice-title">抬头</label>
         <input id="invoice-title" v-model="invoice.invoiceTitle" maxlength="60" placeholder="默认单位名称" />
@@ -179,40 +222,83 @@ defineExpose({ load, onContractFile, submitInvoice, onSubmitOrder, nextStep, inv
           <button type="button" :class="{ on: invoice.invoiceType === 2 }" @click="invoice.invoiceType = 2">普通发票</button>
         </div>
       </div>
-      <button type="button" class="btn-ghost" :disabled="invoiceSaving" @click="submitInvoice">{{ invoiceDone ? '已提交 · 重新提交' : '提交开票信息' }}</button>
-      <div class="muted" style="margin-top: 6px">财务后台开票并回传，经办端只读。</div>
-    </div>
+      <button type="button" class="btn-ghost" :disabled="invoiceSaving" @click="submitInvoice">{{ invoiceDone ? '重新保存' : '保存开票信息' }}</button>
+    </section>
 
-    <!-- ③ 收款信息 -->
-    <div class="card">
-      <div class="ttl">③ 收款信息（对公转账）</div>
+    <!-- 收款账户 -->
+    <section class="card">
+      <h2 class="ttl">收款账户</h2>
       <template v-if="payAccount">
-        <div class="row"><span class="k">户名</span><span class="v">{{ payAccount.accountName || payAccount.accountNameMask || '—' }}</span></div>
-        <div class="row"><span class="k">开户行</span><span class="v">{{ payAccount.bankName || '—' }}</span></div>
-        <div class="row"><span class="k">账号</span><span class="v mono">{{ payAccount.accountNo || '—' }}</span></div>
+        <div class="row copyable">
+          <span class="k">户名</span>
+          <span class="v">{{ payName }}</span>
+          <button type="button" class="btn-sm" @click="copyText(payName)">复制</button>
+        </div>
+        <div class="row copyable">
+          <span class="k">开户行</span>
+          <span class="v">{{ payBank }}</span>
+          <button type="button" class="btn-sm" @click="copyText(payBank)">复制</button>
+        </div>
+        <div class="row copyable">
+          <span class="k">账号</span>
+          <span class="v mono">{{ payNo }}</span>
+          <button type="button" class="btn-sm" @click="copyText(payNo)">复制</button>
+        </div>
       </template>
-      <div v-else class="muted">收款账户由运营在后台确认，转账前请联系运营获取。</div>
-      <div class="row"><span class="k">订单金额</span><span class="v">{{ formatMoney(order?.totalAmount) }}</span></div>
-      <div class="note">转账请备注团购单号{{ order?.orderNo ? `「${order.orderNo}」` : '' }}</div>
-    </div>
+      <div v-else class="muted">收款账户由运营确认后提供，转账前请联系运营</div>
+      <p class="note">转账请备注团购单号{{ order?.orderNo ? `「${order.orderNo}」` : '' }}</p>
+    </section>
 
-    <div class="note">款项确认由运营在后台「订单管理 → 线下收款登记」完成；确认后才进入发放环节（名单导入 / 兑换码）。</div>
-
-    <div class="dock">
-      <div class="btnrow">
-        <button class="btn-ghost" @click="nextStep">{{ order?.deliverMode === 2 ? '下一步：名单批量开卡' : '下一步：兑换码发放' }}</button>
-        <button class="btn-primary" :disabled="submitting || isPaid" @click="onSubmitOrder">{{ isPaid ? '已提交并确认收款' : submitting ? '提交中…' : '提交团购单' }}</button>
-      </div>
+    <div class="dock btnrow">
+      <template v-if="isPaid">
+        <button type="button" class="btn-ghost" disabled>已确认收款</button>
+        <button type="button" class="btn-primary" @click="nextStep">{{ order?.deliverMode === 2 ? '下一步：名单导入' : '下一步：兑换码' }}</button>
+      </template>
+      <template v-else>
+        <button type="button" class="btn-ghost" @click="nextStep">{{ order?.deliverMode === 2 ? '下一步：名单导入' : '下一步：兑换码' }}</button>
+        <button type="button" class="btn-primary" :disabled="submitting" @click="onSubmitOrder">{{ isSubmitted ? '已提交，等待确认收款' : submitting ? '提交中…' : '提交团购单' }}</button>
+      </template>
     </div>
   </div>
 </template>
 
 <style scoped>
-.link {
-  color: var(--yq-blue);
+.order-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
 }
-.mono {
-  font-family: Consolas, Menlo, monospace;
-  letter-spacing: 1px;
+.order-no {
+  font-size: var(--fs-body);
+  font-weight: 600;
+  word-break: break-all;
+}
+.amount {
+  display: block;
+}
+.contract-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin-bottom: 8px;
+}
+.contract-line a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--yq-ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+.copyable .v {
+  font-weight: 400;
+}
+.copyable .btn-sm {
+  flex: none;
+  align-self: center;
+  padding: 6px 12px;
 }
 </style>

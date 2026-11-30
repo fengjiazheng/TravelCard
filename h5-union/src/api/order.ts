@@ -31,12 +31,15 @@ export interface OrderAction {
   label?: string
 }
 
-/** 收款账户（户名 / 开户行 / 账号）：文档只给了中文名，字段名由前端容错 */
+/** 收款账户（户名 / 开户行 / 账号）：文档只给了中文名，字段名由前端容错（后端实际返回 name / bank / account） */
 export interface PayAccount {
   accountName?: string
   bankName?: string
   accountNo?: string
   accountNameMask?: string
+  name?: string
+  bank?: string
+  account?: string
 }
 
 export interface InvoiceInfo {

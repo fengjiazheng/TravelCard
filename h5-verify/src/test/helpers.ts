@@ -86,18 +86,19 @@ const mounted: Array<{ unmount: () => void }> = []
 
 /**
  * van-nav-bar 的最小桩：Vant 的 NavBar 在 onMounted 里会起 3 个 setTimeout（计算占位高度），
- * 用例结束后才触发会报 "window is not defined"；页头不是被测对象，直接桩掉。
+ * 用例结束后才触发会报 "window is not defined"；页头不是被测对象，直接桩掉（右侧插槽照常渲染，首页的时间在里面）。
  */
 const NavBarStub = defineComponent({
   name: 'VanNavBar',
   props: { title: String, leftArrow: Boolean, rightText: String },
   emits: ['click-left', 'click-right'],
-  setup(props, { emit }) {
+  setup(props, { emit, slots }) {
     return () =>
       h('header', { class: 'van-nav-bar page-header' }, [
         props.leftArrow ? h('a', { class: 'nav-back', onClick: () => emit('click-left') }, '‹') : null,
         h('span', { class: 'nav-title' }, props.title),
         props.rightText ? h('a', { class: 'nav-right', onClick: () => emit('click-right') }, props.rightText) : null,
+        slots.right ? h('span', { class: 'nav-slot-right' }, slots.right()) : null,
       ])
   },
 })

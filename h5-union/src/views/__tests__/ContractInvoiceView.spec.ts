@@ -133,7 +133,7 @@ describe('ContractInvoiceView（G2 合同与发票）', () => {
     await flush()
     const vm = wrapper.vm as unknown as VM
     vm.nextStep()
-    expect(mockedToast).toHaveBeenCalledWith('款项由运营在后台确认后才能发放')
+    expect(mockedToast).toHaveBeenCalledWith('运营确认收款后才能进入下一步')
     mockedOrder.mockResolvedValueOnce({ ...order, status: 2, deliverMode: 2 })
     await vm.load()
     vm.nextStep()
@@ -158,6 +158,6 @@ describe('ContractInvoiceView（G2 合同与发票）', () => {
     await flush()
     const text = wrapper.text()
     expect(text).toContain('付款确认后不可替换')
-    expect(text).toContain('已提交并确认收款')
+    expect(text).toContain('已确认收款')
   })
 })

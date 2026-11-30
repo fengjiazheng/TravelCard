@@ -55,14 +55,14 @@ describe('OrderListView（G0a 团购单列表）', () => {
     const text = document.body.textContent ?? ''
     expect(mockedFetch).toHaveBeenCalledWith({ pageNo: 1, pageSize: 20 })
     expect(text).toContain('阳泉市总工会')
-    expect(text).toContain('李* · 138****5678')
+    expect(text).toContain('李* 138****5678')
     expect(text).toContain('已建档')
     expect(text).toContain('GH20261126001')
     expect(text).toContain('执行中')
     expect(text).toContain('¥1,760,000.00')
     expect(text).toContain('已完成')
     expect(text).toContain('已取消')
-    expect(text).toContain('只读')
+    expect(text).toContain('已取消，不能操作')
     expect(text).not.toContain('¥1760000')
   })
 
@@ -71,8 +71,8 @@ describe('OrderListView（G0a 团购单列表）', () => {
     mountView(OrderListView)
     await flush()
     expect(document.body.textContent).toContain('某国企工会')
-    expect(document.body.textContent).toContain('暂无数据')
-    expect(document.body.textContent).toContain('去新建团购单')
+    expect(document.body.textContent).toContain('还没有团购单')
+    expect(document.body.textContent).toContain('新建团购单')
   })
 
   it('触底加载：满 20 条时继续拉；不足时 finished', async () => {

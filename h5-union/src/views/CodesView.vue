@@ -36,6 +36,12 @@ const keyword = ref('')
 const exporting = ref(false)
 
 const summary = computed(() => progress.value?.codesSummary ?? { unused: 0, used: 0, invalid: 0 })
+/** 生成数量：已经生成的码总数（未使用 + 已使用 + 已作废），不是采购卡量；概览没给汇总时退回采购卡量 */
+const generated = computed<number | null>(() => {
+  const s = progress.value?.codesSummary
+  if (s) return (s.unused ?? 0) + (s.used ?? 0) + (s.invalid ?? 0)
+  return progress.value?.cardQty ?? null
+})
 
 async function loadProgress(): Promise<void> {
   try {
@@ -87,7 +93,7 @@ function onKeywordSearch(): void {
 
 async function onExport(): Promise<void> {
   if (exporting.value) return
-  const ok = await confirmDialog('导出 Excel', `导出 ${orderNo.value} 的全部兑换码（含完整码，请妥善保管），并记录导出日志。确认导出？`, '导出')
+  const ok = await confirmDialog('导出 Excel', `导出 ${orderNo.value} 的全部兑换码？文件含完整码，请妥善保管。`, '导出')
   if (!ok) return
   exporting.value = true
   loading('正在生成文件…')
@@ -123,68 +129,120 @@ defineExpose({ onLoad, onExport, onTabChange, codes, finished, summary })
     <PageHeader title="兑换码" />
     <StepBar :current="3" mode="模式 A" />
 
-    <div class="card">
-      <div class="ttl">兑换码信息{{ orderNo ? ` · ${orderNo}` : '' }}</div>
-      <div class="row"><span class="k">生成数量</span><span class="v">{{ progress?.cardQty?.toLocaleString() ?? '—' }} 个</span></div>
-      <div class="row"><span class="k">码长</span><span class="v">12 位</span></div>
-      <div class="row"><span class="k">兑换截止</span><span class="v">{{ progress?.redeemExpireDate || '—' }}</span></div>
-      <div class="kpi" style="margin-top: 8px">
-        <div><b>{{ (summary.used ?? 0).toLocaleString() }}</b><small>已使用</small></div>
-        <div><b>{{ (summary.unused ?? 0).toLocaleString() }}</b><small>未使用</small></div>
-        <div><b>{{ (summary.invalid ?? 0).toLocaleString() }}</b><small>已作废</small></div>
+    <section class="card">
+      <div class="order-line"><span class="num order-no">{{ orderNo }}</span></div>
+      <div class="rows">
+        <div class="row"><span class="k">生成数量</span><span class="v num">{{ generated !== null ? generated.toLocaleString() : '' }} 个</span></div>
+        <div class="row"><span class="k">码长</span><span class="v">12 位</span></div>
+        <div class="row"><span class="k">兑换截止</span><span class="v num">{{ progress?.redeemExpireDate || '' }}</span></div>
+        <div class="row"><span class="k">已使用</span><span class="v num">{{ (summary.used ?? 0).toLocaleString() }} 个</span></div>
       </div>
+    </section>
+
+    <div class="stats">
+      <div><b>{{ (summary.used ?? 0).toLocaleString() }}</b><small>已使用</small></div>
+      <div><b>{{ (summary.unused ?? 0).toLocaleString() }}</b><small>未使用</small></div>
+      <div><b>{{ (summary.invalid ?? 0).toLocaleString() }}</b><small>已作废</small></div>
     </div>
 
-    <div class="note r"><strong>兑换后 90 天内未实名，该码作废、不退款。</strong>有效期自「领取日」起算 365 天。</div>
+    <p class="note r">兑换后 90 天内要完成实名，逾期作废，不退款</p>
 
-    <div class="card">
+    <section class="card codes">
       <van-tabs v-model:active="status" @change="onTabChange">
         <van-tab v-for="t in TABS" :key="String(t.value)" :name="t.value" :title="t.label" />
       </van-tabs>
-      <div class="field-row" style="margin: 10px 0">
-        <input v-model="keyword" placeholder="按掩码搜索" style="flex: 1; min-height: 44px; border: 1px solid #cfd8e0; border-radius: 6px; padding: 0 10px; font-size: 16px" @keyup.enter="onKeywordSearch" />
-        <button class="btn-sm ghost" type="button" @click="onKeywordSearch">搜索</button>
+      <div class="search">
+        <input v-model="keyword" class="search-input" placeholder="搜索兑换码" aria-label="搜索兑换码" @keyup.enter="onKeywordSearch" />
+        <button type="button" class="btn-sm" @click="onKeywordSearch">搜索</button>
       </div>
+      <div class="muted total">共 <span class="num">{{ total }}</span> 个</div>
       <van-list v-model:loading="listLoading" :finished="finished" finished-text="没有更多了" @load="onLoad">
         <div v-for="(c, i) in codes" :key="c.id ?? i" class="code-row">
-          <span class="code mono">{{ c.codeMask }}</span>
-          <span class="tag" :class="c.status === 1 ? 'g' : c.status === 2 ? '' : 'a'">{{ redeemStatusText(c.status, c.statusName) }}</span>
-          <span class="muted">{{ c.usedDate ? formatDateTime(c.usedDate) : c.invalidReason || '' }}</span>
+          <span class="code">{{ c.codeMask }}</span>
+          <span class="tag" :class="c.status === 1 ? 'g' : c.status === 2 ? 'r' : ''">{{ redeemStatusText(c.status, c.statusName) }}</span>
+          <span class="muted code-meta">{{ c.usedDate ? formatDateTime(c.usedDate) : c.invalidReason || '' }}</span>
         </div>
-        <div v-if="finished && codes.length === 0" class="empty">暂无数据</div>
+        <div v-if="finished && codes.length === 0" class="empty">
+          <div class="empty-title">没有兑换码</div>
+          <div v-if="keyword || status !== ''" class="empty-text">换个条件试试</div>
+        </div>
       </van-list>
-      <div class="muted" style="margin-top: 6px">共 {{ total }} 条；页面只显示掩码（前 2 位 + **** + 后 2 位），完整码仅通过导出获得。</div>
-    </div>
+    </section>
 
     <div class="dock">
+      <button type="button" class="btn-primary" :disabled="exporting" @click="onExport">导出 Excel</button>
       <div class="btnrow">
-        <button class="btn-ghost" @click="toImport">改用名单开卡</button>
-        <button class="btn-primary" :disabled="exporting" @click="onExport">导出 Excel</button>
+        <button type="button" class="btn-ghost" @click="toImport">改用名单开卡</button>
+        <button type="button" class="btn-ghost" @click="toProgress">下一步：进度与对账</button>
       </div>
-      <button class="btn-ghost" @click="toProgress">下一步：进度对账</button>
     </div>
   </div>
 </template>
 
 <style scoped>
-.code-row {
+.order-line {
+  margin-bottom: 4px;
+}
+.order-no {
+  font-size: var(--fs-body);
+  font-weight: 600;
+  word-break: break-all;
+}
+.rows {
+  margin: 0 -16px;
+  padding: 0 16px;
+}
+.codes {
+  padding-bottom: 8px;
+}
+.codes :deep(.van-tabs) {
+  margin: 0 -16px;
+}
+.search {
   display: flex;
+  gap: 8px;
+  margin: 12px 0 4px;
+}
+.search-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 1px solid var(--yq-line);
+  border-radius: var(--r);
+  font-family: inherit;
+  font-size: var(--fs-input);
+  color: var(--yq-text);
+}
+.search-input:focus {
+  outline: 2px solid var(--yq-ink);
+  outline-offset: 1px;
+  border-color: var(--yq-ink);
+}
+.code-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 12px;
   align-items: center;
-  gap: 10px;
-  padding: 10px 0;
-  border-bottom: 1px solid #f0f3f6;
-  font-size: 15px;
+  min-height: 48px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--yq-line-2);
 }
 .code-row:last-child {
   border-bottom: none;
 }
 .code {
-  font-size: 17px;
-  font-weight: 800;
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-body);
+  font-weight: 600;
   letter-spacing: 1px;
-  color: var(--yq-deep);
+  color: var(--yq-text);
 }
-.mono {
-  font-family: Consolas, Menlo, monospace;
+.code-meta {
+  grid-column: 1 / -1;
+}
+.total {
+  margin: 0 0 4px;
 }
 </style>

@@ -59,7 +59,7 @@ function onChange(e: Event): void {
 <template>
   <div class="file-picker">
     <input ref="input" type="file" :accept="accept" style="display: none" @change="onChange" />
-    <button type="button" class="btn-sm ghost" :disabled="disabled" @click="pick">{{ text }}</button>
+    <button type="button" class="btn-sm" :disabled="disabled" @click="pick">{{ text }}</button>
     <div v-if="pickedName" class="muted picked">已选择：{{ pickedName }}</div>
     <div v-if="error" class="form-error">{{ error }}</div>
     <div v-if="hint" class="muted">{{ hint }}</div>
@@ -70,14 +70,10 @@ function onChange(e: Event): void {
 .file-picker {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
   align-items: flex-start;
 }
 .picked {
   word-break: break-all;
-}
-.form-error {
-  color: var(--yq-red);
-  font-size: 13px;
 }
 </style>

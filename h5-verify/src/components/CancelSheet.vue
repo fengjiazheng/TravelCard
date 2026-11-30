@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * 撤销核销弹层（V5）：原因单选（误扫 / 游客未入园 / 设备故障）+ 备注（选填）。
+ * 撤销核销弹层（V5）：原因单选（误扫 / 游客未入园 / 设备故障）+ 备注（可不填）。
  * 大按钮、大字号，检票员戴手套也能点。
  */
 import { computed, ref } from 'vue'
@@ -43,9 +43,8 @@ defineExpose({ reset })
 
 <template>
   <div v-if="show" class="sheet-mask" @click.self="close">
-    <div class="sheet" role="dialog" aria-modal="true">
+    <div class="sheet" role="dialog" aria-modal="true" aria-label="撤销核销">
       <h3 class="sheet-title">撤销核销</h3>
-      <p class="muted">仅可撤销本人 10 分钟内的记录；撤销后不计入结算。</p>
       <div class="reasons">
         <button
           v-for="r in CANCEL_REASONS"
@@ -53,20 +52,21 @@ defineExpose({ reset })
           type="button"
           class="reason"
           :class="{ on: reason === r.value }"
+          :aria-pressed="reason === r.value"
           @click="reason = r.value"
         >
           {{ r.label }}
         </button>
       </div>
       <div class="field" style="margin-top: 12px">
-        <label for="cancel-remark">备注（选填）</label>
-        <textarea id="cancel-remark" v-model="remark" maxlength="100" placeholder="如：扫到下一位游客的码" />
+        <label for="cancel-remark">备注</label>
+        <textarea id="cancel-remark" v-model="remark" maxlength="100" placeholder="可不填，如：扫到下一位游客的码" />
       </div>
-      <div v-if="error" class="form-error">{{ error }}</div>
+      <div v-if="error" class="form-error" role="alert">{{ error }}</div>
       <div class="sheet-actions">
-        <button class="btn-ghost" :disabled="submitting" @click="close">取消</button>
-        <button class="btn-danger" :disabled="submitting" @click="submit">
-          {{ submitting ? '提交中…' : '确认撤销' }}
+        <button type="button" class="btn-ghost" :disabled="submitting" @click="close">取消</button>
+        <button type="button" class="btn-danger" :disabled="submitting" @click="submit">
+          {{ submitting ? '撤销中' : '确认撤销' }}
         </button>
       </div>
     </div>
@@ -78,21 +78,23 @@ defineExpose({ reset })
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: rgba(0, 0, 0, 0.55);
   display: flex;
   align-items: flex-end;
   justify-content: center;
+  background: rgba(28, 47, 54, 0.55);
 }
 .sheet {
   width: 100%;
-  background: #fff;
-  border-radius: 16px 16px 0 0;
-  padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+  max-width: var(--content-max);
+  padding: 20px 16px calc(20px + env(safe-area-inset-bottom));
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--yq-white);
 }
 .sheet-title {
-  margin: 0 0 6px;
-  font-size: 20px;
-  font-weight: 900;
+  margin: 0 0 4px;
+  font-size: var(--fs-h2);
+  font-weight: 600;
+  line-height: 1.3;
   color: var(--yq-text);
 }
 .reasons {
@@ -102,25 +104,24 @@ defineExpose({ reset })
   margin-top: 12px;
 }
 .reason {
-  min-height: 52px;
-  font-size: 17px;
-  font-weight: 700;
-  text-align: left;
+  min-height: 56px;
   padding: 0 14px;
-  border-radius: 8px;
-  border: 2px solid #cfd8e0;
-  background: #fff;
+  border: 1px solid var(--yq-line);
+  border-radius: var(--radius);
+  background: var(--yq-white);
   color: var(--yq-text);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  text-align: left;
 }
 .reason.on {
-  border-color: var(--yq-blue);
-  background: #e3f0fd;
-  color: var(--yq-deep);
+  border-color: var(--yq-ink);
+  background: var(--yq-fill);
 }
 .sheet-actions {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
   margin-top: 14px;
 }
 </style>

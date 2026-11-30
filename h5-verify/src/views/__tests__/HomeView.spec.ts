@@ -37,17 +37,22 @@ describe('HomeView（V2 核销首页）', () => {
   })
   afterEach(cleanUp)
 
-  it('渲染景区名、登录人、今日概览（只显示次数，不含金额）', async () => {
+  it('渲染景区名、检票员姓名与角色、今日概览（只有次数，不含金额），没有说明性小字', async () => {
     saveSession({ token: 't', merchantName: '娘子关景区', role: 1, realName: '张师傅' })
     mountView(HomeView)
     await flush()
-    expect(text()).toContain('娘子关景区')
-    expect(text()).toContain('张师傅')
-    expect(text()).toContain('41')
-    expect(text()).toContain('812')
-    expect(text()).toContain('扫码核销')
-    expect(text()).toContain('手输卡号')
-    expect(text()).not.toContain('¥')
+    const t = text()
+    expect(t).toContain('娘子关景区')
+    expect(t).toContain('张师傅')
+    expect(t).toContain('检票员')
+    expect(t).toContain('41')
+    expect(t).toContain('812')
+    expect(t).toContain('扫码核销')
+    expect(t).toContain('手输卡号')
+    expect(t).toContain('游客手机没信号时用')
+    expect(t).not.toContain('¥')
+    expect(t).not.toContain('断网')
+    expect(t).not.toContain('操作只有两步')
   })
 
   it('role=1 不显示结算对账；role=2 显示', async () => {
@@ -62,7 +67,7 @@ describe('HomeView（V2 核销首页）', () => {
     expect(text()).toContain('结算对账')
   })
 
-  it('浏览器不支持扫码：点「扫码核销」提示并引导手输', async () => {
+  it('浏览器打不开摄像头（jsdom 没有 getUserMedia）：点「扫码核销」提示并引导手输', async () => {
     saveSession({ token: 't', merchantName: '娘子关景区', role: 1 })
     const rm = createRouterMock()
     mountView(HomeView, { routerMock: rm })

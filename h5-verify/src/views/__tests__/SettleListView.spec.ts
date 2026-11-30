@@ -56,10 +56,10 @@ describe('SettleListView（V7 结算单列表）', () => {
     expect(rm.back).toHaveBeenCalled()
   })
 
-  it('空列表显示「暂无数据」', async () => {
+  it('空列表：说清是什么没有', async () => {
     mockedFetch.mockResolvedValueOnce([])
     mountView(SettleListView)
     await flush()
-    expect(text()).toContain('暂无数据')
+    expect(text()).toContain('还没有结算单')
   })
 })

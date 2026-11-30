@@ -33,6 +33,25 @@ describe('ScanPanel', () => {
     expect(getUserMedia).not.toHaveBeenCalled()
   })
 
+  it('jsQR 库加载失败（弱网）→ unsupported，并停掉取景', async () => {
+    const { stream, stop } = fakeStream()
+    getUserMedia.mockResolvedValue(stream)
+    const decoder: QrDecoder = Object.assign(vi.fn(() => null), { kind: 'jsqr' as const, ready: Promise.resolve(false) })
+    const wrapper = mount(ScanPanel, { props: { decoder }, global: { plugins: [Vant] } })
+    await flushPromises()
+    expect(wrapper.emitted('unsupported')).toHaveLength(1)
+    expect(stop).toHaveBeenCalled()
+  })
+
+  it('jsQR 库加载成功时不报 unsupported', async () => {
+    const { stream } = fakeStream()
+    getUserMedia.mockResolvedValue(stream)
+    const decoder: QrDecoder = Object.assign(vi.fn(() => null), { kind: 'jsqr' as const, ready: Promise.resolve(true) })
+    const wrapper = mount(ScanPanel, { props: { decoder }, global: { plugins: [Vant] } })
+    await flushPromises()
+    expect(wrapper.emitted('unsupported')).toBeUndefined()
+  })
+
   it('拿到取景后定时抓帧；识别成功 → decoded，并停掉所有 track', async () => {
     vi.useFakeTimers()
     const { stream, stop } = fakeStream()
@@ -59,6 +78,29 @@ describe('ScanPanel', () => {
     await flushPromises()
     wrapper.unmount()
     expect(stop).toHaveBeenCalled()
+  })
+
+  it('jsQR 兜底解码器：每 150ms 取一帧，帧缩到 480px 宽以内', async () => {
+    vi.useFakeTimers()
+    const { stream } = fakeStream()
+    getUserMedia.mockResolvedValue(stream)
+    const decoder: QrDecoder = Object.assign(vi.fn(() => null), { kind: 'jsqr' as const })
+    const wrapper = mount(ScanPanel, { props: { decoder }, global: { plugins: [Vant] } })
+    await flushPromises()
+    const video = wrapper.find('video').element as HTMLVideoElement
+    Object.defineProperty(video, 'videoWidth', { value: 1280, configurable: true })
+    Object.defineProperty(video, 'videoHeight', { value: 720, configurable: true })
+    Object.defineProperty(video, 'readyState', { value: 4, configurable: true })
+    vi.advanceTimersByTime(149)
+    await flushPromises()
+    expect(decoder).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(1)
+    await flushPromises()
+    expect(decoder).toHaveBeenCalledTimes(1)
+    const canvas = wrapper.find('canvas').element as HTMLCanvasElement
+    expect(canvas.width).toBe(480)
+    expect(canvas.height).toBe(270)
+    wrapper.unmount()
   })
 
   it('权限被拒 → camera-error(denied)', async () => {

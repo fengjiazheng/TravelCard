@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// V1 登录（文档 4.2 V1）：账号 4~20 位字母数字、密码 8~20 位 → POST /verify/login
+// V1 登录：账号 4~20 位字母数字、密码 8~20 位 → POST /verify/login
 import { reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { login } from '../api/auth'
@@ -61,66 +61,72 @@ async function submit(): Promise<void> {
 </script>
 
 <template>
-  <div class="page login">
-    <div class="brand">
-      <div class="brand-icon">✓</div>
-      <h2>景区核销端</h2>
-      <p>扫码 → 确认，两步完成 · 语音播报</p>
+  <div class="login">
+    <div class="login-head on-ink">
+      <span class="gate" aria-hidden="true" />
+      <span class="brand">阳泉文旅卡</span>
+      <h1>景区核销端</h1>
     </div>
 
-    <form class="card" @submit.prevent="submit">
-      <div class="field">
-        <label for="account">账号</label>
-        <input id="account" v-model="form.account" autocomplete="username" autocapitalize="off" placeholder="运营创建的账号" maxlength="20" />
-        <div v-if="errors.account" class="err">{{ errors.account }}</div>
-      </div>
-      <div class="field">
-        <label for="password">密码</label>
-        <input id="password" v-model="form.password" type="password" autocomplete="current-password" placeholder="8~20 位" maxlength="20" />
-        <div v-if="errors.password" class="err">{{ errors.password }}</div>
-      </div>
-      <div v-if="errorMsg" class="form-error">{{ errorMsg }}</div>
-      <button type="submit" class="btn-primary btn-big" :disabled="submitting">
-        {{ submitting ? '登录中…' : '登录核销端' }}
-      </button>
-    </form>
-
-    <div class="note">请使用运营在后台「核销员管理」里创建的账号（不是运营后台的登录账号），每个账号绑定唯一景区；首次登录须修改初始密码。忘记密码请联系运营重置。</div>
+    <div class="page login-body">
+      <form class="card" @submit.prevent="submit">
+        <div class="field">
+          <label for="account">账号</label>
+          <input id="account" v-model="form.account" autocomplete="username" autocapitalize="off" placeholder="请输入账号" maxlength="20" />
+          <div v-if="errors.account" class="err">{{ errors.account }}</div>
+        </div>
+        <div class="field">
+          <label for="password">密码</label>
+          <input id="password" v-model="form.password" type="password" autocomplete="current-password" placeholder="请输入密码" maxlength="20" />
+          <div v-if="errors.password" class="err">{{ errors.password }}</div>
+        </div>
+        <div v-if="errorMsg" class="form-error" role="alert">{{ errorMsg }}</div>
+        <button type="submit" class="btn-primary btn-big" :disabled="submitting">{{ submitting ? '登录中' : '登录' }}</button>
+      </form>
+      <p class="hint center">忘记密码请联系运营重置</p>
+    </div>
   </div>
 </template>
 
 <style scoped>
 .login {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
   min-height: 100%;
 }
-.brand {
-  text-align: center;
-  margin: 12px 0 18px;
-}
-.brand-icon {
-  width: 64px;
-  height: 64px;
-  border-radius: 18px;
-  margin: 0 auto 10px;
-  background: var(--yq-blue);
-  color: #fff;
-  font-size: 36px;
-  font-weight: 900;
+.login-head {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
+  gap: 12px;
+  padding: calc(40px + env(safe-area-inset-top)) 16px 36px;
+  background: var(--yq-ink);
+  color: var(--yq-white);
 }
-.brand h2 {
-  margin: 0 0 4px;
-  font-size: 24px;
-  color: var(--yq-deep);
+/* 品牌券门小标：朱砂轮廓，全端只在这里出现 */
+.gate {
+  width: 28px;
+  height: 42px;
+  border: 3px solid var(--yq-cinnabar);
+  border-bottom: 0;
+  border-radius: 14px 14px 0 0;
 }
-.brand p {
+.brand {
+  font-size: var(--fs-small);
+  color: var(--yq-on-ink);
+}
+.login-head h1 {
   margin: 0;
-  color: var(--yq-muted);
-  font-size: 14px;
+  font-size: var(--fs-h1);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--yq-white);
+}
+.login-body {
+  padding-top: 24px;
+}
+.login-body .card {
+  padding: 20px 16px 16px;
+}
+.login-body .hint {
+  margin: 0;
 }
 </style>

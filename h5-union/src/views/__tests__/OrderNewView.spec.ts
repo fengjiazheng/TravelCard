@@ -96,6 +96,37 @@ describe('OrderNewView（G1 团购下单）', () => {
     expect(wrapper.findAll('.tier.on').some((t) => t.text().includes('88.00'))).toBe(true)
   })
 
+  it('阶梯价没配区间时按默认门槛写「不足 1 万张 / 1 万张及以上」；重复门槛的备注不再显示', async () => {
+    mockedProducts.mockResolvedValue([{ ...products[0], prices: [{ channelType: 1, price: '93.00', note: '' }, { channelType: 1, price: '88.00', note: '≥10000 张' }] }])
+    const wrapper = mountView(OrderNewView)
+    await flush()
+    const tiers = wrapper.findAll('.tier').map((t) => t.text())
+    expect(tiers[0]).toContain('不足 1 万张')
+    expect(tiers[1]).toContain('1 万张及以上')
+    expect(wrapper.text()).not.toContain('≥10000 张')
+  })
+
+  it('阶梯价备注不是门槛时（「限量 3000 张」）保留显示', async () => {
+    mockedProducts.mockResolvedValue([{ ...products[0], prices: [{ channelType: 1, price: '93.00', note: '限量 3000 张' }, { channelType: 1, price: '88.00', note: '' }] }])
+    const wrapper = mountView(OrderNewView)
+    await flush()
+    const notes = wrapper.findAll('.tier-body .muted').map((n) => n.text())
+    expect(notes).toEqual(['限量 3000 张'])
+  })
+
+  it('卡量输入框：失焦后带千分位；带千分位的输入也能解析', async () => {
+    const wrapper = mountView(OrderNewView)
+    await flush()
+    const vm = wrapper.vm as unknown as VM
+    const input = wrapper.find('.stepper input').element as HTMLInputElement
+    expect(input.value).toBe('1,000')
+    input.value = '20,000'
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    await flush()
+    expect(vm.qty).toBe(20000)
+    expect(vm.matched?.price).toBe('88.00')
+  })
+
   it('订单金额只读 = 卡量 × 单价（整数分运算）', async () => {
     const wrapper = mountView(OrderNewView)
     await flush()
@@ -139,7 +170,7 @@ describe('OrderNewView（G1 团购下单）', () => {
     await vm.submit()
     expect(mockedCreate).toHaveBeenCalledWith({ cardQty: 20000, deliverMode: 1, requestId: expect.stringMatching(/^[0-9a-f-]{36}$/) })
     expect(rm.replace).toHaveBeenCalledWith('/orders/9/contract')
-    expect(wrapper.text()).toContain('兑换码（主推）')
+    expect(wrapper.text()).toContain('兑换码')
     mockedCreate.mockClear()
     rm.replace.mockClear()
     vm.deliverMode = 2

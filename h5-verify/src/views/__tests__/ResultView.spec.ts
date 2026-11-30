@@ -44,7 +44,7 @@ describe('ResultView（V4 / V4b）', () => {
     expect(rm.replace).toHaveBeenCalledWith('/')
   })
 
-  it('成功态：大勾 + 核销成功 + 明细，语音播报，不含金额符号', async () => {
+  it('成功态：大勾 + 核销成功 + 四行明细，语音播报，不含金额符号和结算说明', async () => {
     setResult(success)
     const rm = createRouterMock({ path: '/result' })
     mountView(ResultView, { routerMock: rm })
@@ -56,10 +56,11 @@ describe('ResultView（V4 / V4b）', () => {
     expect(t).toContain('娘子关景区')
     expect(t).toContain('免首道门票')
     expect(t).toContain('2026-11-26 09:12')
+    expect(t).toContain('2 秒后回到扫码')
     expect(t).not.toContain('¥')
     expect(t).not.toContain('核销失败')
+    expect(t).not.toContain('对账')
     expect(mockedSpeak).toHaveBeenCalledWith('核销成功')
-    expect(t).toContain('已计入本月景区对账单')
   })
 
   it('成功态：2 秒后自动回首页；「继续扫码」立即回首页', async () => {
@@ -87,7 +88,7 @@ describe('ResultView（V4 / V4b）', () => {
     expect(rm2.replace).toHaveBeenCalledWith('/')
   })
 
-  it('失败态：红叉 + 核销失败 + 接口 msg + 错误码 + 下一步指引，不自动返回', async () => {
+  it('失败态：红叉 + 核销失败 + 原因 + 下一步（不给检票员看错误码）+ 可展开的其他原因，不自动返回', async () => {
     vi.useFakeTimers()
     setResult({ ok: false, code: 3007, msg: '今日已在本景区核销过（09:12）' })
     const rm = createRouterMock({ path: '/result' })
@@ -95,10 +96,17 @@ describe('ResultView（V4 / V4b）', () => {
     await flush()
     const t = text()
     expect(t).toContain('核销失败')
-    expect(t).toContain('今日已在本景区核销过（09:12）')
-    expect(t).toContain('错误码 3007')
-    expect(t).toContain('同卡同景区每天只可核销 1 次')
+    expect(t).toContain('今日已在本景区核销过')
+    expect(t).toContain('今日已在本景区核销过（09:12）') // 接口 msg 里多出来的细节
+    expect(t).not.toContain('错误码')
+    expect(t).toContain('同卡同景区每天只能核销 1 次')
     expect(t).toContain('其他常见原因')
+    // 折叠列表默认收起，点开才看到别的情形
+    expect(t).not.toContain('动态码过期')
+    const toggle = Array.from(document.querySelectorAll('button')).find((b) => b.textContent?.includes('其他常见原因')) as HTMLButtonElement
+    toggle.click()
+    await flush()
+    expect(text()).toContain('动态码过期')
     expect(t).toContain('重新扫码')
     expect(mockedSpeak).toHaveBeenCalledWith('核销失败')
     vi.advanceTimersByTime(5000)

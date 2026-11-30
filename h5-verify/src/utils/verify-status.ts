@@ -4,6 +4,9 @@
  */
 import { ApiError, NET_ERROR, TIMEOUT_ERROR } from '../api/http'
 
+/** 客服电话：等用户给真实号码后填进来；为空时提示里不出现电话 */
+export const SERVICE_PHONE = ''
+
 /** 卡状态 t_card.status */
 export const CARD_STATUS_TEXT: Record<number, string> = {
   0: '待实名',
@@ -110,59 +113,72 @@ export function holderText(row: { holderMask?: string | null; holderName?: strin
   return row.holderMask || row.holderName || ''
 }
 
-/** 容错取权益文案：字符串直接用；对象拼成「免首道门票 · 每日 1 次」 */
+/**
+ * 容错取权益文案：字符串直接用；对象拼成「免首道门票，每日 1 次」。
+ * 后端 text 里可能已经带「 · 每日 1 次」（中点串）：中点换成逗号，已经写了次数就不再追加。
+ */
 export function benefitText(card: { benefit?: { text?: string; limitPerDay?: number | null } | string | null } | null | undefined): string {
   if (!card || !card.benefit) return ''
   const b = card.benefit
-  if (typeof b === 'string') return b
-  const text = (b.text ?? '').trim()
-  const limit = typeof b.limitPerDay === 'number' && b.limitPerDay > 0 ? ` · 每日 ${b.limitPerDay} 次` : ''
+  if (typeof b === 'string') return plainBenefit(b)
+  const text = plainBenefit(b.text ?? '')
+  const limit = typeof b.limitPerDay === 'number' && b.limitPerDay > 0 && !/次/.test(text) ? `，每日 ${b.limitPerDay} 次` : ''
   return `${text}${limit}`
+}
+
+/** 中点串改成逗号：「免首道门票 · 每日 1 次」→「免首道门票，每日 1 次」 */
+function plainBenefit(text: string): string {
+  return text.trim().replace(/\s*[·•]\s*/g, '，')
 }
 
 export const BUSY_MESSAGE = '系统繁忙，请稍后重试'
 export const NETWORK_TITLE = '网络异常'
 export const NETWORK_MESSAGE = '网络异常，请记录卡号后 4 位与时间，稍后由运营补录'
 
+/** 找谁：有客服电话就给电话，没有就让找运营 */
+function contactText(): string {
+  return SERVICE_PHONE ? `客服电话 ${SERVICE_PHONE}` : '请联系运营'
+}
+
 export interface FailGuide {
-  /** 给检票员看的提示语（接口没有 msg 时兜底） */
+  /** 给检票员看的原因（一行） */
   text: string
-  /** V4b 页面的「下一步」文案 */
+  /** 给检票员的下一步（一行） */
   guide: string
 }
 
-/** 文档 4.5.7：错误码 → 提示语 + 下一步 */
+/** 文档 4.5.7：错误码 → 原因 + 下一步 */
 export const VERIFY_FAIL_GUIDE: Record<number, FailGuide> = {
-  3006: { text: '码已过期，请让游客刷新后重试', guide: '请游客退出动态码页后重新进入，再扫一次；反复失败可改用手输卡号' },
-  3005: { text: '码无效，请刷新后重试', guide: '确认扫的是游客本人手机上的动态码；仍失败改用手输卡号' },
-  3001: { text: '卡号有误，请核对', guide: '请游客打开「卡包」核对卡号' },
-  3003: { text: '该卡已过有效期', guide: '可提示游客在小程序内续费，续费后即可入园' },
-  3007: { text: '今日已在本景区核销过', guide: '同卡同景区每天只可核销 1 次，请勿重复放行；有异议到「当日记录」核对' },
+  3006: { text: '码已过期，请让游客刷新后重试', guide: '让游客退出动态码页重新进入，再扫一次；还是不行改用手输卡号' },
+  3005: { text: '码无效，请让游客刷新后重试', guide: '确认扫的是游客本人的动态码；还是不行改用手输卡号' },
+  3001: { text: '卡号有误，请核对', guide: '让游客打开「卡包」核对卡号' },
+  3003: { text: '该卡已过有效期', guide: '可让游客在小程序里续费，续费后即可入园' },
+  3007: { text: '今日已在本景区核销过', guide: '同卡同景区每天只能核销 1 次，请勿重复放行；有异议到「当日记录」核对' },
   3008: { text: '该卡本年次数已用完', guide: '按权益约定处理，必要时联系运营' },
-  3009: { text: '该卡不含本景区权益', guide: '请游客在「景区」页确认权益范围' },
-  3010: { text: '该卡在法定节假日不可用', guide: '按景区合同约定执行' },
-  3002: { text: '该卡已冻结，请联系客服', guide: '客服电话 0353-XXXXXXX' },
-  3004: { text: '请先完成实名认证', guide: '请游客完成对应步骤后再来' },
-  3011: { text: '学生证审核中', guide: '请游客完成对应步骤后再来' },
-  4003: { text: '学生证审核未通过', guide: '请游客完成对应步骤后再来；审核未通过的到订单页选补差价或退款' },
-  3012: { text: '该卡已失效', guide: '兑换码卡超期请联系工会经办人；其余联系客服' },
-  3013: { text: '该卡已退款', guide: '兑换码卡超期请联系工会经办人；其余联系客服' },
-  3014: { text: '该卡已暂停使用', guide: '兑换码卡超期请联系工会经办人；其余联系客服' },
-  2002: { text: '账号已停用，请联系运营', guide: '退出后重新登录；停用找运营' },
-  2004: { text: '请先修改初始密码', guide: '退出后重新登录；停用找运营' },
+  3009: { text: '该卡不含本景区权益', guide: '让游客在「景区」页确认权益范围' },
+  3010: { text: '该卡在法定节假日不可用', guide: '按景区与运营的约定处理' },
+  3002: { text: '该卡已冻结，请联系客服', guide: contactText() },
+  3004: { text: '请先完成实名认证', guide: '让游客在小程序里完成实名认证后再来' },
+  3011: { text: '学生证审核中', guide: '让游客等审核通过后再来，一般 1~2 个工作日' },
+  4003: { text: '学生证审核未通过', guide: '让游客到订单页选补差价或退款' },
+  3012: { text: '该卡已失效', guide: '兑换码卡超期找工会经办人，其余联系运营' },
+  3013: { text: '该卡已退款', guide: '兑换码卡超期找工会经办人，其余联系运营' },
+  3014: { text: '该卡已暂停使用', guide: '兑换码卡超期找工会经办人，其余联系运营' },
+  2002: { text: '账号已停用，请联系运营', guide: '重新登录试试；还是不行找运营' },
+  2004: { text: '请先修改初始密码', guide: '按提示设置新密码后重新登录' },
 }
 
 /** 网络超时的指引（不是核销失败） */
 export const NETWORK_GUIDE: FailGuide = {
   text: NETWORK_MESSAGE,
-  guide: '按纸质登记表登记后放行，不要在系统里重复操作，次日由运营补录',
+  guide: '按纸质登记表登记后放行，不要重复操作，次日由运营补录',
 }
 
 /** 错误码 → 指引；未知错误码给通用指引 */
 export function verifyFailGuide(code: number | null | undefined): FailGuide {
   if (code === TIMEOUT_ERROR || code === NET_ERROR) return NETWORK_GUIDE
   if (code !== null && code !== undefined && VERIFY_FAIL_GUIDE[code]) return VERIFY_FAIL_GUIDE[code]
-  return { text: '核销未完成', guide: '请核对卡号后重试；仍失败请联系运营' }
+  return { text: '核销未完成', guide: '核对卡号后重试；还是不行请联系运营' }
 }
 
 /** 错误码 → 情形短名（V4b / V6 对照表的「原因」列） */

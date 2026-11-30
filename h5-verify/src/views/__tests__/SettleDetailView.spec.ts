@@ -78,7 +78,7 @@ describe('SettleDetailView（V7 结算单详情）', () => {
   })
   afterEach(cleanUp)
 
-  it('渲染结算单构成（含已撤销笔数）与明细（含计入结算列）', async () => {
+  it('渲染结算单构成（含已撤销笔数）与明细（含计入结算标签）', async () => {
     mountDetail(1)
     await flush()
     const t = text()
@@ -86,15 +86,16 @@ describe('SettleDetailView（V7 结算单详情）', () => {
     expect(mockedItems).toHaveBeenCalledWith(7, { pageNo: 1, pageSize: 20, itemType: null })
     expect(t).toContain('¥25.00')
     expect(t).toContain('¥20,300.00')
+    expect(t).toContain('812 次 × ¥25.00')
     expect(t).toContain('−¥3,860.00')
     expect(t).toContain('¥16,440.00')
-    expect(t).toContain('已撤销笔数')
-    expect(t).toContain('3')
+    expect(t).toContain('已撤销 3 笔，不计入结算')
     expect(t).toContain('1234')
     expect(t).toContain('张*')
     expect(t).toContain('计入结算')
-    expect(t).toContain('是')
-    expect(t).toContain('否')
+    expect(t).toContain('不计入结算')
+    expect(t).toContain('核销明细')
+    expect(t).toContain('红字冲减')
     expect(t).toContain('待确认')
   })
 

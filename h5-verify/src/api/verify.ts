@@ -76,7 +76,7 @@ export interface VerifyStats {
 export type CancelReason = '误扫' | '未入园' | '设备故障'
 
 export const CANCEL_REASONS: Array<{ value: CancelReason; label: string }> = [
-  { value: '误扫', label: '误扫（扫错 / 重复扫）' },
+  { value: '误扫', label: '误扫' },
   { value: '未入园', label: '游客未入园' },
   { value: '设备故障', label: '设备故障' },
 ]

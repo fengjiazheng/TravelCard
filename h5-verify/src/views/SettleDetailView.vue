@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// V7 结算对账 · 结算单详情（文档 4.2 V7，仅景区管理员）：构成、明细分页、确认 / 提异议（仅「待确认」）、下载对账明细
+// V7 结算对账（结算单详情，仅景区管理员）：构成五行、明细列表、确认 / 提异议（仅「待确认」）、下载对账明细
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import PageHeader from '../components/PageHeader.vue'
@@ -12,6 +12,7 @@ import {
   itemIncludedText,
   itemRecordId,
   isValidObjectionReason,
+  itemTypeText,
   statementStatusTagClass,
   statementStatusText,
 } from '../utils/verify-status'
@@ -42,9 +43,19 @@ const canAct = computed(() => statement.value?.status === 1)
 const statusText = computed(() => statementStatusText(statement.value?.status, statement.value?.statusName))
 const statusClass = computed(() => statementStatusTagClass(statement.value?.status))
 const totalPages = computed(() => Math.max(1, Math.ceil(total.value / PAGE_SIZE)))
+/** 按次金额怎么来的：次数 × 单价 */
 const countText = computed(() => `${statement.value?.verifyCount ?? 0} 次 × ${formatMoney(statement.value?.unitPrice)}`)
 const selectable = (item: SettleItem) => itemRecordId(item) !== null
 const selectedCount = computed(() => selected.value.length)
+/** 明细行右侧的「计入结算」标签：是 → 绿，否 → 红，封顶核减行没有 */
+function includedClass(item: SettleItem): string {
+  const t = itemIncludedText(item)
+  return t === '是' ? 'g' : t === '否' ? 'r' : ''
+}
+function includedLabel(item: SettleItem): string {
+  const t = itemIncludedText(item)
+  return t === '是' ? '计入结算' : t === '否' ? '不计入结算' : ''
+}
 
 async function loadStatement(): Promise<void> {
   try {
@@ -152,7 +163,7 @@ async function submitObjection(): Promise<void> {
     reasonError.value = '异议原因须为 5~200 字'
     return
   }
-  const ok = await confirmDialog('提交异议', `已勾选 ${selected.value.length} 条记录，提交后结算单变为「有异议」，运营将在 3 个工作日内复核。`, '提交异议')
+  const ok = await confirmDialog('提交异议', `已勾选 ${selected.value.length} 条记录，提交后结算单变为「有异议」，运营 3 个工作日内复核。`, '提交异议')
   if (!ok) return
   submitting.value = true
   try {
@@ -171,7 +182,7 @@ async function submitObjection(): Promise<void> {
 async function onExport(): Promise<void> {
   if (submitting.value) return
   submitting.value = true
-  loading('正在生成文件…')
+  loading('正在生成文件')
   try {
     const filename = statementExportFilename({
       merchantName: statement.value?.merchantName,
@@ -215,28 +226,25 @@ defineExpose({ onConfirm, startObjection, submitObjection, onExport, toggle })
     <template v-if="statement">
       <div class="card">
         <div class="stmt-head">
-          <div>
-            <div class="stmt-month">{{ statement.settleMonth }}</div>
-            <div class="muted">{{ statement.merchantName || '' }} · 确认截止日 {{ statement.confirmDeadline || '—' }}</div>
-          </div>
+          <h1 class="stmt-month num">{{ statement.settleMonth }}</h1>
           <span class="tag" :class="statusClass">{{ statusText }}</span>
         </div>
-        <div class="row"><span class="k">结算单价</span><span class="v">{{ formatMoney(statement.unitPrice) }} / 次</span></div>
-        <div class="row"><span class="k">按次金额</span><span class="v">{{ formatMoney(statement.countAmount) }}<small v-if="statement.verifyCount" class="muted">（{{ countText }}）</small></span></div>
-        <div class="row"><span class="k">红字冲减</span><span class="v">{{ formatMoney(statement.adjustAmount) }}</span></div>
-        <div class="row"><span class="k">封顶核减</span><span class="v">{{ formatMoney(statement.capDeduction) }}<small class="muted">（单卡年度上限 ¥33.30）</small></span></div>
-        <div class="row"><span class="k">应结金额</span><span class="v amount">{{ formatMoney(statement.payableAmount) }}</span></div>
-        <div class="row"><span class="k">已撤销笔数</span><span class="v">{{ statement.cancelledCount ?? 0 }} 笔<small class="muted">（单独列示，不计入结算）</small></span></div>
-      </div>
-
-      <div class="note">
-        出单 → 财务确认封顶核减 → 景区确认或提异议 → 异议复核重出单 → 付款。只有「待确认」状态可确认或提异议；10 日内未提异议视为确认。
+        <div class="row"><span class="k">结算单价</span><span class="v num">{{ formatMoney(statement.unitPrice) }} / 次</span></div>
+        <div class="row">
+          <span class="k">按次金额</span>
+          <span class="v num">{{ formatMoney(statement.countAmount) }}<small v-if="statement.verifyCount" class="num">{{ countText }}</small></span>
+        </div>
+        <div class="row"><span class="k">红字冲减</span><span class="v num">{{ formatMoney(statement.adjustAmount) }}</span></div>
+        <div class="row"><span class="k">封顶核减</span><span class="v num">{{ formatMoney(statement.capDeduction) }}</span></div>
+        <div class="row"><span class="k">应结金额</span><span class="v amount num">{{ formatMoney(statement.payableAmount) }}</span></div>
+        <p class="hint stmt-note">已撤销 <span class="num">{{ statement.cancelledCount ?? 0 }}</span> 笔，不计入结算</p>
+        <p class="hint stmt-note">确认截止 <span class="num">{{ statement.confirmDeadline || '—' }}</span></p>
       </div>
 
       <div class="card">
         <div class="items-head">
-          <div class="ttl">明细<small class="muted">（共 {{ total }} 条）</small></div>
-          <select v-model="itemType" class="type-select" :disabled="objectionMode" @change="changeType">
+          <h2>明细<span class="hint items-count">共 {{ total }} 条</span></h2>
+          <select v-model="itemType" class="type-select" aria-label="明细类型" :disabled="objectionMode" @change="changeType">
             <option value="">全部类型</option>
             <option :value="1">核销明细</option>
             <option :value="2">红字冲减</option>
@@ -244,61 +252,62 @@ defineExpose({ onConfirm, startObjection, submitObjection, onExport, toggle })
           </select>
         </div>
 
-        <div v-if="objectionMode" class="objection-bar">
-          勾选有异议的核销记录（已选 {{ selectedCount }} 条）
-        </div>
+        <div v-if="objectionMode" class="objection-bar">勾选有异议的核销记录（已选 {{ selectedCount }} 条）</div>
 
-        <div v-if="loadingItems" class="empty">加载中…</div>
-        <table v-else class="tbl">
-          <thead>
-            <tr>
-              <th v-if="objectionMode" style="width: 32px"></th>
-              <th>时间</th><th>卡号后 4 位</th><th>持卡人</th><th>核销员</th><th>计入结算</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="(item, idx) in items" :key="itemRecordId(item) ?? `row-${idx}`">
-              <td v-if="objectionMode">
-                <input v-if="selectable(item)" type="checkbox" :checked="selected.includes(itemRecordId(item) as number)" @change="toggle(item)" />
-              </td>
-              <td>{{ formatDateTime(item.verifyTime) }}</td>
-              <td>{{ item.cardNoTail }}</td>
-              <td>{{ holderText(item) || '—' }}</td>
-              <td>{{ item.operatorName || '后台补录' }}</td>
-              <td>{{ itemIncludedText(item) }}</td>
-            </tr>
-          </tbody>
-        </table>
-        <div v-if="!loadingItems && items.length === 0" class="empty">暂无数据</div>
+        <div v-if="loadingItems" class="skeleton" aria-label="加载中"><i /><i /><i /></div>
+        <template v-else>
+          <div v-for="(item, idx) in items" :key="itemRecordId(item) ?? `row-${idx}`" class="item">
+            <input
+              v-if="objectionMode && selectable(item)"
+              type="checkbox"
+              :checked="selected.includes(itemRecordId(item) as number)"
+              :aria-label="`勾选 ${holderText(item) || ''} 的记录`"
+              @change="toggle(item)"
+            />
+            <span v-else-if="objectionMode" class="item-gap" aria-hidden="true"></span>
+            <div class="item-main">
+              <div class="item-line1">
+                <span>{{ holderText(item) || '—' }}</span>
+                <span class="num item-card">…{{ item.cardNoTail }}</span>
+                <span v-if="includedLabel(item)" class="tag" :class="includedClass(item)">{{ includedLabel(item) }}</span>
+              </div>
+              <div class="item-line2">
+                <span class="num">{{ formatDateTime(item.verifyTime) }}</span>
+                <span>{{ item.operatorName || '后台补录' }}</span>
+                <span>{{ itemTypeText(item.itemType) }}</span>
+              </div>
+            </div>
+          </div>
+          <div v-if="items.length === 0" class="empty">没有明细</div>
+        </template>
 
         <div v-if="totalPages > 1" class="pager">
-          <button class="btn-sm ghost" :disabled="pageNo <= 1" @click="prev">上一页</button>
-          <span>{{ pageNo }} / {{ totalPages }}</span>
-          <button class="btn-sm ghost" :disabled="pageNo >= totalPages" @click="next">下一页</button>
+          <button type="button" class="btn-sm" :disabled="pageNo <= 1" @click="prev">上一页</button>
+          <span class="num">{{ pageNo }} / {{ totalPages }}</span>
+          <button type="button" class="btn-sm" :disabled="pageNo >= totalPages" @click="next">下一页</button>
         </div>
       </div>
 
       <div v-if="objectionMode" class="card">
         <div class="field">
-          <label for="objection-reason">异议原因（5~200 字，必填）</label>
-          <textarea id="objection-reason" v-model="reason" maxlength="200" placeholder="例如：11-25 下午两笔系统显示核销，现场无对应游客" />
-          <div class="muted" style="text-align: right">{{ reason.trim().length }} / 200</div>
-          <div v-if="reasonError" class="err">{{ reasonError }}</div>
+          <label for="objection-reason">异议原因</label>
+          <textarea id="objection-reason" v-model="reason" maxlength="200" placeholder="5~200 字，如：11-25 下午两笔系统显示核销，现场无对应游客" />
+          <div class="rule num count">{{ reason.trim().length }} / 200</div>
+          <div v-if="reasonError" class="err" role="alert">{{ reasonError }}</div>
         </div>
         <div class="btnrow">
-          <button class="btn-ghost" :disabled="submitting" @click="cancelObjection">取消</button>
-          <button class="btn-primary" :disabled="submitting" @click="submitObjection">{{ submitting ? '提交中…' : '提交异议' }}</button>
+          <button type="button" class="btn-ghost" :disabled="submitting" @click="cancelObjection">取消</button>
+          <button type="button" class="btn-primary" :disabled="submitting" @click="submitObjection">{{ submitting ? '提交中' : '提交异议' }}</button>
         </div>
       </div>
 
       <div v-else class="dock">
         <template v-if="canAct">
-          <button class="btn-primary btn-big" :disabled="submitting" @click="onConfirm">确认结算单</button>
-          <button class="btn-ghost" :disabled="submitting" @click="startObjection">提异议</button>
+          <button type="button" class="btn-primary btn-big" :disabled="submitting" @click="onConfirm">确认结算单</button>
+          <button type="button" class="btn-ghost" :disabled="submitting" @click="startObjection">提异议</button>
         </template>
-        <button class="btn-ghost" :disabled="submitting" @click="onExport">下载对账明细</button>
+        <button type="button" class="btn-ghost" :disabled="submitting" @click="onExport">下载对账明细</button>
       </div>
-      <div style="height: 8px"></div>
     </template>
   </div>
 </template>
@@ -306,62 +315,36 @@ defineExpose({ onConfirm, startObjection, submitObjection, onExport, toggle })
 <style scoped>
 .stmt-head {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  align-items: flex-start;
-  gap: 10px;
-  margin-bottom: 6px;
+  gap: 12px;
+  margin: 12px 0 4px;
 }
 .stmt-month {
-  font-size: 22px;
-  font-weight: 900;
-  color: var(--yq-deep);
+  margin: 0;
+  font-size: var(--fs-h1);
+  font-weight: 600;
+  line-height: 1.3;
 }
 .amount {
-  color: var(--yq-red);
-  font-size: 20px;
+  font-size: var(--fs-h2);
 }
-.v small {
-  display: block;
+.stmt-note {
+  margin: 10px 0;
+}
+.items-count {
+  margin-left: 8px;
   font-weight: 400;
 }
-.items-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
+.item-gap {
+  flex: none;
+  width: 24px;
 }
-.type-select {
-  min-height: 40px;
-  font-size: 15px;
-  border: 1px solid #cfd8e0;
-  border-radius: 6px;
-  padding: 0 8px;
-  background: #fff;
+.item-card {
+  font-weight: 400;
+  color: var(--yq-text-2);
 }
-.objection-bar {
-  background: #fff7e6;
-  border: 1px solid #ffd591;
-  color: #874d00;
-  border-radius: 6px;
-  padding: 8px 10px;
-  font-size: 14px;
-  margin-bottom: 8px;
-}
-.tbl input[type='checkbox'] {
-  width: 22px;
-  height: 22px;
-}
-.pager {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 12px;
-  margin-top: 10px;
-  font-size: 15px;
-}
-.btnrow {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
+.count {
+  text-align: right;
 }
 </style>

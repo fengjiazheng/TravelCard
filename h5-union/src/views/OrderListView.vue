@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// G0a 团购单列表（文档 4.3 G0a）：#39 分页 20、触底加载；单位卡片；操作按状态（orderActions）
+// G0a 团购单列表（文档 4.3 G0a）：#39 分页 20、触底加载；单位信息；操作按状态（orderActions），每张单一个主动作
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import PageHeader from '../components/PageHeader.vue'
@@ -21,7 +21,7 @@ const contactText = computed(() => {
   const d = data.value
   const name = d?.contactName || info.contactName || ''
   const mobile = d?.contactMobileMask || info.contactMobileMask || ''
-  return [name, mobile].filter(Boolean).join(' · ')
+  return [name, mobile].filter(Boolean).join(' ')
 })
 
 const orders = ref<ChannelOrder[]>([])
@@ -62,6 +62,11 @@ async function refresh(): Promise<void> {
   await onLoad()
 }
 
+function retry(): void {
+  error.value = ''
+  refresh()
+}
+
 function goNew(): void {
   router.push('/orders/new')
 }
@@ -69,7 +74,7 @@ function goNew(): void {
 async function onAction(key: string, order: ChannelOrder): Promise<void> {
   if (key === 'statement') {
     if (exporting.value !== null) return
-    const ok = await confirmDialog('下载对账单', '对账单只含卡号后 4 位与脱敏姓名，不含完整身份证号与手机号，文件带「内部」水印。', '下载')
+    const ok = await confirmDialog('下载对账单', '对账单是 Excel 文件，只含卡号后 4 位和脱敏姓名。', '下载')
     if (!ok) return
     exporting.value = order.id
     loading('正在生成文件…')
@@ -95,50 +100,64 @@ defineExpose({ onLoad, refresh, onAction, orders, finished })
 <template>
   <div class="page">
     <PageHeader title="我的团购单" :back="false" />
-    <div class="card unit">
-      <div class="avatar">{{ unitName.slice(0, 1) }}</div>
-      <div class="unit-main">
-        <div class="unit-name">{{ unitName }}</div>
-        <div class="muted">经办人 {{ contactText || '—' }}</div>
+
+    <header class="unit">
+      <div class="unit-name h2">{{ unitName }}</div>
+      <div class="unit-meta">
+        <span class="tag g">已建档</span>
+        <span class="muted">经办人 {{ contactText || '—' }}</span>
       </div>
-      <span class="tag g">已建档</span>
+    </header>
+
+    <div v-if="orders.length" class="muted list-count">共 <span class="num">{{ total }}</span> 单</div>
+
+    <!-- 首屏骨架 -->
+    <div v-if="loadingList && !orders.length" aria-busy="true">
+      <div v-for="i in 2" :key="i" class="sk" />
     </div>
 
-    <div class="sec"><b>本单位团购单</b><span class="muted">共 {{ total }} 单</span></div>
+    <div v-else-if="error && !orders.length" class="empty card">
+      <div class="empty-title">团购单加载失败</div>
+      <div class="empty-text">{{ error }}</div>
+      <button type="button" class="btn-ghost" @click="retry">重试</button>
+    </div>
 
-    <van-list v-model:loading="loadingList" :finished="finished" finished-text="没有更多了" @load="onLoad">
+    <van-list v-else v-model:loading="loadingList" :finished="finished" finished-text="没有更多了" @load="onLoad">
       <OrderCard v-for="o in orders" :key="o.id" :order="o" @action="onAction" />
-      <div v-if="finished && orders.length === 0" class="empty">
-        暂无数据
-        <div style="margin-top: 12px"><button class="btn-sm ghost" @click="goNew">去新建团购单</button></div>
+      <div v-if="finished && orders.length === 0" class="empty card">
+        <div class="empty-title">还没有团购单</div>
+        <div class="empty-text">新建一张，开始为职工购卡</div>
+        <button type="button" class="btn-primary" @click="goNew">新建团购单</button>
       </div>
     </van-list>
 
-    <div class="dock">
-      <button class="btn-primary btn-big" @click="goNew">新建团购单</button>
+    <div v-if="orders.length" class="dock">
+      <button type="button" class="btn-primary" @click="goNew">新建团购单</button>
     </div>
   </div>
 </template>
 
 <style scoped>
 .unit {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.unit-main {
-  flex: 1;
-  min-width: 0;
+  padding: 8px 0 16px;
 }
 .unit-name {
-  font-size: 17px;
-  font-weight: 800;
+  word-break: break-all;
 }
-.sec {
+.unit-meta {
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
   align-items: center;
-  font-size: 15px;
-  margin: 4px 2px 8px;
+  gap: 6px 16px;
+  margin-top: 4px;
+}
+.list-count {
+  margin: 0 0 8px 2px;
+}
+.sk {
+  height: 168px;
+  margin-bottom: 12px;
+  border-radius: var(--r);
+  background: var(--yq-fill);
 }
 </style>

@@ -1,5 +1,14 @@
-import { describe, expect, it } from 'vitest'
-import { CARD_NO_PATTERN, isBarcodeDetectorSupported, isValidCardNo, normalizeCardNo, parseQrPayload } from '../qr'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import {
+  CARD_NO_PATTERN,
+  createDefaultDecoder,
+  createJsQrDecoder,
+  decoderKind,
+  isBarcodeDetectorSupported,
+  isValidCardNo,
+  normalizeCardNo,
+  parseQrPayload,
+} from '../qr'
 
 describe('normalizeCardNo', () => {
   it('去空格并转大写', () => {
@@ -47,5 +56,74 @@ describe('parseQrPayload', () => {
 describe('isBarcodeDetectorSupported', () => {
   it('jsdom 里没有 BarcodeDetector → false', () => {
     expect(isBarcodeDetectorSupported()).toBe(false)
+  })
+})
+
+describe('扫码兜底：原生 BarcodeDetector 可用就用原生，否则 jsQR', () => {
+  const g = globalThis as { BarcodeDetector?: unknown }
+
+  function blankImage(w = 21, h = 21, value = 255): ImageData {
+    const data = new Uint8ClampedArray(w * h * 4)
+    for (let i = 0; i < data.length; i += 4) {
+      data[i] = value
+      data[i + 1] = value
+      data[i + 2] = value
+      data[i + 3] = 255
+    }
+    return { data, width: w, height: h } as ImageData
+  }
+
+  afterEach(() => {
+    delete g.BarcodeDetector
+  })
+
+  it('没有 BarcodeDetector 时 createDefaultDecoder() 仍返回解码函数，标记为 jsqr', () => {
+    delete g.BarcodeDetector
+    const decoder = createDefaultDecoder()
+    expect(typeof decoder).toBe('function')
+    expect(decoderKind(decoder)).toBe('jsqr')
+    expect(decoderKind(() => null)).toBe('native')
+  })
+
+  it('jsQR 解码器：库异步加载，加载完成后空白图识别不到返回 null，不抛错', async () => {
+    const decoder = createJsQrDecoder()
+    expect(decoderKind(decoder)).toBe('jsqr')
+    // 加载完成前调用不抛错
+    expect(await decoder(blankImage())).toBeNull()
+    await expect(decoder.ready).resolves.toBe(true)
+    expect(await decoder(blankImage())).toBeNull()
+    expect(await decoder(blankImage(32, 32, 0))).toBeNull()
+  })
+
+  it('jsQR 只在需要时才加载：有原生 BarcodeDetector 时不创建 jsQR 档位', () => {
+    g.BarcodeDetector = class {
+      detect = vi.fn(async () => [])
+    }
+    const decoder = createDefaultDecoder()
+    expect(decoderKind(decoder)).toBe('native')
+    expect(decoder.ready).toBeUndefined()
+  })
+
+  it('有 BarcodeDetector 时用原生：detect 返回 rawValue', async () => {
+    const detect = vi.fn(async () => [{ rawValue: ' YQ2600001234|K7M2-9XQA-3BFD ' }])
+    g.BarcodeDetector = class {
+      detect = detect
+    }
+    expect(isBarcodeDetectorSupported()).toBe(true)
+    const decoder = createDefaultDecoder()
+    expect(decoderKind(decoder)).toBe('native')
+    const text = await decoder!(blankImage())
+    expect(text).toBe('YQ2600001234|K7M2-9XQA-3BFD')
+    expect(detect).toHaveBeenCalledTimes(1)
+  })
+
+  it('原生 detect 抛错时返回 null，不把异常抛给取帧循环', async () => {
+    g.BarcodeDetector = class {
+      detect = vi.fn(async () => {
+        throw new Error('boom')
+      })
+    }
+    const decoder = createDefaultDecoder()
+    expect(await decoder!(blankImage())).toBeNull()
   })
 })

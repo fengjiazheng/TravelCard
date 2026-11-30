@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// V2a 手输卡号（文档 4.2 V2a）：12 位卡号（YQ + 10 位数字），自动转大写去空格 → GET /verify/card/by-no（3 秒超时）
+// V2a 手输卡号：12 位卡号（YQ + 10 位数字），自动转大写去空格 → GET /verify/card/by-no（3 秒超时）
 import { computed, ref } from 'vue'
 import PageHeader from '../components/PageHeader.vue'
 import { isValidCardNo, normalizeCardNo } from '../utils/qr'
@@ -23,7 +23,7 @@ async function submit(): Promise<void> {
   error.value = ''
   const value = normalized.value
   if (!isValidCardNo(value)) {
-    error.value = '卡号有误：应为 YQ 开头的 12 位（YQ + 10 位数字），请核对'
+    error.value = '卡号有误，应为 YQ 开头的 12 位，请核对'
     return
   }
   const result = await lookup('manual', value)
@@ -36,11 +36,11 @@ async function submit(): Promise<void> {
 <template>
   <div class="page">
     <PageHeader title="手输卡号" />
-    <div class="note" style="margin-top: 0">游客手机无信号、无法出示动态码时使用。手输不校验动态码，查卡后同样进入「核对持卡人 → 确认核销」。</div>
+    <p class="lead">游客拿不出动态码时，输入卡包里的卡号</p>
 
-    <form class="card" @submit.prevent="submit">
+    <form class="card manual-card" @submit.prevent="submit">
       <div class="field">
-        <label for="card-no">卡号（共 12 位，见持卡人「卡包」）</label>
+        <label for="card-no">卡号</label>
         <input
           id="card-no"
           v-model="cardNo"
@@ -53,28 +53,15 @@ async function submit(): Promise<void> {
           maxlength="14"
           @input="onInput"
         />
-        <div v-if="error" class="err">{{ error }}</div>
+        <div v-if="error" class="err" role="alert">{{ error }}</div>
       </div>
-      <button type="submit" class="btn-primary btn-big" :disabled="busy">{{ busy ? '查询中…' : '查询并核对持卡人' }}</button>
+      <button type="submit" class="btn-primary btn-big" :disabled="busy">{{ busy ? '查询中' : '查询并核对持卡人' }}</button>
     </form>
-
-    <div class="card">
-      <div class="ttl">说明</div>
-      <ul class="bullets">
-        <li>卡号规则：YQ + 10 位数字，共 12 位；输入时自动转大写、忽略空格</li>
-        <li>核销方式记为「手输卡号」，与扫码记录同样计入结算</li>
-        <li>卡状态、有效期、当日限次、节假日排除照常校验</li>
-      </ul>
-    </div>
   </div>
 </template>
 
 <style scoped>
-.bullets {
-  margin: 0;
-  padding-left: 18px;
-  font-size: 14px;
-  line-height: 1.7;
-  color: #455a64;
+.manual-card {
+  padding: 20px 16px 16px;
 }
 </style>

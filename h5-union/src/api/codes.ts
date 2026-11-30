@@ -44,7 +44,7 @@ export function exportCodes(id: number | string, filename: string): Promise<void
   return download(`/channel/orders/${id}/codes/export`, filename)
 }
 
-/** #49 GET /channel/orders/{id}/statement/export：带「内部」水印 */
+/** #49 GET /channel/orders/{id}/statement/export（对账单，文件由后端生成） */
 export function exportStatement(id: number | string, filename: string): Promise<void> {
   return download(`/channel/orders/${id}/statement/export`, filename)
 }

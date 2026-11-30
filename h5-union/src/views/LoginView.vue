@@ -8,6 +8,7 @@ import { apiErrorCode, apiErrorMessage } from '../utils/errors'
 import { isValidMobile, isValidSmsCode, maskInviteCode } from '../utils/validate'
 import { TOKEN_KEY, clearChannelSession, inviteCode, saveChannelInfo, saveInviteCode } from '../utils/session'
 import { toast } from '../utils/feedback'
+import { backToMiniprogram, whenMiniprogramEnv } from '../utils/miniprogram'
 
 const route = useRoute()
 const router = useRouter()
@@ -17,6 +18,10 @@ const errors = reactive({ mobile: '', smsCode: '' })
 const errorMsg = ref('')
 const sending = ref(false)
 const submitting = ref(false)
+
+/** 在微信小程序的 web-view 里打开时，底部才显示「个人购卡请返回小程序首页」 */
+const inMiniprogram = ref(false)
+const goingBack = ref(false)
 
 /** 当前邀请码：路径参数优先并写入 localStorage；走 /login 时沿用 localStorage 里的值 */
 const code = ref('')
@@ -100,32 +105,43 @@ async function submit(): Promise<void> {
   }
 }
 
+/** 回到小程序（wx.miniProgram.navigateBack）；跳不了时提示用左上角的返回 */
+async function onBackToMiniprogram(): Promise<void> {
+  if (goingBack.value) return
+  goingBack.value = true
+  try {
+    const ok = await backToMiniprogram()
+    if (!ok) toast('请点击左上角返回小程序')
+  } finally {
+    goingBack.value = false
+  }
+}
+
 onMounted(() => {
   const fromPath = route.params.inviteCode
   if (typeof fromPath === 'string' && fromPath) saveInviteCode(fromPath)
   code.value = inviteCode()
   // 已经登录过的旧 token 在登录页清掉，避免带着失效身份进列表
   clearChannelSession()
+  // 只在微信小程序的 web-view 里才显示「返回小程序首页」；普通浏览器里不渲染、不加载外部脚本
+  whenMiniprogramEnv().then((yes) => {
+    inMiniprogram.value = yes
+  })
 })
 
 onBeforeUnmount(stopCountdown)
 
-defineExpose({ submit, onSendSms, code, countdown, form })
+defineExpose({ submit, onSendSms, code, countdown, form, onBackToMiniprogram, inMiniprogram })
 </script>
 
 <template>
-  <div class="page">
-    <PageHeader title="工会团购" :back="false" />
-    <div class="card banner">
-      <div class="ttl" style="font-size: 18px">工会团购 · 企业采购</div>
-      <div class="muted">对公转账 · 支持专票 · 1 万张起 ¥88 / 张　工会干事不装 App，H5 即用</div>
-      <div v-if="maskedCode" class="muted" style="margin-top: 4px">邀请码 {{ maskedCode }}</div>
-    </div>
+  <div class="page login">
+    <PageHeader title="工会团购" :back="false" brand />
+    <p class="lead">用建档时登记的手机号登录</p>
 
     <form class="card" @submit.prevent="submit">
-      <div class="ttl">经办人登录</div>
       <div class="field">
-        <label for="mobile">手机号（建档时登记的经办人手机号）</label>
+        <label for="mobile">手机号</label>
         <input id="mobile" v-model="form.mobile" inputmode="numeric" autocomplete="tel" maxlength="11" placeholder="11 位手机号" />
         <div v-if="errors.mobile" class="err">{{ errors.mobile }}</div>
       </div>
@@ -133,24 +149,75 @@ defineExpose({ submit, onSendSms, code, countdown, form })
         <label for="sms">验证码</label>
         <div class="field-row">
           <input id="sms" v-model="form.smsCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 位验证码" />
-          <button type="button" class="btn-sm ghost" :disabled="sending || countdown > 0" @click="onSendSms">
+          <button type="button" class="btn-sm" :disabled="sending || countdown > 0" @click="onSendSms">
             {{ sending ? '发送中…' : countdown > 0 ? countdownText : '获取验证码' }}
           </button>
         </div>
         <div v-if="errors.smsCode" class="err">{{ errors.smsCode }}</div>
       </div>
       <div v-if="errorMsg" class="form-error">{{ errorMsg }}</div>
-      <button type="submit" class="btn-primary btn-big" :disabled="submitting">{{ submitting ? '登录中…' : '登录并查看团购单' }}</button>
-      <div class="muted" style="text-align: center; margin-top: 8px">登录后仅可见本单位的团购单</div>
+      <button type="submit" class="btn-primary" :disabled="submitting">{{ submitting ? '登录中…' : '登录' }}</button>
     </form>
 
-    <div class="note">账号由运营在后台「工会管理」为单位建档（单位名称 + 经办人手机号）后开通；入口链接由运营发给工会经办人。单位名称在登录成功后显示。</div>
+    <div v-if="maskedCode" class="muted invite">邀请码 <span class="num">{{ maskedCode }}</span></div>
+
+    <!-- 只在微信小程序的 web-view 里出现：个人购卡的用户走错了入口，从这里回小程序 -->
+    <div v-if="inMiniprogram" class="mp-back-wrap">
+      <button type="button" class="mp-back" @click="onBackToMiniprogram">
+        <span>个人购卡请返回小程序首页</span>
+        <i class="chev" aria-hidden="true">›</i>
+      </button>
+    </div>
   </div>
 </template>
 
 <style scoped>
-.banner {
-  background: linear-gradient(135deg, #e3f0fd, #f5f9ff);
-  border-color: #cfe3f9;
+.login {
+  /* 一列到底：web-view 里的「返回小程序首页」贴在首屏底部 */
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
+}
+.lead {
+  margin: 0 0 16px;
+  font-size: var(--fs-h1);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--yq-text);
+}
+.invite {
+  text-align: center;
+}
+/* 返回小程序首页：贴在首屏底部（内容长时紧跟在内容后）；石青色、≥44px 可点区域、右侧「›」；只在 web-view 里出现 */
+.mp-back-wrap {
+  margin-top: auto;
+  padding-top: 16px;
+}
+.mp-back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 16px;
+  border: none;
+  border-radius: var(--r);
+  background: transparent;
+  color: var(--yq-ink);
+  font-family: inherit;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+}
+.mp-back:active {
+  background: var(--yq-fill);
+}
+.mp-back .chev {
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
 }
 </style>

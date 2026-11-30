@@ -68,8 +68,25 @@ describe('CodesView（G4 兑换码）', () => {
     expect(text).toContain('K7****3BFD')
     expect(text).toContain('AB****CD')
     expect(text).toContain('领取后 90 天未实名已作废')
-    expect(text).toContain('兑换后 90 天内未实名，该码作废、不退款')
+    expect(text).toContain('兑换后 90 天内要完成实名，逾期作废，不退款')
     expect(text).not.toContain('K7M2') // 完整码不出现
+  })
+
+  it('生成数量 = 已生成的码总数（未使用 + 已使用 + 已作废），不是采购卡量', async () => {
+    mockedProgress.mockResolvedValue({
+      cardQty: 1000,
+      activatedCount: 0,
+      unactivatedCount: 1000,
+      verifyCount: 0,
+      activationRate: 0,
+      redeemExpireDate: '2027-03-31',
+      codesSummary: { unused: 1, used: 0, invalid: 0 },
+    })
+    const wrapper = mountView(CodesViewPage, { routerMock: createRouterMock({ path: '/orders/5/codes', params: { id: '5' } }) })
+    await flush()
+    const row = wrapper.findAll('.row').find((r) => r.text().includes('生成数量'))
+    expect(row?.text()).toContain('1 个')
+    expect(row?.text()).not.toContain('1,000')
   })
 
   it('按状态筛选（重置分页重新加载）；掩码搜索', async () => {

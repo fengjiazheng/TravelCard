@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { ApiError, NET_ERROR, TIMEOUT_ERROR } from '../../api/http'
 import {
+  SERVICE_PHONE,
   benefitText,
   cardStatusTagClass,
   cardStatusText,
@@ -92,26 +93,42 @@ describe('holderText / benefitText', () => {
     expect(holderText({ holderName: '李*' })).toBe('李*')
     expect(holderText(null)).toBe('')
   })
-  it('benefitText 字符串直接用；对象拼成「免首道门票 · 每日 1 次」', () => {
+  it('benefitText 字符串直接用；对象拼成「免首道门票，每日 1 次」；后端已带次数的不重复、中点换逗号', () => {
     expect(benefitText({ benefit: '免首道门票' })).toBe('免首道门票')
-    expect(benefitText({ benefit: { text: '免首道门票', limitPerDay: 1 } })).toBe('免首道门票 · 每日 1 次')
+    expect(benefitText({ benefit: { text: '免首道门票', limitPerDay: 1 } })).toBe('免首道门票，每日 1 次')
     expect(benefitText({ benefit: { text: '折扣', limitPerDay: 0 } })).toBe('折扣')
+    expect(benefitText({ benefit: { text: '免首道门票 · 每日 1 次', limitPerDay: 1 } })).toBe('免首道门票，每日 1 次')
+    expect(benefitText({ benefit: '免首道门票 · 每日 1 次' })).toBe('免首道门票，每日 1 次')
     expect(benefitText({ benefit: null })).toBe('')
     expect(benefitText(null)).toBe('')
   })
 })
 
 describe('verifyFailGuide（4.5.7）', () => {
-  it('每个业务码都有提示语和下一步', () => {
+  it('每个业务码都是「原因 + 下一步」，且不带错误码数字、不带中点', () => {
     for (const code of [3006, 3005, 3001, 3003, 3007, 3008, 3009, 3010, 3002, 3004, 3011, 4003, 3012, 3013, 3014, 2002, 2004]) {
       const g = verifyFailGuide(code)
       expect(g.text.length).toBeGreaterThan(0)
       expect(g.guide.length).toBeGreaterThan(0)
+      expect(g.text).not.toContain(String(code))
+      expect(g.guide).not.toContain(String(code))
+      expect(g.text).not.toContain('·')
+      expect(g.guide).not.toContain('·')
     }
     expect(verifyFailGuide(3007).text).toBe('今日已在本景区核销过')
     expect(verifyFailGuide(3007).guide).toContain('请勿重复放行')
     expect(verifyFailGuide(4003).guide).toContain('补差价或退款')
     expect(verifyFailGuide(3014).guide).toContain('工会经办人')
+    expect(verifyFailGuide(3003).guide).toContain('续费')
+  })
+  it('客服电话是常量：没给号码时提示找运营，不出现占位号码；给了号码就拼进提示', () => {
+    expect(SERVICE_PHONE).toBe('')
+    expect(verifyFailGuide(3002).text).toBe('该卡已冻结，请联系客服')
+    expect(verifyFailGuide(3002).guide).toBe('请联系运营')
+    for (const code of [3002, 3012, 3013, 3014]) {
+      expect(verifyFailGuide(code).guide).not.toContain('XXXX')
+      expect(verifyFailGuide(code).guide).not.toContain('0353')
+    }
   })
   it('超时 / 网络错误 → 网络异常指引，不是核销失败', () => {
     expect(verifyFailGuide(TIMEOUT_ERROR).text).toContain('网络异常')

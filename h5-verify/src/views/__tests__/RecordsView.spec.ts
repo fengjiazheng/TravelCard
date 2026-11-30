@@ -65,7 +65,7 @@ describe('RecordsView（V5 当日记录与撤销）', () => {
     mountView(RecordsView)
     await flush()
     expect(mockedFetch).toHaveBeenLastCalledWith({ date: todayStr(), all: true })
-    const toggle = Array.from(document.querySelectorAll('button')).find((b) => b.textContent?.includes('切换为只看本人')) as HTMLButtonElement
+    const toggle = Array.from(document.querySelectorAll('.seg button')).find((b) => b.textContent?.trim() === '只看本人') as HTMLButtonElement
     toggle.click()
     await flush()
     expect(mockedFetch).toHaveBeenLastCalledWith({ date: todayStr(), all: false })
@@ -115,11 +115,11 @@ describe('RecordsView（V5 当日记录与撤销）', () => {
     expect(text()).toContain('撤销核销')
   })
 
-  it('空列表显示「暂无数据」', async () => {
+  it('空列表：说清是什么没有', async () => {
     saveSession({ token: 't', merchantName: '娘子关景区', role: 1 })
     mockedFetch.mockResolvedValueOnce([])
     mountView(RecordsView)
     await flush()
-    expect(text()).toContain('暂无数据')
+    expect(text()).toContain('这一天还没有核销记录')
   })
 })

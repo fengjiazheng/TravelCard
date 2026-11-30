@@ -77,7 +77,6 @@ describe('ImportView（G3 名单导入）', () => {
     expect(text).toContain('身份证号校验位错误')
     expect(text).toContain('1403…12X')
     expect(text).toContain('下载错误行')
-    expect(text).toContain('err.xlsx')
   })
 
   it('1001（未付款确认 / 文件格式不符）展示 msg', async () => {
@@ -97,10 +96,9 @@ describe('ImportView（G3 名单导入）', () => {
     const wrapper = mountView(ImportView, { routerMock: createRouterMock({ path: '/orders/9/import', params: { id: '9' } }) })
     await flush()
     const text = wrapper.text()
-    expect(text).toContain('尚未确认收款')
-    expect(text).toContain('不整批回滚')
-    expect(text).toContain('已成功的行跳过')
-    expect(text).toContain('姓名 / 手机号 / 身份证号')
+    expect(text).toContain('运营确认收款后才能导入名单')
+    // 没确认收款时只显示这一句，不显示下载模板 / 上传名单两步
+    expect(text).not.toContain('下载模板')
     const vm = wrapper.vm as unknown as VM
     await vm.onFile(new File(['x'], 'roster.xlsx'))
     expect(mockedImport).not.toHaveBeenCalled()
@@ -110,9 +108,8 @@ describe('ImportView（G3 名单导入）', () => {
     const wrapper = mountView(ImportView, { routerMock: createRouterMock({ path: '/orders/9/import', params: { id: '9' } }) })
     await flush()
     const text = wrapper.text()
-    expect(text).toContain('姓名 / 手机号 / 身份证号')
-    expect(text).toContain('≤ 5,000 行')
-    expect(text).toContain('有效期自「开卡日」起算 365 天')
+    expect(text).toContain('姓名、手机号、身份证号')
+    expect(text).toContain('最多 5,000 行')
     expect(mockedToast).not.toHaveBeenCalledWith(expect.stringContaining('导出失败'))
   })
 })

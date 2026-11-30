@@ -61,7 +61,7 @@ describe('ConfirmView（V3 核对持卡人）', () => {
     expect(mockedToast).toHaveBeenCalledWith('请先扫码或手输卡号')
   })
 
-  it('渲染脱敏姓名、卡号后 4 位、校验方式、权益、年度剩余', async () => {
+  it('渲染脱敏姓名、卡号后 4 位、校验方式、权益；年度剩余次数有值才显示', async () => {
     setPending(pending())
     mountView(ConfirmView)
     await flush()
@@ -70,12 +70,23 @@ describe('ConfirmView（V3 核对持卡人）', () => {
     expect(t).toContain('张*')
     expect(t).toContain('1234')
     expect(t).toContain('动态码校验通过')
-    expect(t).toContain('免首道门票 · 每日 1 次')
+    expect(t).toContain('免首道门票，每日 1 次')
     expect(t).toContain('2027-11-09')
     expect(t).toContain('未核销')
-    expect(t).toContain('不限')
     expect(t).toContain('确认核销')
+    expect(t).toContain('请核对姓名与游客本人一致')
+    // remainThisYear=null（不限次）不显示这一行
+    expect(t).not.toContain('年度剩余')
+    expect(t).not.toContain('不限')
     expect(t).not.toContain('¥')
+    clearResult()
+
+    cleanUp()
+    setPending(pending({ card: { ...card, remainThisYear: 3 } }))
+    mountView(ConfirmView)
+    await flush()
+    expect(text()).toContain('年度剩余')
+    expect(text()).toContain('剩余 3 次')
     clearResult()
   })
 

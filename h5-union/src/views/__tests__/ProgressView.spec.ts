@@ -78,13 +78,12 @@ describe('ProgressView（G5 进度与对账）', () => {
     expect(mockedExport).toHaveBeenCalledWith(5, expect.stringMatching(/^对账单_GH20261126001_\d{12}\.xlsx$/))
   })
 
-  it('对账单说明文案（脱敏 + 内部水印）', async () => {
+  it('四个数字、激活进度与「下载对账单」主按钮', async () => {
     const wrapper = mountView(ProgressView)
     await flush()
     const text = wrapper.text()
-    expect(text).toContain('卡号后 4 位与脱敏姓名')
-    expect(text).toContain('不含完整身份证号')
-    expect(text).toContain('内部」水印')
-    expect(text).toContain('未激活兑换码可协商转为次年卡')
+    expect(text).toContain('采购卡量')
+    expect(text).toContain('激活进度')
+    expect(text).toContain('下载对账单')
   })
 })
