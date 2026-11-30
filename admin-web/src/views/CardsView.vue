@@ -21,7 +21,7 @@ const filters = reactive({
   range: null as [string, string] | null,
 })
 const more = ref(false)
-const { pageNo, pageSize, total, loading, loaded, toFirstPage } = usePaging()
+const { pageNo, pageSize, total, loading, loaded, toFirstPage, retreatIfOverflowed } = usePaging()
 const rows = ref<CardRow[]>([])
 const kpi = ref<CardKpi>({})
 /** 「全部」的数量：不带状态筛选时的列表总数 */
@@ -58,6 +58,7 @@ async function load(): Promise<void> {
       startDateFrom: r.startTime,
       startDateTo: r.endTime,
     })
+    if (retreatIfOverflowed(page?.list?.length ?? 0)) { await load(); return }
     rows.value = page?.list ?? []
     total.value = page?.total ?? 0
     kpi.value = page?.kpi ?? {}

@@ -90,7 +90,7 @@ const filters = reactive({
 const more = ref(false)
 /** 工作台待办「已支付未开卡」跳来时：接口加 unopened=true（和工作台待办同一口径），关掉标签即恢复 */
 const todoOnly = ref(false)
-const { pageNo, pageSize, total, loading, loaded, toFirstPage } = usePaging()
+const { pageNo, pageSize, total, loading, loaded, toFirstPage, retreatIfOverflowed } = usePaging()
 const orders = ref<OrderListRow[]>([])
 
 function search(): void {
@@ -122,6 +122,7 @@ async function loadOrders(): Promise<void> {
       ...rangeToDateTime(filters.range),
       unopened: todoOnly.value || undefined,
     })
+    if (retreatIfOverflowed(page?.list?.length ?? 0)) { await loadOrders(); return }
     orders.value = page?.list ?? []
     total.value = page?.total ?? 0
     loaded.value = true
@@ -226,6 +227,7 @@ async function loadRefunds(): Promise<void> {
   refundPager.loading.value = true
   try {
     const page = await fetchRefunds({ refundStatus: refundFilter.refundStatus, pageNo: refundPager.pageNo.value, pageSize: refundPager.pageSize.value })
+    if (refundPager.retreatIfOverflowed(page?.list?.length ?? 0)) { await loadRefunds(); return }
     refunds.value = page?.list ?? []
     refundPager.total.value = page?.total ?? 0
     refundPager.loaded.value = true

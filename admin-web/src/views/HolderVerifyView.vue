@@ -1,19 +1,20 @@
 <script setup lang="ts">
 // B5 实名审核 / 学生证批量审核：#66 列表、#67 单条 / 批量通过 / 驳回。队列式：左边看照片，右边「通过」「驳回」。
+// 「异常实名」页签（第五轮 A）：撤回授权 / 删除申请的持卡人列表；删除申请可「办结删除」（实名信息匿名化），撤回授权只看不改。
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute } from 'vue-router'
-import { batchVerifyHolders, fetchHoldersVerify, type HolderVerifyRow } from '../api/holder'
+import { batchVerifyHolders, completeHolderDeletion, fetchAbnormalHolders, fetchHoldersVerify, type AbnormalHolderRow, type HolderVerifyRow } from '../api/holder'
 import { fetchPriceRules, fetchProducts } from '../api/product'
 import { usePaging } from '../composables/usePaging'
 import StatusTag from '../components/base/StatusTag.vue'
-import { STUDENT_REJECT_REASONS, holderTypeText, verifyStatusText } from '../utils/trade'
+import { STUDENT_REJECT_REASONS, cardStatusTagType, cardStatusText, formatCount, holderTypeText, verifyStatusText } from '../utils/trade'
 import { formatDateTime } from '../utils/format'
 import { confirmBox, showApiError, success } from '../utils/feedback'
 
 const route = useRoute()
 
 const activeTab = ref<'pending' | 'passed' | 'rejected' | 'abnormal'>('pending')
-const { pageNo, pageSize, total, loading, loaded, toFirstPage } = usePaging()
+const { pageNo, pageSize, total, loading, loaded, toFirstPage, retreatIfOverflowed } = usePaging()
 const rows = ref<HolderVerifyRow[]>([])
 const selected = ref<HolderVerifyRow[]>([])
 const pendingCount = ref<number | null>(null)
@@ -40,6 +41,7 @@ async function load(): Promise<void> {
   loading.value = true
   try {
     const page = await fetchHoldersVerify({ verifyStatus: verifyStatusOf(activeTab.value), pageNo: pageNo.value, pageSize: pageSize.value })
+    if (retreatIfOverflowed(page?.list?.length ?? 0)) { await load(); return }
     rows.value = page?.list ?? []
     total.value = page?.total ?? 0
     loaded.value = true
@@ -70,13 +72,73 @@ async function loadStudentRemain(): Promise<void> {
   }
 }
 
+// ---- 异常实名页签（A1 列表 / A2 办结删除） ----
+/** 1 撤回授权 ｜ 2 删除申请 */
+const ABNORMAL_KINDS: Array<{ value: number; label: string }> = [
+  { value: 1, label: '撤回授权' },
+  { value: 2, label: '删除申请' },
+]
+const abnormalKind = ref<number | ''>('')
+const abnormalPager = usePaging()
+const abnormalRows = ref<AbnormalHolderRow[]>([])
+
+function abnormalKindText(kind: number | null | undefined): string {
+  return ABNORMAL_KINDS.find((k) => k.value === kind)?.label ?? '—'
+}
+
+async function loadAbnormal(): Promise<void> {
+  abnormalPager.loading.value = true
+  try {
+    const page = await fetchAbnormalHolders({ kind: abnormalKind.value, pageNo: abnormalPager.pageNo.value, pageSize: abnormalPager.pageSize.value })
+    if (abnormalPager.retreatIfOverflowed(page?.list?.length ?? 0)) { await loadAbnormal(); return }
+    abnormalRows.value = page?.list ?? []
+    abnormalPager.total.value = page?.total ?? 0
+    abnormalPager.loaded.value = true
+  } catch (e) {
+    showApiError(e, '异常实名列表加载失败')
+  } finally {
+    abnormalPager.loading.value = false
+  }
+}
+
+function searchAbnormal(): void {
+  abnormalPager.toFirstPage()
+  loadAbnormal()
+}
+
+/** 只有删除申请（kind=2）能办结；撤回授权是持卡人本人的权利，运营只看不改 */
+const completeVisible = ref(false)
+const completing = ref(false)
+const completeForm = reactive({ holderId: 0, holderName: '', remark: '' })
+
+function openComplete(row: AbnormalHolderRow): void {
+  if (row.kind !== 2) return
+  Object.assign(completeForm, { holderId: row.holderId, holderName: row.realNameMask ?? '', remark: '' })
+  completeVisible.value = true
+}
+
+async function submitComplete(): Promise<void> {
+  if (completing.value) return
+  completing.value = true
+  try {
+    const remark = completeForm.remark.trim()
+    await completeHolderDeletion(completeForm.holderId, remark ? { remark } : {})
+    success('已办结，实名信息已清除')
+    completeVisible.value = false
+    await loadAbnormal()
+  } catch (e) {
+    showApiError(e, '办结失败')
+  } finally {
+    completing.value = false
+  }
+}
+
 function switchTab(tab: string | number | string[] | undefined): void {
   const name = String(tab) as typeof activeTab.value
   activeTab.value = name
   toFirstPage()
   if (name === 'abnormal') {
-    rows.value = []
-    total.value = 0
+    loadAbnormal()
     return
   }
   load()
@@ -152,21 +214,18 @@ function imgListOf(row: HolderVerifyRow): string[] {
 }
 
 onMounted(() => {
-  // 工作台待办：/holders/verify?verifyStatus=0 或 ?tab=abnormal
+  // 工作台待办：/holders/verify?verifyStatus=0 或 ?tab=abnormal（进页面直接加载异常实名列表）
   if (typeof route.query.verifyStatus === 'string') {
     const v = Number(route.query.verifyStatus)
     activeTab.value = v === 1 ? 'passed' : v === 2 ? 'rejected' : 'pending'
   }
   if (route.query.tab === 'abnormal') activeTab.value = 'abnormal'
-  if (activeTab.value === 'abnormal') {
-    loaded.value = true
-  } else {
-    load()
-  }
+  if (activeTab.value === 'abnormal') loadAbnormal()
+  else load()
   loadStudentRemain()
 })
 
-defineExpose({ load, switchTab, pass, openReject, batchPass, submitReject, doBatch, onSelectionChange, imgListOf, rejectForm, activeTab })
+defineExpose({ load, switchTab, pass, openReject, batchPass, submitReject, doBatch, onSelectionChange, imgListOf, loadAbnormal, searchAbnormal, openComplete, submitComplete, abnormalKind, abnormalRows, completeForm, completeVisible, rejectForm, activeTab })
 </script>
 
 <template>
@@ -178,7 +237,20 @@ defineExpose({ load, switchTab, pass, openReject, batchPass, submitReject, doBat
       </button>
     </div>
 
-    <div v-if="activeTab !== 'abnormal'" class="toolbar">
+    <div v-if="activeTab === 'abnormal'" class="toolbar">
+      <el-form inline class="toolbar-filters" @submit.prevent="searchAbnormal">
+        <el-form-item label="类型">
+          <el-select v-model="abnormalKind" clearable placeholder="全部" style="width: 140px" @change="searchAbnormal">
+            <el-option v-for="k in ABNORMAL_KINDS" :key="k.value" :label="k.label" :value="k.value" />
+          </el-select>
+        </el-form-item>
+        <span class="stat-inline">共 <b class="num">{{ formatCount(abnormalPager.total.value) }}</b> 条</span>
+      </el-form>
+      <div class="toolbar-actions">
+        <el-button :loading="abnormalPager.loading.value" @click="loadAbnormal">刷新</el-button>
+      </div>
+    </div>
+    <div v-else class="toolbar">
       <div class="toolbar-filters stats">
         <span class="stat-inline">待审 <b class="num">{{ pendingText }}</b></span>
         <span class="stat-inline">学生卡余量 <b class="num">{{ remainText }}</b></span>
@@ -189,7 +261,46 @@ defineExpose({ load, switchTab, pass, openReject, batchPass, submitReject, doBat
     </div>
 
     <section class="panel queue">
-      <el-empty v-if="activeTab === 'abnormal'" description="暂无异常实名" />
+      <!-- 异常实名：撤回授权只看不改；删除申请可办结 -->
+      <template v-if="activeTab === 'abnormal'">
+        <el-table :data="abnormalRows" v-loading="abnormalPager.loading.value" empty-text="没有待处理的异常实名">
+          <el-table-column label="持卡人" min-width="120">
+            <template #default="{ row }">{{ row.realNameMask || '—' }}</template>
+          </el-table-column>
+          <el-table-column label="证件号" min-width="170">
+            <template #default="{ row }"><span class="num">{{ row.idCardMask || '—' }}</span></template>
+          </el-table-column>
+          <el-table-column label="手机号" width="130">
+            <template #default="{ row }"><span class="num">{{ row.mobileMask || '—' }}</span></template>
+          </el-table-column>
+          <el-table-column label="类型" width="110">
+            <template #default="{ row }">
+              <StatusTag :text="row.kindName || abnormalKindText(row.kind)" :type="row.kind === 2 ? 'warning' : 'info'" :variant="row.kind === 2 ? 'tag' : 'dot'" />
+            </template>
+          </el-table-column>
+          <el-table-column label="名下的卡" min-width="220">
+            <template #default="{ row }">
+              <div v-if="row.cards && row.cards.length" class="holder-cards">
+                <span v-for="(c, idx) in row.cards" :key="c.cardId ?? idx" class="holder-card">
+                  <span class="num">…{{ c.cardNoTail || '—' }}</span>
+                  <StatusTag :text="cardStatusText(c.status, undefined, c.statusName)" :type="cardStatusTagType(c.status)" />
+                </span>
+              </div>
+              <span v-else>—</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="时间" width="160">
+            <template #default="{ row }"><span class="num">{{ formatDateTime(row.changeTime) || '—' }}</span></template>
+          </el-table-column>
+          <el-table-column label="操作" width="110" fixed="right">
+            <template #default="{ row }">
+              <el-button v-if="row.kind === 2" link type="danger" @click="openComplete(row)">办结删除</el-button>
+            </template>
+          </el-table-column>
+        </el-table>
+        <el-pagination v-model:current-page="abnormalPager.pageNo.value" v-model:page-size="abnormalPager.pageSize.value" :total="abnormalPager.total.value" layout="total, prev, pager, next, sizes" :page-sizes="[10, 20, 50, 100]" class="pager" @current-change="loadAbnormal" />
+      </template>
+
       <template v-else>
         <el-table :data="rows" v-loading="loading" :empty-text="activeTab === 'pending' ? '没有待审的学生证' : '暂无数据'" @selection-change="onSelectionChange">
           <el-table-column v-if="activeTab === 'pending'" type="selection" width="44" />
@@ -218,8 +329,9 @@ defineExpose({ load, switchTab, pass, openReject, batchPass, submitReject, doBat
           </el-table-column>
           <el-table-column label="操作" width="170" fixed="right" align="right">
             <template #default="{ row }">
+              <!-- 行内「通过 / 驳回」都是描边：一屏只留「批量通过」一个实底主按钮 -->
               <template v-if="(row.verifyStatus ?? 0) === 0 && activeTab === 'pending'">
-                <el-button type="primary" :loading="saving" @click="pass(row)">通过</el-button>
+                <el-button type="primary" plain :loading="saving" @click="pass(row)">通过</el-button>
                 <el-button type="danger" plain @click="openReject(row)">驳回</el-button>
               </template>
             </template>
@@ -243,6 +355,19 @@ defineExpose({ load, switchTab, pass, openReject, batchPass, submitReject, doBat
         <el-button type="danger" :loading="saving" @click="submitReject">驳回</el-button>
       </template>
     </el-dialog>
+
+    <!-- 办结删除：二次确认写清后果，备注可不填 -->
+    <el-dialog v-model="completeVisible" title="办结删除" width="480px" destroy-on-close>
+      <p class="complete-text">办结后这位持有人的姓名、证件号、手机号会被清除，名下的卡不能核销。确认办结？</p>
+      <el-form label-width="80px" @submit.prevent>
+        <el-form-item label="持卡人">{{ completeForm.holderName || '—' }}</el-form-item>
+        <el-form-item label="备注"><el-input v-model="completeForm.remark" type="textarea" :rows="2" maxlength="200" placeholder="可不填" /></el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="completeVisible = false">取消</el-button>
+        <el-button type="danger" :loading="completing" @click="submitComplete">确认办结</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -252,5 +377,21 @@ defineExpose({ load, switchTab, pass, openReject, batchPass, submitReject, doBat
   align-items: center;
   gap: 24px;
   min-height: 32px;
+}
+.holder-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.holder-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.complete-text {
+  margin: 0 0 14px;
+  line-height: 1.7;
+  color: var(--yq-text);
 }
 </style>

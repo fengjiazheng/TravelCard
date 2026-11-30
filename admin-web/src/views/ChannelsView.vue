@@ -13,6 +13,7 @@ import { formatDateTime, formatMoney } from '../utils/format'
 import { apiErrorCode, apiErrorMessage } from '../utils/errors'
 import { confirmBox, showApiError, success } from '../utils/feedback'
 import { uuid } from '../utils/uuid'
+import { downloadEntryQrPng } from '../utils/qrcode'
 
 const activeTab = ref<'channels' | 'orders'>('channels')
 
@@ -23,13 +24,14 @@ function sourceText(v: number | null | undefined): string {
 
 // ================= ① 单位 =================
 const statusFilter = ref<number | ''>('')
-const { pageNo, pageSize, total, loading, loaded, toFirstPage } = usePaging()
+const { pageNo, pageSize, total, loading, loaded, toFirstPage, retreatIfOverflowed } = usePaging()
 const channels = ref<Channel[]>([])
 
 async function loadChannels(): Promise<void> {
   loading.value = true
   try {
     const page = await fetchChannels({ pageNo: pageNo.value, pageSize: pageSize.value, status: statusFilter.value })
+    if (retreatIfOverflowed(page?.list?.length ?? 0)) { await loadChannels(); return }
     channels.value = page?.list ?? []
     total.value = page?.total ?? 0
     loaded.value = true
@@ -159,6 +161,17 @@ async function copyEntry(url: string): Promise<void> {
   success(ok ? '已复制' : '复制失败，请手动选择文本复制')
 }
 
+/** 下载入口二维码（第五轮 C，纯前端）：入口链接编成 PNG，文件名 工会入口-<单位名>.png */
+async function downloadEntryQr(c: { channelName: string; entryUrl?: string }): Promise<void> {
+  if (!c.entryUrl) return
+  try {
+    await downloadEntryQrPng(c.entryUrl, c.channelName)
+    success('二维码已下载')
+  } catch (e) {
+    showApiError(e, '二维码生成失败')
+  }
+}
+
 const channelOptions = ref<Channel[]>([])
 async function loadChannelOptions(): Promise<void> {
   try {
@@ -190,6 +203,7 @@ async function loadOrders(): Promise<void> {
   orderError.value = ''
   try {
     const page = await fetchChannelOrders({ channelId: orderChannel.value, pageNo: orderPager.pageNo.value, pageSize: orderPager.pageSize.value })
+    if (orderPager.retreatIfOverflowed(page?.list?.length ?? 0)) { await loadOrders(); return }
     orders.value = page?.list ?? []
     orderPager.total.value = page?.total ?? 0
     orderPager.loaded.value = true
@@ -481,6 +495,7 @@ defineExpose({
   saveChannel,
   toggleChannel,
   copyEntry,
+  downloadEntryQr,
   openCreateOrder,
   submitOrder,
   openPayConfirm,
@@ -522,30 +537,31 @@ defineExpose({
           </div>
           <section class="panel">
             <el-table :data="channels" v-loading="loading" empty-text="没有符合条件的单位">
-              <el-table-column prop="channelName" label="单位名称" min-width="130" />
-              <el-table-column label="类型" width="70">
+              <el-table-column prop="channelName" label="单位名称" min-width="120" />
+              <el-table-column label="类型" width="64">
                 <template #default="{ row }">{{ unitTypeText(row.unitType ?? 1) }}</template>
               </el-table-column>
-              <el-table-column prop="contactName" label="经办人" width="100" />
-              <el-table-column label="手机号" width="120">
+              <el-table-column prop="contactName" label="经办人" width="96" />
+              <el-table-column label="手机号" width="116">
                 <template #default="{ row }"><span class="num">{{ row.contactMobileMask || '—' }}</span></template>
               </el-table-column>
-              <el-table-column label="入口链接" min-width="320">
+              <el-table-column label="入口链接" min-width="380">
                 <template #default="{ row }">
                   <div v-if="row.entryUrl" class="link-cell">
                     <span class="link-text num">{{ row.entryUrl }}</span>
                     <el-button link type="primary" @click="copyEntry(row.entryUrl)">复制</el-button>
+                    <el-button link type="primary" @click="downloadEntryQr(row)">下载二维码</el-button>
                   </div>
                   <span v-else>—</span>
                 </template>
               </el-table-column>
-              <el-table-column label="邀请码" width="90">
+              <el-table-column label="邀请码" width="88">
                 <template #default="{ row }"><span class="num">{{ row.inviteCode || '—' }}</span></template>
               </el-table-column>
-              <el-table-column label="状态" width="80">
+              <el-table-column label="状态" width="72">
                 <template #default="{ row }"><StatusTag :text="onOffText(row.status ?? 1)" :type="row.status === 1 ? 'success' : 'info'" /></template>
               </el-table-column>
-              <el-table-column label="团购单" width="70" align="right">
+              <el-table-column label="团购单" width="64" align="right">
                 <template #default="{ row }"><span class="num">{{ formatCount(row.orderCount ?? 0) }}</span></template>
               </el-table-column>
               <el-table-column label="操作" width="120" fixed="right">
@@ -653,6 +669,7 @@ defineExpose({
       <p class="entry-note">把入口链接发给工会经办人，经办人用建档手机号登录后自助下单。</p>
       <template #footer>
         <el-button @click="entryVisible = false">关闭</el-button>
+        <el-button :disabled="!entry.entryUrl" @click="downloadEntryQr(entry)">下载二维码</el-button>
         <el-button type="primary" :disabled="!entry.entryUrl" @click="copyEntry(entry.entryUrl)">{{ entryCopied ? '已复制' : '复制链接' }}</el-button>
       </template>
     </el-dialog>

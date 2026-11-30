@@ -9,7 +9,7 @@ import { formatMoney } from '../utils/format'
 import { apiErrorCode } from '../utils/errors'
 import { confirmBox, showApiError, success } from '../utils/feedback'
 
-const { pageNo, pageSize, total, loading, loaded, toFirstPage } = usePaging()
+const { pageNo, pageSize, total, loading, loaded, toFirstPage, retreatIfOverflowed } = usePaging()
 const products = ref<CardProduct[]>([])
 const currentProduct = ref<number | ''>('')
 const rules = ref<PriceRule[]>([])
@@ -41,6 +41,7 @@ async function loadProducts(): Promise<void> {
   loading.value = true
   try {
     const page = await fetchProducts({ pageNo: pageNo.value, pageSize: pageSize.value })
+    if (retreatIfOverflowed(page?.list?.length ?? 0)) { await loadProducts(); return }
     products.value = page?.list ?? []
     total.value = page?.total ?? 0
     loaded.value = true

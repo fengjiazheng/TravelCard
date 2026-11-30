@@ -29,7 +29,7 @@ const filters = reactive({
   statementId: '' as number | '',
 })
 const more = ref(false)
-const { pageNo, pageSize, total, loading, loaded, toFirstPage } = usePaging()
+const { pageNo, pageSize, total, loading, loaded, toFirstPage, retreatIfOverflowed } = usePaging()
 const rows = ref<VerifyRecordRow[]>([])
 const merchantOptions = ref<Merchant[]>([])
 const accountOptions = ref<Array<{ id: number; account: string; realName: string }>>([])
@@ -54,6 +54,7 @@ async function load(): Promise<void> {
       statementId: filters.statementId,
       ...rangeParams(),
     })
+    if (retreatIfOverflowed(page?.list?.length ?? 0)) { await load(); return }
     rows.value = page?.list ?? []
     total.value = page?.total ?? 0
     loaded.value = true

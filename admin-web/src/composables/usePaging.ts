@@ -13,5 +13,17 @@ export function usePaging(defaultPageSize = 20) {
     pageNo.value = 1
   }
 
-  return { pageNo, pageSize, total, loading, loaded, toFirstPage }
+  /**
+   * 办结 / 停用 / 批量通过这类动作把当前页最后一条也拿掉后，当前页会超出总页数（列表显示空页）。
+   * 拉到一页空列表且 total 不为 0 时退到最后一页；返回 true 表示 pageNo 已改，调用方要重新拉一次。
+   */
+  function retreatIfOverflowed(listLength: number): boolean {
+    if (listLength !== 0 || pageNo.value <= 1 || pageSize.value <= 0) return false
+    const lastPage = Math.max(1, Math.ceil(total.value / pageSize.value))
+    if (pageNo.value <= lastPage) return false
+    pageNo.value = lastPage
+    return true
+  }
+
+  return { pageNo, pageSize, total, loading, loaded, toFirstPage, retreatIfOverflowed }
 }

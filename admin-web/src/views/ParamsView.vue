@@ -109,7 +109,7 @@ async function submitEdit(): Promise<void> {
 // ================= ② 审计日志 =================
 const logFilters = reactive({ range: null as [string, string] | null, operatorId: '' as number | '', action: '', targetType: '', targetId: '' })
 const more = ref(false)
-const { pageNo, pageSize, total, loading, loaded, toFirstPage } = usePaging()
+const { pageNo, pageSize, total, loading, loaded, toFirstPage, retreatIfOverflowed } = usePaging()
 const logs = ref<AuditLog[]>([])
 const detailVisible = ref(false)
 const current = ref<AuditLog | null>(null)
@@ -131,6 +131,7 @@ async function loadLogs(): Promise<void> {
       targetType: logFilters.targetType.trim(),
       targetId: logFilters.targetId.trim(),
     })
+    if (retreatIfOverflowed(page?.list?.length ?? 0)) { await loadLogs(); return }
     logs.value = page?.list ?? []
     total.value = page?.total ?? 0
     loaded.value = true

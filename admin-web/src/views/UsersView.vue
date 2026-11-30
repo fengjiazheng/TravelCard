@@ -1,7 +1,7 @@
 <script setup lang="ts">
-// B12 账号与权限（仅超管）：3.7 角色权限矩阵只读 + 后台账号列表 / 新增 / 编辑（#96 / #97）；「重置密码」文档没有接口，不提供
+// B12 账号与权限（仅超管）：3.7 角色权限矩阵只读 + 后台账号列表 / 新增 / 编辑（#96 / #97）/ 重置密码（第五轮 B，初始密码只显示一次）
 import { onMounted, reactive, ref } from 'vue'
-import { fetchAdminUsers, saveAdminUser, type AdminUserRow } from '../api/adminUser'
+import { fetchAdminUsers, resetAdminPassword, saveAdminUser, type AdminUserRow } from '../api/adminUser'
 import { usePaging } from '../composables/usePaging'
 import StatusTag from '../components/base/StatusTag.vue'
 import { ADMIN_ROLE_OPTIONS, ROLE_MATRIX, roleText } from '../utils/trade'
@@ -10,13 +10,14 @@ import { showApiError, success, confirmBox } from '../utils/feedback'
 import { hasRole } from '../utils/roles'
 
 const canEdit = hasRole('SUPER_ADMIN')
-const { pageNo, pageSize, total, loading } = usePaging()
+const { pageNo, pageSize, total, loading, retreatIfOverflowed } = usePaging()
 const rows = ref<AdminUserRow[]>([])
 
 async function load(): Promise<void> {
   loading.value = true
   try {
     const page = await fetchAdminUsers({ pageNo: pageNo.value, pageSize: pageSize.value })
+    if (retreatIfOverflowed(page?.list?.length ?? 0)) { await load(); return }
     rows.value = page?.list ?? []
     total.value = page?.total ?? 0
   } catch (e) {
@@ -85,9 +86,42 @@ async function save(): Promise<void> {
   }
 }
 
+// ---- 重置密码（第五轮 B）：二次确认 → 新初始密码只显示这一次 ----
+const pwdVisible = ref(false)
+const pwdText = ref('')
+const pwdCopied = ref(false)
+const resetting = ref(false)
+
+async function resetPwd(row: AdminUserRow): Promise<void> {
+  if (resetting.value || !canEdit) return
+  const ok = await confirmBox(`重置「${row.account}」的密码？重置后会生成新的初始密码，对方需要重新登录。`, '重置密码', { type: 'warning' })
+  if (!ok) return
+  resetting.value = true
+  try {
+    const res = await resetAdminPassword(row.id)
+    pwdText.value = res?.password || '没有拿到初始密码，请重置密码后再试'
+    pwdCopied.value = false
+    pwdVisible.value = true
+  } catch (e) {
+    showApiError(e, '重置失败')
+  } finally {
+    resetting.value = false
+  }
+}
+
+async function copyPassword(): Promise<void> {
+  try {
+    await navigator.clipboard.writeText(pwdText.value)
+    pwdCopied.value = true
+    success('已复制')
+  } catch {
+    pwdCopied.value = false
+  }
+}
+
 onMounted(load)
 
-defineExpose({ load, openCreate, openEdit, toggleStatus, save, form })
+defineExpose({ load, openCreate, openEdit, toggleStatus, save, resetPwd, copyPassword, form, pwdVisible, pwdText })
 </script>
 
 <template>
@@ -129,9 +163,10 @@ defineExpose({ load, openCreate, openEdit, toggleStatus, save, form })
         <el-table-column label="最近登录" width="170">
           <template #default="{ row }"><span class="num">{{ formatDateTime(row.lastLoginTime) || '—' }}</span></template>
         </el-table-column>
-        <el-table-column v-if="canEdit" label="操作" width="130" fixed="right">
+        <el-table-column v-if="canEdit" label="操作" width="200" fixed="right">
           <template #default="{ row }">
             <el-button link type="primary" @click="openEdit(row)">编辑</el-button>
+            <el-button link type="primary" :loading="resetting" @click="resetPwd(row)">重置密码</el-button>
             <el-button link :type="row.status === 1 ? 'danger' : 'primary'" @click="toggleStatus(row)">{{ row.status === 1 ? '停用' : '启用' }}</el-button>
           </template>
         </el-table-column>
@@ -158,6 +193,16 @@ defineExpose({ load, openCreate, openEdit, toggleStatus, save, form })
         <el-button type="primary" :loading="saving" @click="save">保存</el-button>
       </template>
     </el-dialog>
+
+    <!-- 初始密码（只显示一次） -->
+    <el-dialog v-model="pwdVisible" title="初始密码" width="420px" :close-on-click-modal="false">
+      <div class="pwd-box">
+        <div class="pwd-text num">{{ pwdText }}</div>
+        <el-button type="primary" plain @click="copyPassword">{{ pwdCopied ? '已复制' : '复制' }}</el-button>
+      </div>
+      <p class="pwd-note">请当场交付本人，关闭后不再显示。</p>
+      <template #footer><el-button type="primary" @click="pwdVisible = false">我已交付</el-button></template>
+    </el-dialog>
   </div>
 </template>
 
@@ -172,5 +217,26 @@ defineExpose({ load, openCreate, openEdit, toggleStatus, save, form })
 }
 .matrix .check.is-off {
   color: var(--yq-line);
+}
+.pwd-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.pwd-text {
+  flex: 1;
+  padding: 14px;
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: 4px;
+  text-align: center;
+  background: var(--yq-paper);
+  border-radius: 4px;
+  color: var(--yq-text);
+}
+.pwd-note {
+  margin: 12px 0 0;
+  font-size: var(--fs-small);
+  color: var(--yq-text-3);
 }
 </style>

@@ -10,7 +10,7 @@ import { formatDateTime } from '../utils/format'
 import { confirmBox, showApiError, success } from '../utils/feedback'
 
 const filters = reactive({ merchantId: '' as number | '', role: '' as number | '', status: '' as number | '' })
-const { pageNo, pageSize, total, loading, loaded, toFirstPage } = usePaging()
+const { pageNo, pageSize, total, loading, loaded, toFirstPage, retreatIfOverflowed } = usePaging()
 const rows = ref<VerifyAccount[]>([])
 const merchantOptions = ref<Merchant[]>([])
 
@@ -27,6 +27,7 @@ async function load(): Promise<void> {
   loading.value = true
   try {
     const page = await fetchVerifyAccounts({ pageNo: pageNo.value, pageSize: pageSize.value, merchantId: filters.merchantId, role: filters.role, status: filters.status })
+    if (retreatIfOverflowed(page?.list?.length ?? 0)) { await load(); return }
     rows.value = page?.list ?? []
     total.value = page?.total ?? 0
     loaded.value = true

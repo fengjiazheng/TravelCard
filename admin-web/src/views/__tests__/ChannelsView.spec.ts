@@ -13,6 +13,10 @@ vi.mock('../../api/channel', () => ({
 }))
 vi.mock('../../api/product', () => ({ fetchProducts: vi.fn(), fetchPriceRules: vi.fn(), createProduct: vi.fn(), updateProduct: vi.fn(), savePriceRule: vi.fn() }))
 vi.mock('../../api/upload', () => ({ uploadFile: vi.fn(), UPLOAD_TIMEOUT: 60000 }))
+vi.mock('../../utils/download', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../utils/download')>()),
+  saveBlob: vi.fn(),
+}))
 vi.mock('../../utils/feedback', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../utils/feedback')>()),
   success: vi.fn(),
@@ -25,6 +29,7 @@ vi.mock('../../utils/feedback', async (importOriginal) => ({
 import { ApiError } from '../../api/http'
 import { createChannel, fetchChannelOrderCodes, fetchChannelOrders, fetchChannels, generateCodes, importRoster, payConfirmChannelOrder, updateChannel, createChannelOrder } from '../../api/channel'
 import { fetchPriceRules, fetchProducts, type PriceRule } from '../../api/product'
+import { saveBlob } from '../../utils/download'
 import { confirmBox, showApiError, success } from '../../utils/feedback'
 import { saveAdminSession } from '../../utils/session'
 import ChannelsView from '../ChannelsView.vue'
@@ -41,6 +46,7 @@ const mockedImport = vi.mocked(importRoster)
 const mockedOrders = vi.mocked(fetchChannelOrders)
 const mockedProducts = vi.mocked(fetchProducts)
 const mockedRules = vi.mocked(fetchPriceRules)
+const mockedSaveBlob = vi.mocked(saveBlob)
 const mockedConfirm = vi.mocked(confirmBox)
 const mockedError = vi.mocked(showApiError)
 const mockedSuccess = vi.mocked(success)
@@ -62,6 +68,7 @@ type VM = {
   saveChannel: () => Promise<void>
   toggleChannel: (c: { id: number; channelName: string; status?: number }) => Promise<void>
   copyEntry: (url: string) => Promise<void>
+  downloadEntryQr: (c: { channelName: string; entryUrl?: string }) => Promise<void>
   openCreateOrder: () => Promise<void>
   submitOrder: () => Promise<void>
   openPayConfirm: (o: { id: number; orderNo: string; totalAmount?: string }) => void
@@ -207,5 +214,42 @@ describe('ChannelsView（B10 工会管理）', () => {
     await vm.loadOrders()
     await flush()
     expect(wrapper.text()).toContain('团购单列表暂时拿不到')
+  })
+
+  it('下载二维码：把入口链接编成模块矩阵、画到 canvas（边距 4 模块 × 8px）、导出 PNG 并触发下载', async () => {
+    // jsdom 的 canvas 没有 2d 上下文和 toBlob：记下画布尺寸和 fillRect 调用
+    const fillRect = vi.fn()
+    const canvases: Array<{ width: number; height: number }> = []
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
+      canvases.push({ width: this.width, height: this.height })
+      return { fillRect, fillStyle: '' } as unknown as CanvasRenderingContext2D
+    })
+    const proto = HTMLCanvasElement.prototype as unknown as Record<string, unknown>
+    if (typeof proto.toBlob !== 'function') proto.toBlob = () => {}
+    const toBlob = vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(function (this: HTMLCanvasElement, cb) {
+      cb(new Blob(['png'], { type: 'image/png' }))
+    })
+    const wrapper = mountPage(ChannelsView)
+    await flush()
+    const vm = wrapper.vm as unknown as VM
+    expect(wrapper.findAll('button').filter((b) => b.text() === '下载二维码').length).toBeGreaterThanOrEqual(1)
+    await vm.downloadEntryQr(channels[0])
+    await flush()
+    // https://card.xxx.com/gh/YQGH001 → 版本 3，边长 29；(29 + 4 × 2) × 8 = 296px
+    expect(canvases[0]).toEqual({ width: 296, height: 296 })
+    // 第一笔是整张浅色底，之后每个深色模块一笔
+    expect(fillRect).toHaveBeenCalledWith(0, 0, 296, 296)
+    expect(fillRect.mock.calls.length).toBeGreaterThan(100)
+    expect(toBlob).toHaveBeenCalledTimes(1)
+    expect(toBlob.mock.calls[0][1]).toBe('image/png')
+    expect(mockedSaveBlob).toHaveBeenCalledTimes(1)
+    expect(mockedSaveBlob.mock.calls[0][0]).toBeInstanceOf(Blob)
+    expect(mockedSaveBlob.mock.calls[0][1]).toBe('工会入口-阳泉市总工会.png')
+    expect(mockedSuccess).toHaveBeenCalledWith('二维码已下载')
+    // 没有入口链接的单位不生成
+    mockedSaveBlob.mockClear()
+    await vm.downloadEntryQr({ channelName: 'x', entryUrl: '' })
+    expect(mockedSaveBlob).not.toHaveBeenCalled()
+    toBlob.mockRestore()
   })
 })

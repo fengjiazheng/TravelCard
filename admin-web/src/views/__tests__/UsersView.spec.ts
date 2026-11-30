@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('../../api/adminUser', () => ({ fetchAdminUsers: vi.fn(), saveAdminUser: vi.fn() }))
+vi.mock('../../api/adminUser', () => ({ fetchAdminUsers: vi.fn(), saveAdminUser: vi.fn(), resetAdminPassword: vi.fn() }))
 vi.mock('../../utils/feedback', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../utils/feedback')>()),
   success: vi.fn(),
@@ -11,7 +11,7 @@ vi.mock('../../utils/feedback', async (importOriginal) => ({
 }))
 
 import { ApiError } from '../../api/http'
-import { fetchAdminUsers, saveAdminUser } from '../../api/adminUser'
+import { fetchAdminUsers, resetAdminPassword, saveAdminUser } from '../../api/adminUser'
 import { confirmBox, showApiError, success } from '../../utils/feedback'
 import { saveAdminSession } from '../../utils/session'
 import { ROLE_MATRIX } from '../../utils/trade'
@@ -20,6 +20,7 @@ import { cleanUp, createRouterMock, flush, mountPage } from '../../test/dom-stub
 
 const mockedFetch = vi.mocked(fetchAdminUsers)
 const mockedSave = vi.mocked(saveAdminUser)
+const mockedReset = vi.mocked(resetAdminPassword)
 const mockedConfirm = vi.mocked(confirmBox)
 const mockedError = vi.mocked(showApiError)
 const mockedSuccess = vi.mocked(success)
@@ -35,13 +36,14 @@ describe('UsersView（B12 账号与权限）', () => {
     saveAdminSession({ token: 't', roleCode: 'SUPER_ADMIN', name: 'admin' })
     mockedFetch.mockReset().mockResolvedValue({ list: rows, total: 2, pageNo: 1, pageSize: 20 })
     mockedSave.mockReset().mockResolvedValue(true)
+    mockedReset.mockReset().mockResolvedValue({ id: 2, account: 'ops01', password: 'Hk7mPq2xzA' })
     mockedConfirm.mockReset().mockResolvedValue(true)
     mockedError.mockReset()
     mockedSuccess.mockReset()
   })
   afterEach(cleanUp)
 
-  it('渲染角色权限矩阵与账号列表；显示三个角色名', async () => {
+  it('渲染角色权限矩阵与账号列表；显示三个角色名；超管能看到「重置密码」', async () => {
     const wrapper = mountPage(UsersView, { routerMock: createRouterMock({ path: '/users' }) })
     await flush()
     const text = wrapper.text()
@@ -52,7 +54,40 @@ describe('UsersView（B12 账号与权限）', () => {
     expect(text).toContain('ops01')
     expect(text).toContain('2026-11-26 08:50')
     expect(text).not.toContain('本期文档没有接口') // 说明类小字已删除
+    expect(wrapper.findAll('button').filter((b) => b.text() === '重置密码')).toHaveLength(2)
+  })
+
+  it('重置密码：二次确认 → POST reset-password → 弹出初始密码（只显示一次）', async () => {
+    const wrapper = mountPage(UsersView, { routerMock: createRouterMock({ path: '/users' }) })
+    await flush()
+    const vm = wrapper.vm as unknown as { resetPwd: (r: { id: number; account: string }) => Promise<void>; pwdVisible: boolean; pwdText: string }
+    await vm.resetPwd(rows[1])
+    await flush()
+    expect(mockedConfirm).toHaveBeenCalledWith('重置「ops01」的密码？重置后会生成新的初始密码，对方需要重新登录。', '重置密码', expect.anything())
+    expect(mockedReset).toHaveBeenCalledWith(2)
+    expect(vm.pwdVisible).toBe(true)
+    expect(vm.pwdText).toBe('Hk7mPq2xzA')
+    expect(wrapper.text()).toContain('Hk7mPq2xzA')
+    expect(wrapper.text()).toContain('请当场交付本人，关闭后不再显示。')
+    // 取消确认就不调接口
+    mockedConfirm.mockResolvedValueOnce(false)
+    mockedReset.mockClear()
+    await vm.resetPwd(rows[1])
+    expect(mockedReset).not.toHaveBeenCalled()
+    // 接口失败：展示原因，不弹密码
+    mockedReset.mockRejectedValueOnce(new ApiError(1001, '账号不存在'))
+    await vm.resetPwd(rows[1])
+    await flush()
+    expect(mockedError).toHaveBeenCalledWith(expect.anything(), '重置失败')
+    expect(vm.pwdText).toBe('Hk7mPq2xzA')
+  })
+
+  it('非超管看不到「重置密码」和操作列', async () => {
+    saveAdminSession({ token: 't', roleCode: 'OPERATOR', name: 'ops01' })
+    const wrapper = mountPage(UsersView, { routerMock: createRouterMock({ path: '/users' }) })
+    await flush()
     expect(wrapper.findAll('button').some((b) => b.text().includes('重置密码'))).toBe(false)
+    expect(wrapper.findAll('button').some((b) => b.text() === '编辑')).toBe(false)
   })
 
   it('新增：提交体 {name, account, roleCode, status}', async () => {

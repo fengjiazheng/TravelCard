@@ -1,7 +1,7 @@
 import { get, post, type PageResult } from './http'
 import type { AdminRole } from '../utils/roles'
 
-/** #96~#97 后台账号（仅超管）；文档没有「重置密码」接口，页面不提供 */
+/** #96~#97 后台账号（仅超管）；第五轮 B 补上重置密码 */
 
 export interface AdminUserRow {
   id: number
@@ -25,4 +25,9 @@ export function saveAdminUser(body: {
   status: number
 }): Promise<unknown> {
   return post<unknown>('/admin/users', body)
+}
+
+/** 第五轮 B POST /admin/users/{id}/reset-password（仅超管）：无请求体；初始密码只返回这一次 */
+export function resetAdminPassword(id: number): Promise<{ id?: number; account?: string; password?: string }> {
+  return post<{ id?: number; account?: string; password?: string }>(`/admin/users/${id}/reset-password`)
 }

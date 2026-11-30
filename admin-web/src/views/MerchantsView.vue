@@ -15,7 +15,7 @@ import { confirmBox, showApiError, success } from '../utils/feedback'
 const activeTab = ref<'merchants' | 'benefits'>('merchants')
 
 // ================= 商户 =================
-const { pageNo, pageSize, total, loading, loaded, toFirstPage } = usePaging()
+const { pageNo, pageSize, total, loading, loaded, toFirstPage, retreatIfOverflowed } = usePaging()
 const merchants = ref<Merchant[]>([])
 const statusFilter = ref<number | ''>('')
 
@@ -23,6 +23,7 @@ async function loadMerchants(): Promise<void> {
   loading.value = true
   try {
     const page = await fetchMerchants({ pageNo: pageNo.value, pageSize: pageSize.value, status: statusFilter.value })
+    if (retreatIfOverflowed(page?.list?.length ?? 0)) { await loadMerchants(); return }
     merchants.value = page?.list ?? []
     total.value = page?.total ?? 0
     loaded.value = true
