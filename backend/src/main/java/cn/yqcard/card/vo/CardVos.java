@@ -84,4 +84,21 @@ public final class CardVos {
     /** #67 批量审核结果。 */
     public record BatchVerifyVo(int success, List<FailedHolder> failed) {
     }
+
+    /** 后台「异常实名」列表里持卡人的卡（卡号只给后 4 位）。 */
+    public record AbnormalHolderCardVo(long cardId, String cardNoTail, int status, String statusName) {
+    }
+
+    /**
+     * 后台「异常实名」列表项（第五轮契约 A1）：auth_status = 0（已撤回授权）或 delete_status = 1（删除申请中）的持卡人。
+     * kind：2 删除申请（delete_status = 1）、1 撤回授权；revoked 表示同时撤回了授权。全部脱敏。
+     */
+    public record AbnormalHolderVo(long holderId, String realNameMask, String idCardMask, String mobileMask, int kind,
+                                   String kindName, boolean revoked, int holderType, String holderTypeName,
+                                   LocalDateTime changeTime, List<AbnormalHolderCardVo> cards) {
+    }
+
+    /** 办结删除（实名信息匿名化）结果。 */
+    public record DeleteCompleteVo(boolean ok, long holderId) {
+    }
 }

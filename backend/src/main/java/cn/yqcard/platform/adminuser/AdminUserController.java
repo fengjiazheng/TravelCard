@@ -5,6 +5,7 @@ import cn.yqcard.common.PageResult;
 import cn.yqcard.framework.security.RequireAdminRole;
 import cn.yqcard.platform.admin.AdminUserService;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -36,5 +37,11 @@ public class AdminUserController {
     @PostMapping
     public ApiResponse<Map<String, Object>> save(@RequestBody AdminUserSaveRequest req) {
         return ApiResponse.ok(adminUsers.save(req));
+    }
+
+    /** 重置密码（第五轮契约 B）：初始密码仅此一次返回；旧 token 立即失效。 */
+    @PostMapping("/{id}/reset-password")
+    public ApiResponse<AdminUserManageService.ResetPasswordVo> resetPassword(@PathVariable("id") long id) {
+        return ApiResponse.ok(adminUsers.resetPassword(id));
     }
 }

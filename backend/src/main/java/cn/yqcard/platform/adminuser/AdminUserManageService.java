@@ -80,6 +80,18 @@ public class AdminUserManageService {
         return result;
     }
 
+    /**
+     * 重置密码（第五轮契约 B）：复用 {@link AdminUserService#resetPassword}（生成 10 位随机密码、写哈希、
+     * token 版本 +1 让旧登录态失效），新密码只在本次响应里出现一次。停用账号也可以重置，重置后仍是停用。
+     */
+    @Transactional
+    public ResetPasswordVo resetPassword(long id) {
+        AdminUserEntity user = adminUsers.require(id);
+        // 审计由 AdminUserService.resetPassword 写（action = account_reset_pwd），这里不重复记
+        String password = adminUsers.resetPassword(id);
+        return new ResetPasswordVo(user.getId(), user.getAccount(), password);
+    }
+
     /** 编辑：改账号须唯一；不能停用或降级最后一个启用的超级管理员。 */
     private void update(long id, String name, String account, String roleCode, Integer status) {
         if (roleCode == null || roleCode.isBlank()) {
@@ -147,5 +159,9 @@ public class AdminUserManageService {
             sb.append(PASSWORD_CHARS.charAt(random.nextInt(PASSWORD_CHARS.length())));
         }
         return sb.toString();
+    }
+
+    /** 重置密码结果：password 是仅此一次返回的新密码。 */
+    public record ResetPasswordVo(long id, String account, String password) {
     }
 }
