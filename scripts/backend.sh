@@ -3,7 +3,7 @@
 #   bash scripts/backend.sh build        编译并打包（跳过测试）
 #   bash scripts/backend.sh test        全量测试（TEST_DB 指定库名，默认 yq_card_test）
 #   bash scripts/backend.sh test Card   只跑类名匹配 Card*Test 的测试
-#   bash scripts/backend.sh run         启动后端（dev，端口 8080）
+#   bash scripts/backend.sh run         启动后端（dev，端口 18080，见 env.sh 的 SERVER_PORT）
 #   bash scripts/backend.sh clean
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

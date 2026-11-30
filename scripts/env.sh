@@ -39,8 +39,8 @@ export DB_ROOT_PASSWORD="${DB_ROOT_PASSWORD:-}"
 export DB_NAME="${DB_NAME:-yq_card}"
 export TEST_DB="${TEST_DB:-yq_card_test}"
 
-# 后端
-export SERVER_PORT="${SERVER_PORT:-8080}"
+# 后端（本机 8080 / 8081 被另一个项目占用，默认用 18080；可用 SERVER_PORT 覆盖）
+export SERVER_PORT="${SERVER_PORT:-18080}"
 export APP_PROFILE="${APP_PROFILE:-dev}"
 export JWT_SECRET="${JWT_SECRET:-yq-card-dev-secret-change-me-0123456789abcdef}"
 export CARD_HMAC_KEYS="${CARD_HMAC_KEYS:-yq-card-dynamic-code-dev-secret}"

@@ -1,8 +1,8 @@
-// 环境配置。开发时后端默认跑在 http://localhost:8080，
+// 环境配置。开发时后端默认跑在 http://localhost:18080，
 // 微信开发者工具需勾选「不校验合法域名、web-view（业务域名）、TLS 版本以及 HTTPS 证书」。
 const ENV = {
   develop: {
-    apiBase: 'http://localhost:8080/api/v1',
+    apiBase: 'http://localhost:18080/api/v1',
     // 工会团购 H5 入口（web-view 地址）；开发时对应 h5-union 的 dev server
     unionH5Base: 'http://localhost:5175/gh/',
   },

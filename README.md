@@ -33,10 +33,10 @@ bash scripts/verify-all.sh     # 全量验证：后端测试 + 前端类型检�
 
 | 操作 | 命令 |
 |---|---|
-| 启动后端（8080） | `bash scripts/backend.sh run` |
+| 启动后端（18080） | `bash scripts/backend.sh run` |
 | 后端测试（隔离） | `bash scripts/backend-test.sh <slug> [测试类模式]`（库 `yq_card_test_<slug>`，构建目录 `target/<slug>`） |
 | 后端打包 | `bash scripts/backend.sh build` |
-| 核销 H5 开发 | `pnpm --filter yq-h5-verify dev`（5174，代理 `/api` 到 8080） |
+| 核销 H5 开发 | `pnpm --filter yq-h5-verify dev`（5174，代理 `/api` 到 18080） |
 | 工会 H5 开发 | `pnpm --filter yq-h5-union dev`（5175） |
 | 后台开发 | `pnpm --filter yq-admin dev`（5176） |
 | 小程序 | 微信开发者工具导入 `miniprogram/`（`project.config.json` 已带 AppID；开发时勾选「不校验合法域名」） |
